@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Techmas 2026 · build a live Java + AI app</title>
+  <meta name="description" content="Build and ship a real 2027 goal tracker with Java, AI and Oracle Cloud, one day at a time from Dec 1 to Dec 25.">
+  <meta property="og:title" content="Techmas 2026">
+  <meta property="og:description" content="Build and ship a live Java + AI app by Christmas. One door a day.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">@CODEBYSOPHY PRESENTS · 25 DAYS</p>
+    <h1><span class="px">Techmas</span> 2026</h1>
+    <p class="lede">Build a 2027 goal tracker with Java, AI and Oracle Cloud, and have it live on the internet by Christmas. When it's done, it's a template for whatever you want to build next.</p>
+    <p class="who">For CS students, early-career devs, and anyone who's never written code. A new door opens every day.</p>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="weeks">
+      <span><b>1–5</b> Plan it</span>
+      <span><b>6–11</b> Build the backend</span>
+      <span><b>12–17</b> Add AI</span>
+      <span><b>18–25</b> Ship it</span>
+    </div>
+
+    <footer>
+      Missed a day? Every door stays open, and each day has a "catch up" link with all the code up to that point.<br>
+      <a id="repo" href="#">Code on GitHub</a>
+    </footer>
+  </main>
+
+  <script src="assets/days.js"></script>
+  <script>
+    const grid = document.getElementById("grid");
+    document.getElementById("repo").href = TECHMAS.REPO;
+    const q = TECHMAS.preview ? "&preview=1" : "";
+
+    TECHMAS.days.forEach((d, i) => {
+      const n = i + 1;
+      const open = TECHMAS.isOpen(n);
+      const el = document.createElement(open ? "a" : "div");
+      el.className = "door " + (open ? "open" : "locked") + (TECHMAS.isToday(n) ? " today" : "");
+      if (open) el.href = `day.html?d=${n}${q}`;
+      el.innerHTML = `<span class="n">${n}</span><span class="t">${open ? d.t : "Opens Dec " + n}</span>`;
+      grid.appendChild(el);
+    });
+  </script>
+</body>
+</html>

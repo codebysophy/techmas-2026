@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Techmas 2026</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="index.html">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag" id="tag"></span></div>
+    <article id="content"></article>
+    <nav class="pager" id="pager"></nav>
+  </main>
+
+  <script src="assets/days.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script>
+    const n = Math.min(25, Math.max(1, parseInt(new URLSearchParams(location.search).get("d"), 10) || 1));
+    const day = TECHMAS.days[n - 1];
+    const q = TECHMAS.preview ? "&preview=1" : "";
+    const content = document.getElementById("content");
+
+    document.title = `Day ${n}: ${day.t} · Techmas 2026`;
+    document.getElementById("tag").textContent = `DAY ${n} / 25`;
+    if (TECHMAS.preview) document.getElementById("back").href = "index.html?preview=1";
+
+    const pager = document.getElementById("pager");
+    pager.innerHTML =
+      (n > 1 ? `<a href="day.html?d=${n - 1}${q}">← DAY ${n - 1}</a>` : "<span></span>") +
+      (n < 25 && TECHMAS.isOpen(n + 1) ? `<a href="day.html?d=${n + 1}${q}">DAY ${n + 1} →</a>` : "<span></span>");
+
+    if (!TECHMAS.isOpen(n)) {
+      content.innerHTML = `<div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="day.html?d=1">Day 1</a>.</p></div>`;
+    } else {
+      fetch(`days/day-${TECHMAS.pad(n)}.md`)
+        .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+        .then(md => {
+          md = md.replaceAll("{{REPO}}", TECHMAS.REPO);
+          content.innerHTML = marked.parse(md);
+          content.querySelectorAll('a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+        })
+        .catch(() => {
+          content.innerHTML = `<h1>${day.t}</h1><p>Today's resource is being wrapped. Check back in a bit 🎁</p>`;
+        });
+    }
+  </script>
+</body>
+</html>
