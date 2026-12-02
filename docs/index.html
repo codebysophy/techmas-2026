@@ -43,7 +43,7 @@
       const el = document.createElement(open ? "a" : "div");
       el.className = "door " + (open ? "open" : "locked") + (TECHMAS.isToday(n) ? " today" : "");
       if (open) el.href = `day.html?d=${n}${q}`;
-      el.innerHTML = `<span class="n">${n}</span><span class="t">${open ? d.t : "Opens Dec " + n}</span>`;
+      el.innerHTML = `<span class="n">${n}${open && d.v ? '<i class="play" title="Has a video">▶</i>' : ""}</span><span class="t">${open ? d.t : "Opens Dec " + n}</span>`;
       grid.appendChild(el);
     });
   </script>

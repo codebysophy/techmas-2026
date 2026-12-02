@@ -102,6 +102,8 @@ h1 .px { font-family: var(--pixel); font-style: italic; font-weight: 400; color:
   background: var(--pink); color: var(--dark);
   padding: 2px 6px; border-radius: 4px;
 }
+.door .play { font-style: normal; font-size: .45em; vertical-align: middle; margin-left: 6px; color: var(--pink); }
+
 .door.locked {
   background: #fff;
   color: var(--muted);
@@ -167,6 +169,25 @@ article table { border-collapse: collapse; width: 100%; font-size: 15px; }
 article th, article td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 article input[type=checkbox] { accent-color: var(--chip); margin-right: 6px; }
 article ul:has(input[type=checkbox]) { list-style: none; padding-left: 4px; }
+
+.video { margin: 28px 0 8px; }
+.video .player {
+  width: min(100%, 300px);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--dark);
+  margin-bottom: 10px;
+}
+.video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.video a { font-family: var(--pixel); font-size: 12px; text-decoration: none; }
+
+@media (min-width: 900px) {
+  .daybody.has-video { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 40px; align-items: start; }
+  .daybody.has-video #intro { grid-column: 1; grid-row: 1; }
+  .daybody.has-video #content { grid-column: 1; grid-row: 2; }
+  .daybody.has-video .video { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; margin: 0; }
+}
 
 .lockbox {
   background: #fff;

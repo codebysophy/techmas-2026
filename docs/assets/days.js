@@ -1,10 +1,12 @@
 // Single source of truth for the calendar. Edit titles here.
 // Door N unlocks at local midnight on December N of YEAR.
+// Videos: v = the link embedded on the day page (YouTube Short best, TikTok works),
+//         ig = that day's Instagram reel, where "comment TECHMAS" triggers the DM.
 const TECHMAS = {
   YEAR: 2026,
   REPO: "https://github.com/codebysophy/techmas-2026",
   days: [
-    { t: "What we're building", w: 1 },
+    { t: "What we're building", w: 1, v: "https://youtube.com/shorts/gJ-p0VaJD7E" },
     { t: "Write a good spec", w: 1 },
     { t: "Sketch the system", w: 1 },
     { t: "Set up your dev environment", w: 1 },
@@ -41,4 +43,13 @@ const TECHMAS = {
     return now.getFullYear() === this.YEAR && now.getMonth() === 11 && now.getDate() === n;
   },
   pad(n) { return String(n).padStart(2, "0"); },
+
+  // Turns a video link into an embeddable player URL (null = just link to it).
+  embedUrl(url) {
+    let m;
+    if ((m = url.match(/tiktok\.com\/.*\/video\/(\d+)/))) return `https://www.tiktok.com/player/v1/${m[1]}?description=1&rel=0`;
+    if ((m = url.match(/(?:youtube\.com\/(?:shorts\/|watch\?v=)|youtu\.be\/)([\w-]{11})/))) return `https://www.youtube.com/embed/${m[1]}`;
+    if ((m = url.match(/instagram\.com\/(?:reel|p)\/([\w-]+)/))) return `https://www.instagram.com/reel/${m[1]}/embed`;
+    return null;
+  },
 };
