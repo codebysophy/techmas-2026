@@ -1,22 +1,22 @@
-# From idea to user stories
+# Write a good spec (for devs, and now for AI)
 
-> **In one sentence:** before anyone writes code, real teams turn a fuzzy idea into a list of small, clear things a user should be able to do. Those are called **user stories**.
+> **In one sentence:** most bugs get written before anyone writes code, because nobody wrote down what "done" looks like. A **spec** fixes that.
 
 ## WHY THIS MATTERS
 
-"Build a goal tracker" is too vague to code. Where do you even start? User stories break the idea into pieces small enough to build in a day, and they keep you focused on **the person using the app**, not the tech.
+When a feature comes out wrong, it's usually not the code. It's that "right" was never written down. A developer with a vague spec comes back with questions. **An AI with a vague spec doesn't ask. It guesses**, confidently, and fills every gap with something you didn't want.
 
-This is how almost every software team plans work, from startups to big tech.
+Being able to describe exactly what you want is a skill now, not a chore.
 
-## THE FORMAT
+## STEP 1: START WITH A USER STORY (THE WHAT + WHY)
+
+A **user story** is one sentence that says who wants what, and why:
 
 > **As a** [type of user], **I want** [to do something], **so that** [I get some benefit].
 
-The "so that" is the part people skip, and it's the most important one. It's the *why*, and it tells you when the feature is actually done.
+That's the *requirement*. It's the top line of every spec. The "so that" is the part people skip, and it's the one that tells you whether the feature actually worked.
 
-## OUR APP'S STORIES
-
-Here's the list for our goal tracker. Everything we build in the next 23 days maps back to one of these.
+Here are the stories for our goal tracker. Everything we build this month maps back to one of them:
 
 | # | User story | Built on |
 |---|---|---|
@@ -29,18 +29,62 @@ Here's the list for our goal tracker. Everything we build in the next 23 days ma
 | 7 | As a user, I want **my goals to be private** so that only I can see them | Day 19 |
 | 8 | As a user, I want to **use it from any device** so that I can check in anywhere | Day 18–21 |
 
-## MVP: THE MOST IMPORTANT WORD IN SOFTWARE
+**MVP (Minimum Viable Product)** = the smallest version that's still useful. For us that's stories **1, 3 and 4**. Spec those first.
 
-**MVP = Minimum Viable Product.** It's the smallest version that's still useful.
+## STEP 2: TURN THE STORY INTO A SPEC (EXACTLY WHAT DONE LOOKS LIKE)
 
-For us, stories **1, 3 and 4** are the MVP. If we *only* had those, the app would still be worth using. Everything else makes it better.
+A story says *what*. A spec says *exactly what*, so anyone can tell when it's done. A good spec has five parts:
 
-Teams that try to build everything at once usually ship nothing. Teams that ship the MVP first, then improve, win.
+1. **Why:** the "so that" from your story.
+2. **Done when:** checks you can tick off. If you can't test it, rewrite it.
+3. **Edge cases:** the weird inputs. Empty, too long, in the past, duplicated.
+4. **Not in this:** what you're deliberately *not* building. This is what stops scope creep (and stops AI from "helpfully" adding stuff).
+5. **Open questions:** what you don't know yet. Write them down instead of guessing.
+
+## STEP 3: ADD FOUR LINES FOR AI
+
+If an AI is going to build it, add:
+
+- 🧱 **Context:** your stack and limits. *"Java + Spring Boot, don't add new libraries."*
+- 📥 **Example:** one real input and exactly what you expect back.
+- 🧪 **How to check:** *"Done means these tests pass."*
+- ❓ **The line that saves you hours:** *"If anything's unclear, ask me before you build."*
+
+## 🎁 THE SPEC TEMPLATE
+
+Copy this. Fill in the brackets. Delete anything that doesn't apply, but never delete **Not in this**.
+
+```
+FEATURE: [short name]
+STORY:   As a [type of user], I want [to do something]
+         so that [I get some benefit]
+
+DONE WHEN:
+ ✅ [a check you can tick off]
+ ✅ [a check you can tick off]
+ ✅ [a check you can tick off]
+
+EDGE CASES:
+ - [weird input] → [what should happen]
+ - [weird input] → [what should happen]
+
+NOT IN THIS:
+ - [thing you're not building yet]
+
+OPEN QUESTIONS:
+ - [what you don't know yet]
+
++ FOR AI:
+ 🧱 context:  [language, framework, what not to touch or add]
+ 📥 example:  [one real input] → [exactly what you expect back]
+ 🧪 check:    done = [tests pass / what you'll look at]
+ ❓ If anything is unclear, ask me before you build.
+```
 
 ## YOUR HOMEWORK
 
-- [ ] Pick an app idea of your own (anything works).
-- [ ] Write **3 user stories** for it using the format above.
-- [ ] Circle the one that would be your MVP.
+- [ ] Pick one user story (one of ours above, or one for your own app idea).
+- [ ] Write a spec for it with the template: **3 checks, 1 edge case, 1 thing that's out.**
+- [ ] Hand it to an AI. Then hand it *just the story* in a fresh chat. Compare what you get.
 
-Tomorrow we take these stories and sketch the actual system: what talks to what.
+Tomorrow we take these specs and sketch the actual system: what talks to what.

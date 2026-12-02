@@ -5,7 +5,7 @@ const TECHMAS = {
   REPO: "https://github.com/codebysophy/techmas-2026",
   days: [
     { t: "What we're building", w: 1 },
-    { t: "From idea to user stories", w: 1 },
+    { t: "Write a good spec", w: 1 },
     { t: "Sketch the system", w: 1 },
     { t: "Set up your dev environment", w: 1 },
     { t: "Tour OCI Always Free", w: 1 },
