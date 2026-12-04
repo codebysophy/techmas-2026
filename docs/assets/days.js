@@ -2,6 +2,8 @@
 // Door N unlocks at local midnight on December N of YEAR.
 // Videos: v = the link embedded on the day page (YouTube Short best, TikTok works),
 //         ig = that day's Instagram reel, where "comment TECHMAS" triggers the DM.
+//         YouTube videos whose description says "Day N of Techmas" are added automatically
+//         (a daily GitHub Action writes them to assets/videos.json). A v set here wins.
 const TECHMAS = {
   YEAR: 2026,
   REPO: "https://github.com/codebysophy/techmas-2026",
@@ -43,6 +45,15 @@ const TECHMAS = {
     return now.getFullYear() === this.YEAR && now.getMonth() === 11 && now.getDate() === n;
   },
   pad(n) { return String(n).padStart(2, "0"); },
+
+  // Fills in v from assets/videos.json for days without one, then calls done().
+  loadVideos(done) {
+    fetch("assets/videos.json", { cache: "no-cache" })
+      .then(r => (r.ok ? r.json() : {}))
+      .then(found => this.days.forEach((d, i) => { if (!d.v && found[i + 1]) d.v = found[i + 1].v; }))
+      .catch(() => {})
+      .finally(done);
+  },
 
   // Turns a video link into an embeddable player URL (null = just link to it).
   embedUrl(url) {

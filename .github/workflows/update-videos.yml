@@ -1,0 +1,32 @@
+name: Update videos
+
+on:
+  schedule:
+    - cron: "0 8 * 12 *"   # once a day in December, 08:00 UTC = midnight Pacific
+  workflow_dispatch:       # "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find new Techmas videos
+        run: python3 .github/scripts/update_videos.py
+
+      - name: Commit and republish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs/assets/videos.json
+          if git diff --cached --quiet; then echo "No new videos."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add new Techmas videos"
+          git push
+          # Pushes made by Actions don't always start a Pages build, so ask for one.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

@@ -45,6 +45,7 @@ docs/
 
 1. Write `docs/days/day-XX.md`. Use `{{REPO}}` anywhere you want the GitHub link.
 2. Commit and push. It's live in a minute or two, and the door opens on its date.
+3. Post the YouTube Short with "This is Day N of Techmas" in its description. A GitHub Action (`.github/workflows/update-videos.yml`) checks the channel once a day at midnight Pacific and adds it to `docs/assets/videos.json`, which puts it on the day's page. To add it sooner, go to **Actions → Update videos → Run workflow**. A `v:` set by hand in `days.js` overrides it.
 
 **The app's code lives in its own repo:** [codebysophy/goal-tracker](https://github.com/codebysophy/goal-tracker)
 - `day-XX` branches: code checkpoints, so you can catch up from any day

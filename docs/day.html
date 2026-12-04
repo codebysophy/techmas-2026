@@ -40,7 +40,7 @@
         <p><b>This door opens December ${n}.</b></p>
         <p>Come back then, or start from <a href="day.html?d=1">Day 1</a>.</p></div>`;
     } else {
-      if (day.v) {
+      TECHMAS.loadVideos(() => { if (day.v) {
         const box = document.getElementById("video");
         const src = TECHMAS.embedUrl(day.v);
         box.innerHTML = (src ? `<div class="player"><iframe src="${src}" title="Day ${n} video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : "") +
@@ -49,7 +49,7 @@
             : `<a href="${day.v}" target="_blank" rel="noopener">▶ WATCH TODAY'S VIDEO</a>`);
         box.hidden = false;
         document.getElementById("daybody").classList.add("has-video");
-      }
+      } });
       fetch(`days/day-${TECHMAS.pad(n)}.md`)
         .then(r => { if (!r.ok) throw new Error(); return r.text(); })
         .then(md => {

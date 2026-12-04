@@ -37,7 +37,7 @@
     document.getElementById("repo").href = TECHMAS.REPO;
     const q = TECHMAS.preview ? "&preview=1" : "";
 
-    TECHMAS.days.forEach((d, i) => {
+    TECHMAS.loadVideos(() => TECHMAS.days.forEach((d, i) => {
       const n = i + 1;
       const open = TECHMAS.isOpen(n);
       const el = document.createElement(open ? "a" : "div");
@@ -45,7 +45,7 @@
       if (open) el.href = `day.html?d=${n}${q}`;
       el.innerHTML = `<span class="n">${n}${open && d.v ? '<i class="play" title="Has a video">▶</i>' : ""}</span><span class="t">${open ? d.t : "Opens Dec " + n}</span>`;
       grid.appendChild(el);
-    });
+    }));
   </script>
 </body>
 </html>
