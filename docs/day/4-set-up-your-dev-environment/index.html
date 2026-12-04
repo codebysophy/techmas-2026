@@ -32,45 +32,36 @@
 <tr>
 <th>Tool</th>
 <th>What it is</th>
-<th>Analogy</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><strong>JDK 25</strong></td>
+<td><strong>JDK 27</strong></td>
 <td>Java Development Kit: lets your computer understand and run Java</td>
-<td>The oven</td>
 </tr>
 <tr>
 <td><strong>IntelliJ IDEA</strong> (or VS Code)</td>
 <td>Where you write code</td>
-<td>The kitchen counter</td>
 </tr>
 <tr>
 <td><strong>Git</strong></td>
 <td>Saves every version of your code</td>
-<td>Infinite undo + a time machine</td>
 </tr>
 <tr>
 <td><strong>GitHub account</strong></td>
 <td>Stores your code online</td>
-<td>Cloud backup + your portfolio</td>
 </tr>
 </tbody></table>
-<h2>1. INSTALL JAVA (JDK 25)</h2>
-<p>Java 25 is the current <strong>LTS</strong> (Long-Term Support) version, the one companies actually use in production.</p>
-<p>Download it from <strong>one</strong> of these:</p>
-<ul>
-<li><a href="https://www.oracle.com/java/technologies/downloads/" target="_blank" rel="noopener">Oracle JDK 25</a></li>
-<li><a href="https://adoptium.net/" target="_blank" rel="noopener">Eclipse Temurin 25</a> (free and open source)</li>
-</ul>
-<p>Pick the installer for your system (macOS: <code>.pkg</code>, Windows: <code>.msi</code>) and click through.</p>
+<h2>1. INSTALL JAVA (JDK 27)</h2>
+<p>Java 27 is the latest version of Java, released in September 2026.</p>
+<p>Download <a href="https://www.oracle.com/java/technologies/downloads/" target="_blank" rel="noopener">Oracle JDK 27</a>. Pick the installer for your system (macOS or Windows) and click through.</p>
 <p><strong>Check it worked.</strong> Open Terminal (Mac) or PowerShell (Windows) and run:</p>
 <pre><code class="language-bash">java -version
 </code></pre>
-<p>✅ You should see something with <strong>25</strong> in it.</p>
+<p>✅ You should see something with <strong>27</strong> in it.</p>
+<p><strong>Seeing a different number?</strong> You have an older Java installed too, and your computer is still using that one. Uninstall the old one, then open a new terminal and check again.</p>
 <h2>2. INSTALL A CODE EDITOR</h2>
-<p><strong>Recommended:</strong> <a href="https://www.jetbrains.com/idea/download/" target="_blank" rel="noopener">IntelliJ IDEA</a>. It&#39;s the most common Java editor at work. The free version is all you need.</p>
-<p><strong>Already use VS Code?</strong> That works too. Install the <strong>Extension Pack for Java</strong>.</p>
+<p><strong>Recommended:</strong> <a href="https://www.jetbrains.com/idea/download/" target="_blank" rel="noopener">IntelliJ IDEA</a>. It&#39;s the most common Java editor at work.</p>
+<p><strong>Already use VS Code?</strong> That works too. Install the <strong>Java</strong> extension by Oracle.</p>
 <h2>3. INSTALL GIT</h2>
 <ul>
 <li><strong>Mac:</strong> run <code>git --version</code> in Terminal. If it&#39;s not installed, macOS will offer to install it.</li>
@@ -83,18 +74,11 @@ git config --global user.email &quot;you@example.com&quot;
 <h2>4. MAKE A GITHUB ACCOUNT</h2>
 <p>Sign up at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>. Pick a professional username, because recruiters will see it.</p>
 <h2>✅ CHECKPOINT</h2>
-<p>Run these three commands. If all three print a version number, you&#39;re ready for Day 6.</p>
+<p>Run these three commands. If the first two print a version number and the third prints your name, you&#39;re ready for Day 6.</p>
 <pre><code class="language-bash">java -version
 git --version
 git config user.name
 </code></pre>
-<h2>STUCK?</h2>
-<ul>
-<li><strong>&quot;java: command not found&quot;</strong>: close the terminal and open a new one. If it still fails, restart your computer (the installer needs the new PATH to load).</li>
-<li><strong>Wrong Java version showing?</strong> You have an older one installed too. Uninstall it, or ask in the comments and I&#39;ll help.</li>
-</ul>
-<h2>NO-CODE FRIENDS</h2>
-<p>You can skip installing today and still follow the whole series. Just watch the videos. On Day 17 we ask our app&#39;s data questions in plain English, with zero code, right in your browser.</p>
 <p>Tomorrow: we set up our free Oracle Cloud account.</p>
 </article>
     </div>
