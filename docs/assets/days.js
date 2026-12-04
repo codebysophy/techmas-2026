@@ -6,7 +6,7 @@
 //         (a daily GitHub Action writes them to assets/videos.json). A v set here wins.
 const TECHMAS = {
   YEAR: 2026,
-  REPO: "https://github.com/codebysophy/goal-tracker",  // public app code (this repo is private)
+  REPO: "https://github.com/codebysophy/goal-tracker",  // the app's code, linked from the site
   days: [
     { t: "What we're building", w: 1, v: "https://youtube.com/shorts/gJ-p0VaJD7E" },
     { t: "Write a good spec", w: 1 },
