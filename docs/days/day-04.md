@@ -4,22 +4,18 @@
 
 ## WHAT WE'RE INSTALLING
 
-| Tool | What it is | Analogy |
-|---|---|---|
-| **JDK 25** | Java Development Kit: lets your computer understand and run Java | The oven |
-| **IntelliJ IDEA** (or VS Code) | Where you write code | The kitchen counter |
-| **Git** | Saves every version of your code | Infinite undo + a time machine |
-| **GitHub account** | Stores your code online | Cloud backup + your portfolio |
+| Tool | What it is |
+|---|---|
+| **JDK 27** | Java Development Kit: lets your computer understand and run Java |
+| **IntelliJ IDEA** (or VS Code) | Where you write code |
+| **Git** | Saves every version of your code |
+| **GitHub account** | Stores your code online |
 
-## 1. INSTALL JAVA (JDK 25)
+## 1. INSTALL JAVA (JDK 27)
 
-Java 25 is the current **LTS** (Long-Term Support) version, the one companies actually use in production.
+Java 27 is the latest version of Java, released in September 2026.
 
-Download it from **one** of these:
-- [Oracle JDK 25](https://www.oracle.com/java/technologies/downloads/)
-- [Eclipse Temurin 25](https://adoptium.net/) (free and open source)
-
-Pick the installer for your system (macOS: `.pkg`, Windows: `.msi`) and click through.
+Download [Oracle JDK 27](https://www.oracle.com/java/technologies/downloads/). Pick the installer for your system (macOS or Windows) and click through.
 
 **Check it worked.** Open Terminal (Mac) or PowerShell (Windows) and run:
 
@@ -27,13 +23,15 @@ Pick the installer for your system (macOS: `.pkg`, Windows: `.msi`) and click th
 java -version
 ```
 
-✅ You should see something with **25** in it.
+✅ You should see something with **27** in it.
+
+**Seeing a different number?** You have an older Java installed too, and your computer is still using that one. Uninstall the old one, then open a new terminal and check again.
 
 ## 2. INSTALL A CODE EDITOR
 
-**Recommended:** [IntelliJ IDEA](https://www.jetbrains.com/idea/download/). It's the most common Java editor at work. The free version is all you need.
+**Recommended:** [IntelliJ IDEA](https://www.jetbrains.com/idea/download/). It's the most common Java editor at work.
 
-**Already use VS Code?** That works too. Install the **Extension Pack for Java**.
+**Already use VS Code?** That works too. Install the **Java** extension by Oracle.
 
 ## 3. INSTALL GIT
 
@@ -53,7 +51,7 @@ Sign up at [github.com](https://github.com). Pick a professional username, becau
 
 ## ✅ CHECKPOINT
 
-Run these three commands. If all three print a version number, you're ready for Day 6.
+Run these three commands. If the first two print a version number and the third prints your name, you're ready for Day 6.
 
 ```bash
 java -version
@@ -61,13 +59,5 @@ git --version
 git config user.name
 ```
 
-## STUCK?
-
-- **"java: command not found"**: close the terminal and open a new one. If it still fails, restart your computer (the installer needs the new PATH to load).
-- **Wrong Java version showing?** You have an older one installed too. Uninstall it, or ask in the comments and I'll help.
-
-## NO-CODE FRIENDS
-
-You can skip installing today and still follow the whole series. Just watch the videos. On Day 17 we ask our app's data questions in plain English, with zero code, right in your browser.
 
 Tomorrow: we set up our free Oracle Cloud account.
