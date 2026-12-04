@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Find new Techmas videos
-        run: python3 .github/scripts/update_videos.py
+        run: python3 .github/update_videos.py
 
       - name: Commit and republish if anything changed
         env:
