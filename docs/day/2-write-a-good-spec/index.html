@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 2: Write a good spec · Techmas 2026</title>
+  <meta name="description" content="Most bugs get written before anyone writes code, because nobody wrote down what &quot;done&quot; looks like. A spec fixes that.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 2: Write a good spec · Techmas 2026">
+  <meta property="og:description" content="Most bugs get written before anyone writes code, because nobody wrote down what &quot;done&quot; looks like. A spec fixes that.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/">
+  <meta property="og:image" content="https://i.ytimg.com/vi/7Ofxu8javs4/hqdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 2: Write a good spec","description":"Most bugs get written before anyone writes code, because nobody wrote down what \"done\" looks like. A spec fixes that.","url":"https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":2,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}},"video":{"@type":"VideoObject","name":"How to Write a Software Spec Before You or AI Writes Code","description":"Most bugs get written before anyone writes code, because nobody wrote down what \"done\" looks like. A spec fixes that.","thumbnailUrl":"https://i.ytimg.com/vi/7Ofxu8javs4/hqdefault.jpg","embedUrl":"https://www.youtube.com/embed/7Ofxu8javs4","contentUrl":"https://youtube.com/shorts/7Ofxu8javs4","uploadDate":"2026-12-03T02:04:58+00:00"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 2: Write a good spec","item":"https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 2 / 25</span></div>
+    <div class="daybody has-video" id="daybody">
+      <article id="intro"><h1>Write a good spec (for devs, and now for AI)</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> most bugs get written before anyone writes code, because nobody wrote down what &quot;done&quot; looks like. A <strong>spec</strong> fixes that.</p>
+</blockquote>
+</article>
+      <aside class="video" id="video"><div class="player"><iframe src="https://www.youtube.com/embed/7Ofxu8javs4" title="Day 2 video: Write a good spec" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><a href="https://youtube.com/shorts/7Ofxu8javs4" target="_blank" rel="noopener">▶ WATCH TODAY'S VIDEO</a></aside>
+      <article id="content"><h2>WHY THIS MATTERS</h2>
+<p>When a feature comes out wrong, it&#39;s usually not the code. It&#39;s that &quot;right&quot; was never written down. A developer with a vague spec comes back with questions. <strong>An AI with a vague spec doesn&#39;t ask. It guesses</strong>, confidently, and fills every gap with something you didn&#39;t want.</p>
+<p>Being able to describe exactly what you want is a skill now, not a chore.</p>
+<h2>STEP 1: START WITH A USER STORY (THE WHAT + WHY)</h2>
+<p>A <strong>user story</strong> is one sentence that says who wants what, and why:</p>
+<blockquote>
+<p><strong>As a</strong> [type of user], <strong>I want</strong> [to do something], <strong>so that</strong> [I get some benefit].</p>
+</blockquote>
+<p>That&#39;s the <em>requirement</em>. It&#39;s the top line of every spec. The &quot;so that&quot; is the part people skip, and it&#39;s the one that tells you whether the feature actually worked.</p>
+<p>Here are the stories for our goal tracker. Everything we build this month maps back to one of them:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>User story</th>
+<th>Built on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>As a user, I want to <strong>add a goal</strong> so that I can stop keeping it in my head</td>
+<td>Day 7–9</td>
+</tr>
+<tr>
+<td>2</td>
+<td>As a user, I want <strong>AI to break my goal into milestones</strong> so that it feels less overwhelming</td>
+<td>Day 13–14</td>
+</tr>
+<tr>
+<td>3</td>
+<td>As a user, I want to <strong>check in weekly</strong> so that I stay accountable</td>
+<td>Day 8–9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>As a user, I want to <strong>see my streak and progress</strong> so that I stay motivated</td>
+<td>Day 10</td>
+</tr>
+<tr>
+<td>5</td>
+<td>As a user, I want <strong>a weekly nudge from an AI coach</strong> so that I know what to do next</td>
+<td>Day 14–16</td>
+</tr>
+<tr>
+<td>6</td>
+<td>As a user, I want to <strong>search my past check-ins</strong> so that I can spot patterns</td>
+<td>Day 15</td>
+</tr>
+<tr>
+<td>7</td>
+<td>As a user, I want <strong>my goals to be private</strong> so that only I can see them</td>
+<td>Day 19</td>
+</tr>
+<tr>
+<td>8</td>
+<td>As a user, I want to <strong>use it from any device</strong> so that I can check in anywhere</td>
+<td>Day 18–21</td>
+</tr>
+</tbody></table>
+<p><strong>MVP (Minimum Viable Product)</strong> = the smallest version that&#39;s still useful. For us that&#39;s stories <strong>1, 3 and 4</strong>. Spec those first.</p>
+<h2>STEP 2: TURN THE STORY INTO A SPEC (EXACTLY WHAT DONE LOOKS LIKE)</h2>
+<p>A story says <em>what</em>. A spec says <em>exactly what</em>, so anyone can tell when it&#39;s done. A good spec has five parts:</p>
+<ol>
+<li><strong>Why:</strong> the &quot;so that&quot; from your story.</li>
+<li><strong>Done when:</strong> checks you can tick off. If you can&#39;t test it, rewrite it.</li>
+<li><strong>Edge cases:</strong> the weird inputs. Empty, too long, in the past, duplicated.</li>
+<li><strong>Not in this:</strong> what you&#39;re deliberately <em>not</em> building. This is what stops scope creep (and stops AI from &quot;helpfully&quot; adding stuff).</li>
+<li><strong>Open questions:</strong> what you don&#39;t know yet. Write them down instead of guessing.</li>
+</ol>
+<h2>STEP 3: ADD FOUR LINES FOR AI</h2>
+<p>If an AI is going to build it, add:</p>
+<ul>
+<li>🧱 <strong>Context:</strong> your stack and limits. <em>&quot;Java + Spring Boot, don&#39;t add new libraries.&quot;</em></li>
+<li>📥 <strong>Example:</strong> one real input and exactly what you expect back.</li>
+<li>🧪 <strong>How to check:</strong> <em>&quot;Done means these tests pass.&quot;</em></li>
+<li>❓ <strong>The line that saves you hours:</strong> <em>&quot;If anything&#39;s unclear, ask me before you build.&quot;</em></li>
+</ul>
+<h2>🎁 THE SPEC TEMPLATE</h2>
+<p>Copy this. Fill in the brackets. Delete anything that doesn&#39;t apply, but never delete <strong>Not in this</strong>.</p>
+<pre><code>FEATURE: [short name]
+STORY:   As a [type of user], I want [to do something]
+         so that [I get some benefit]
+
+DONE WHEN:
+ ✅ [a check you can tick off]
+ ✅ [a check you can tick off]
+ ✅ [a check you can tick off]
+
+EDGE CASES:
+ - [weird input] → [what should happen]
+ - [weird input] → [what should happen]
+
+NOT IN THIS:
+ - [thing you&#39;re not building yet]
+
+OPEN QUESTIONS:
+ - [what you don&#39;t know yet]
+
++ FOR AI:
+ 🧱 context:  [language, framework, what not to touch or add]
+ 📥 example:  [one real input] → [exactly what you expect back]
+ 🧪 check:    done = [tests pass / what you&#39;ll look at]
+ ❓ If anything is unclear, ask me before you build.
+</code></pre>
+<h2>YOUR HOMEWORK</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Pick one user story (one of ours above, or one for your own app idea).</li>
+<li><input disabled="" type="checkbox"> Write a spec for it with the template: <strong>3 checks, 1 edge case, 1 thing that&#39;s out.</strong></li>
+<li><input disabled="" type="checkbox"> Hand it to an AI. Then hand it <em>just the story</em> in a fresh chat. Compare what you get.</li>
+</ul>
+<p>Tomorrow we take these specs and sketch the actual system: what talks to what.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../1-what-were-building/">← DAY 1</a><a id="next" href="../3-sketch-the-system/" hidden>DAY 3 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 2;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>

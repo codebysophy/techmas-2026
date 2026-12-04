@@ -1,9 +1,12 @@
-name: Update videos
+name: Update videos and pages
 
 on:
   schedule:
-    - cron: "0 8 * 12 *"   # once a day in December, 08:00 UTC = midnight Pacific
+    - cron: "0 10 * 12 *"  # once a day in December, 10:00 UTC = the first midnight on Earth (UTC+14), 2am Pacific
   workflow_dispatch:       # "Run workflow" button on the Actions tab
+  push:                    # rebuild pages when a day's content or title changes
+    branches: [main]
+    paths: ["docs/days/**", "docs/assets/days.js", ".github/build_pages.cjs"]
 
 permissions:
   contents: write
@@ -18,15 +21,20 @@ jobs:
       - name: Find new Techmas videos
         run: python3 .github/update_videos.py
 
+      - name: Build day pages, sitemap and calendar links
+        run: |
+          npm install --no-save --no-package-lock --prefix .github marked@12
+          node .github/build_pages.cjs
+
       - name: Commit and republish if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add docs/assets/videos.json
-          if git diff --cached --quiet; then echo "No new videos."; exit 0; fi
+          git add docs
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Add new Techmas videos"
+          git commit -m "Update videos and day pages"
           git push
           # Pushes made by Actions don't always start a Pages build, so ask for one.
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

@@ -7,6 +7,12 @@
   <meta name="description" content="Build and ship a real 2027 goal tracker with Java, AI and Oracle Cloud, one day at a time from Dec 1 to Dec 25.">
   <meta property="og:title" content="Techmas 2026">
   <meta property="og:description" content="Build and ship a live Java + AI app by Christmas. One door a day.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/">
+  <!-- build:data -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Techmas 2026","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","url":"https://codebysophy.github.io/techmas-2026/","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"hasPart":[{"@type":"LearningResource","position":1,"name":"Day 1: What we're building","url":"https://codebysophy.github.io/techmas-2026/day/1-what-were-building/","description":"Over the next 25 days, we're building a real app that tracks your 2027 goals, with an AI coach that helps you hit them, and putting it live on the internet by Christmas."},{"@type":"LearningResource","position":2,"name":"Day 2: Write a good spec","url":"https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/","description":"Most bugs get written before anyone writes code, because nobody wrote down what \"done\" looks like. A spec fixes that."},{"@type":"LearningResource","position":3,"name":"Day 3: Sketch the system","url":"https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/","description":"Almost every app is the same four boxes, frontend, backend, database, and outside services, passing messages to each other."},{"@type":"LearningResource","position":4,"name":"Day 4: Set up your dev environment","url":"https://codebysophy.github.io/techmas-2026/day/4-set-up-your-dev-environment/","description":"Today we install the three tools every Java developer uses: Java itself, a code editor, and Git. Then we prove they work."},{"@type":"LearningResource","position":5,"name":"Day 5: Tour OCI Always Free","url":"https://codebysophy.github.io/techmas-2026/day/5-tour-oci-always-free/","description":"\"the cloud\" is just someone else's computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them free, forever, and that's where our app will live."}]}</script>
+    <!-- /build:data -->
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -16,7 +22,15 @@
     <p class="lede">Build a 2027 goal tracker with Java, AI and Oracle Cloud, and have it live on the internet by Christmas. When it's done, it's a template for whatever you want to build next.</p>
     <p class="who">For CS students, early-career devs, and anyone who's never written code. A new door opens every day.</p>
 
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid">
+      <!-- build:doors -->
+      <a class="door open" href="day/1-what-were-building/"><span class="n">1</span><span class="t">What we're building</span></a>
+      <a class="door open" href="day/2-write-a-good-spec/"><span class="n">2</span><span class="t">Write a good spec</span></a>
+      <a class="door open" href="day/3-sketch-the-system/"><span class="n">3</span><span class="t">Sketch the system</span></a>
+      <a class="door open" href="day/4-set-up-your-dev-environment/"><span class="n">4</span><span class="t">Set up your dev environment</span></a>
+      <a class="door open" href="day/5-tour-oci-always-free/"><span class="n">5</span><span class="t">Tour OCI Always Free</span></a>
+    <!-- /build:doors -->
+    </div>
 
     <div class="weeks">
       <span><b>1–5</b> Plan it</span>
@@ -35,17 +49,17 @@
   <script>
     const grid = document.getElementById("grid");
     document.getElementById("repo").href = TECHMAS.REPO;
-    const q = TECHMAS.preview ? "&preview=1" : "";
 
-    TECHMAS.loadVideos(() => TECHMAS.days.forEach((d, i) => {
+    TECHMAS.loadVideos(() => { grid.innerHTML = ""; TECHMAS.days.forEach((d, i) => {
       const n = i + 1;
       const open = TECHMAS.isOpen(n);
       const el = document.createElement(open ? "a" : "div");
       el.className = "door " + (open ? "open" : "locked") + (TECHMAS.isToday(n) ? " today" : "");
-      if (open) el.href = `day.html?d=${n}${q}`;
+      // Visitors get the built page; preview mode (every door open) uses day.html, which renders any day live.
+      if (open) el.href = TECHMAS.preview ? `day.html?d=${n}&preview=1` : TECHMAS.slug(n);
       el.innerHTML = `<span class="n">${n}${open && d.v ? '<i class="play" title="Has a video">▶</i>' : ""}</span><span class="t">${open ? d.t : "Opens Dec " + n}</span>`;
       grid.appendChild(el);
-    }));
+    }); });
   </script>
 </body>
 </html>

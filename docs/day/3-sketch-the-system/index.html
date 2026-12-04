@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 3: Sketch the system · Techmas 2026</title>
+  <meta name="description" content="Almost every app is the same four boxes, frontend, backend, database, and outside services, passing messages to each other.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 3: Sketch the system · Techmas 2026">
+  <meta property="og:description" content="Almost every app is the same four boxes, frontend, backend, database, and outside services, passing messages to each other.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/">
+  <meta property="og:image" content="https://i.ytimg.com/vi/mH0KlqJTWjA/hqdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 3: Sketch the system","description":"Almost every app is the same four boxes, frontend, backend, database, and outside services, passing messages to each other.","url":"https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":3,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}},"video":{"@type":"VideoObject","name":"System Design for Beginners, What Happens When You Click a Button","description":"Almost every app is the same four boxes, frontend, backend, database, and outside services, passing messages to each other.","thumbnailUrl":"https://i.ytimg.com/vi/mH0KlqJTWjA/hqdefault.jpg","embedUrl":"https://www.youtube.com/embed/mH0KlqJTWjA","contentUrl":"https://youtube.com/shorts/mH0KlqJTWjA","uploadDate":"2026-12-04T00:46:09+00:00"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 3: Sketch the system","item":"https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 3 / 25</span></div>
+    <div class="daybody has-video" id="daybody">
+      <article id="intro"><h1>Sketch the system</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> almost every app is the same four boxes, <strong>frontend, backend, database, and outside services</strong>, passing messages to each other.</p>
+</blockquote>
+</article>
+      <aside class="video" id="video"><div class="player"><iframe src="https://www.youtube.com/embed/mH0KlqJTWjA" title="Day 3 video: Sketch the system" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><a href="https://youtube.com/shorts/mH0KlqJTWjA" target="_blank" rel="noopener">▶ WATCH TODAY'S VIDEO</a></aside>
+      <article id="content"><h2>THE FOUR BOXES</h2>
+<pre><code>   ┌────────────┐        ┌────────────┐        ┌────────────┐
+   │  FRONTEND  │ ─────► │  BACKEND   │ ─────► │  DATABASE  │
+   │ (browser)  │ ◄───── │ (Java API) │ ◄───── │  (Oracle)  │
+   └────────────┘        └─────┬──────┘        └────────────┘
+                               │  ▲
+                               ▼  │
+                         ┌────────────┐
+                         │     AI     │
+                         │ (OCI GenAI)│
+                         └────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Box</th>
+<th>What it does</th>
+<th>Restaurant version</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Frontend</strong></td>
+<td>What you see and click</td>
+<td>The menu and the table</td>
+</tr>
+<tr>
+<td><strong>Backend</strong></td>
+<td>The logic and the rules</td>
+<td>The kitchen</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>Remembers everything</td>
+<td>The pantry</td>
+</tr>
+<tr>
+<td><strong>AI service</strong></td>
+<td>An outside expert we call</td>
+<td>A specialist chef you phone for one dish</td>
+</tr>
+</tbody></table>
+<p>The frontend <strong>never</strong> talks to the database directly. It always goes through the backend. That&#39;s how the backend can check who you are and enforce the rules.</p>
+<h2>FOLLOW ONE CLICK</h2>
+<p>What actually happens when you click <strong>&quot;Add goal: Run a half marathon&quot;</strong>:</p>
+<ol>
+<li><strong>Frontend</strong> sends a request to the backend: <em>&quot;Save this goal.&quot;</em></li>
+<li><strong>Backend</strong> checks that you&#39;re logged in and that the goal isn&#39;t empty.</li>
+<li><strong>Backend</strong> asks the <strong>AI</strong>: <em>&quot;Break &#39;run a half marathon&#39; into 12 monthly milestones.&quot;</em></li>
+<li><strong>AI</strong> sends back the milestones.</li>
+<li><strong>Backend</strong> saves the goal + milestones in the <strong>database</strong>.</li>
+<li><strong>Backend</strong> responds to the frontend: <em>&quot;Saved! Here it is.&quot;</em></li>
+<li><strong>Frontend</strong> shows it on your screen.</li>
+</ol>
+<p>All of that happens in about a second.</p>
+<h2>WHERE EACH BOX LIVES</h2>
+<table>
+<thead>
+<tr>
+<th>Box</th>
+<th>We&#39;ll build it with</th>
+<th>Day</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Backend</td>
+<td>Java + Spring Boot</td>
+<td>6–11</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Oracle Autonomous Database</td>
+<td>8–9</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>OCI Generative AI</td>
+<td>12–16</td>
+</tr>
+<tr>
+<td>Frontend</td>
+<td>HTML pages with Thymeleaf (part of Spring Boot)</td>
+<td>18</td>
+</tr>
+<tr>
+<td>All of it, online</td>
+<td>Oracle Cloud (OCI)</td>
+<td>21</td>
+</tr>
+</tbody></table>
+<h2>INTERVIEW BONUS</h2>
+<p>&quot;Walk me through what happens when a user clicks a button&quot; is a very common interview question. If you can explain the 7 steps above, you&#39;re already ahead.</p>
+<h2>YOUR HOMEWORK</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Draw the four boxes for <strong>your</strong> app idea from yesterday (paper is fine).</li>
+<li><input disabled="" type="checkbox"> Trace one click through it, step by step.</li>
+</ul>
+<p>Tomorrow: we install everything you need to start coding.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../2-write-a-good-spec/">← DAY 2</a><a id="next" href="../4-set-up-your-dev-environment/" hidden>DAY 4 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 3;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>

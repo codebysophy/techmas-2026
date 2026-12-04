@@ -45,6 +45,10 @@ const TECHMAS = {
     return now.getFullYear() === this.YEAR && now.getMonth() === 11 && now.getDate() === n;
   },
   pad(n) { return String(n).padStart(2, "0"); },
+  // Each day's page: day/3-sketch-the-system/ (built by .github/build_pages.cjs).
+  slug(n) {
+    return `day/${n}-${this.days[n - 1].t.toLowerCase().replace(/['’]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}/`;
+  },
 
   // Fills in v from assets/videos.json for days without one, then calls done().
   loadVideos(done) {

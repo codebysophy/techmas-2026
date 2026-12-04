@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 4: Set up your dev environment · Techmas 2026</title>
+  <meta name="description" content="Today we install the three tools every Java developer uses: Java itself, a code editor, and Git. Then we prove they work.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/4-set-up-your-dev-environment/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 4: Set up your dev environment · Techmas 2026">
+  <meta property="og:description" content="Today we install the three tools every Java developer uses: Java itself, a code editor, and Git. Then we prove they work.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/4-set-up-your-dev-environment/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 4: Set up your dev environment","description":"Today we install the three tools every Java developer uses: Java itself, a code editor, and Git. Then we prove they work.","url":"https://codebysophy.github.io/techmas-2026/day/4-set-up-your-dev-environment/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":4,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 4: Set up your dev environment","item":"https://codebysophy.github.io/techmas-2026/day/4-set-up-your-dev-environment/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 4 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Set up your dev environment</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today we install the three tools every Java developer uses: <strong>Java itself, a code editor, and Git</strong>. Then we prove they work.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHAT WE&#39;RE INSTALLING</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it is</th>
+<th>Analogy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>JDK 25</strong></td>
+<td>Java Development Kit: lets your computer understand and run Java</td>
+<td>The oven</td>
+</tr>
+<tr>
+<td><strong>IntelliJ IDEA</strong> (or VS Code)</td>
+<td>Where you write code</td>
+<td>The kitchen counter</td>
+</tr>
+<tr>
+<td><strong>Git</strong></td>
+<td>Saves every version of your code</td>
+<td>Infinite undo + a time machine</td>
+</tr>
+<tr>
+<td><strong>GitHub account</strong></td>
+<td>Stores your code online</td>
+<td>Cloud backup + your portfolio</td>
+</tr>
+</tbody></table>
+<h2>1. INSTALL JAVA (JDK 25)</h2>
+<p>Java 25 is the current <strong>LTS</strong> (Long-Term Support) version, the one companies actually use in production.</p>
+<p>Download it from <strong>one</strong> of these:</p>
+<ul>
+<li><a href="https://www.oracle.com/java/technologies/downloads/" target="_blank" rel="noopener">Oracle JDK 25</a></li>
+<li><a href="https://adoptium.net/" target="_blank" rel="noopener">Eclipse Temurin 25</a> (free and open source)</li>
+</ul>
+<p>Pick the installer for your system (macOS: <code>.pkg</code>, Windows: <code>.msi</code>) and click through.</p>
+<p><strong>Check it worked.</strong> Open Terminal (Mac) or PowerShell (Windows) and run:</p>
+<pre><code class="language-bash">java -version
+</code></pre>
+<p>✅ You should see something with <strong>25</strong> in it.</p>
+<h2>2. INSTALL A CODE EDITOR</h2>
+<p><strong>Recommended:</strong> <a href="https://www.jetbrains.com/idea/download/" target="_blank" rel="noopener">IntelliJ IDEA</a>. It&#39;s the most common Java editor at work. The free version is all you need.</p>
+<p><strong>Already use VS Code?</strong> That works too. Install the <strong>Extension Pack for Java</strong>.</p>
+<h2>3. INSTALL GIT</h2>
+<ul>
+<li><strong>Mac:</strong> run <code>git --version</code> in Terminal. If it&#39;s not installed, macOS will offer to install it.</li>
+<li><strong>Windows:</strong> download from <a href="https://git-scm.com/downloads" target="_blank" rel="noopener">git-scm.com</a>.</li>
+</ul>
+<p>Then tell Git who you are (use your own name and email):</p>
+<pre><code class="language-bash">git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+</code></pre>
+<h2>4. MAKE A GITHUB ACCOUNT</h2>
+<p>Sign up at <a href="https://github.com" target="_blank" rel="noopener">github.com</a>. Pick a professional username, because recruiters will see it.</p>
+<h2>✅ CHECKPOINT</h2>
+<p>Run these three commands. If all three print a version number, you&#39;re ready for Day 6.</p>
+<pre><code class="language-bash">java -version
+git --version
+git config user.name
+</code></pre>
+<h2>STUCK?</h2>
+<ul>
+<li><strong>&quot;java: command not found&quot;</strong>: close the terminal and open a new one. If it still fails, restart your computer (the installer needs the new PATH to load).</li>
+<li><strong>Wrong Java version showing?</strong> You have an older one installed too. Uninstall it, or ask in the comments and I&#39;ll help.</li>
+</ul>
+<h2>NO-CODE FRIENDS</h2>
+<p>You can skip installing today and still follow the whole series. Just watch the videos. On Day 17 we ask our app&#39;s data questions in plain English, with zero code, right in your browser.</p>
+<p>Tomorrow: we set up our free Oracle Cloud account.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../3-sketch-the-system/">← DAY 3</a><a id="next" href="../5-tour-oci-always-free/" hidden>DAY 5 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 4;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>

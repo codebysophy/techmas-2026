@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 5: Tour OCI Always Free · Techmas 2026</title>
+  <meta name="description" content="&quot;the cloud&quot; is just someone else's computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them free, forever, and that's where our app will live.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/5-tour-oci-always-free/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 5: Tour OCI Always Free · Techmas 2026">
+  <meta property="og:description" content="&quot;the cloud&quot; is just someone else's computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them free, forever, and that's where our app will live.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/5-tour-oci-always-free/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 5: Tour OCI Always Free","description":"\"the cloud\" is just someone else's computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them free, forever, and that's where our app will live.","url":"https://codebysophy.github.io/techmas-2026/day/5-tour-oci-always-free/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":5,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 5: Tour OCI Always Free","item":"https://codebysophy.github.io/techmas-2026/day/5-tour-oci-always-free/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 5 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Tour OCI Always Free</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> &quot;the cloud&quot; is just someone else&#39;s computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them <strong>free, forever</strong>, and that&#39;s where our app will live.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHAT IS &quot;THE CLOUD&quot;?</h2>
+<p>When your app is &quot;in the cloud,&quot; it runs on a server in a data center instead of on your laptop. That means:</p>
+<ul>
+<li>It stays on when your laptop is closed</li>
+<li>Anyone with the link can use it</li>
+<li>You don&#39;t have to buy or maintain hardware</li>
+</ul>
+<h2>WHAT&#39;S FREE</h2>
+<p>OCI has two kinds of free:</p>
+<ol>
+<li><strong>Always Free</strong>: resources that stay free forever, as long as you stay within the limits</li>
+<li><strong>Free trial credits</strong>: extra credit for your first 30 days to try paid services</li>
+</ol>
+<p>The Always Free pieces we&#39;ll use:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What we&#39;ll use it for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Compute (Ampere A1 VM)</strong></td>
+<td>The server that runs our Java app</td>
+</tr>
+<tr>
+<td><strong>Autonomous Database</strong></td>
+<td>Where our goals and check-ins live</td>
+</tr>
+<tr>
+<td><strong>Object Storage</strong></td>
+<td>Storing files</td>
+</tr>
+<tr>
+<td><strong>Select AI</strong> (comes with Autonomous DB)</td>
+<td>Asking your data questions in plain English on Day 17</td>
+</tr>
+</tbody></table>
+<p>Check the <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener">current Always Free list</a> for exact limits. They change from time to time.</p>
+<h2>⚠️ THE HONEST PART</h2>
+<ul>
+<li><strong>Signup asks for a credit card.</strong> It&#39;s used to verify you&#39;re a real person.</li>
+<li><strong>The AI service (OCI Generative AI) is NOT part of Always Free.</strong> It&#39;s pay-per-use. For an app like ours that&#39;s usually cents, but it&#39;s not zero.</li>
+<li><strong>Set a budget alert on day one</strong> (steps below) so you&#39;re never surprised.</li>
+</ul>
+<h2>SIGN UP: STEP BY STEP</h2>
+<ol>
+<li>Go to <a href="https://www.oracle.com/cloud/free/" target="_blank" rel="noopener">oracle.com/cloud/free</a> and click <strong>Start for free</strong>.</li>
+<li><strong>Choose your home region carefully. You can&#39;t change it later.</strong>
+Pick a region close to you that <strong>also supports Generative AI</strong> (check the <a href="https://docs.oracle.com/en-us/iaas/Content/generative-ai/overview.htm" target="_blank" rel="noopener">Generative AI regions list</a>).</li>
+<li>Finish verification and wait for the account to be ready (it can take a few minutes).</li>
+</ol>
+<h2>SET A BUDGET ALERT (DO THIS TODAY)</h2>
+<ol>
+<li>In the OCI Console, open the menu → <strong>Billing &amp; Cost Management</strong> → <strong>Budgets</strong>.</li>
+<li>Click <strong>Create Budget</strong>. Set an amount like <strong>$5/month</strong>.</li>
+<li>Add an alert rule to email you at 50%.</li>
+</ol>
+<p>Now if anything ever starts costing money, you&#39;ll know.</p>
+<h2>CONSOLE TOUR: WHERE THINGS ARE</h2>
+<ul>
+<li><strong>☰ Menu (top left):</strong> every service lives here</li>
+<li><strong>Region (top right):</strong> make sure it&#39;s your home region</li>
+<li><strong>Compartments:</strong> folders for your cloud stuff. Create one called <code>techmas</code> to keep everything together.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> OCI account created</li>
+<li><input disabled="" type="checkbox"> Home region chosen (with Generative AI support)</li>
+<li><input disabled="" type="checkbox"> Budget alert set</li>
+<li><input disabled="" type="checkbox"> A compartment called <code>techmas</code></li>
+</ul>
+<p><strong>That&#39;s Week 1!</strong> You&#39;ve planned an app, sketched the system, set up your machine and your cloud. Tomorrow, we write our first real code. 🎄</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../4-set-up-your-dev-environment/">← DAY 4</a><a id="next" href="../6-hello-spring-boot/" hidden>DAY 6 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 5;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
