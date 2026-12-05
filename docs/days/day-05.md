@@ -44,27 +44,32 @@ Check the [current Always Free list](https://www.oracle.com/cloud/free/) for exa
    - **Europe:** **Germany Central (Frankfurt)**
    - **Asia:** **Japan Central (Osaka)**
    - **Somewhere else?** Check the [model availability by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm) table. You want a region with a ✓ for both **Cohere Command A** and **Cohere Embed**.
-4. Finish verification and wait for the account to be ready (it can take a few minutes).
+4. Finish verification and wait for the account to be ready (it can take a few minutes). Oracle emails you when it is.
+5. **Sign in.** The easiest way is the sign-in link in Oracle's "your account is ready" email. If you use the sign-in page instead, it asks for a **Cloud Account Name**. That's the account name you picked during signup, not your email (it's in that same email). Type it in, click **Next**, then sign in with your email and password.
 
 ## SET A BUDGET ALERT (DO THIS TODAY)
 
 1. In the OCI Console, open the menu → **Billing & Cost Management** → **Budgets**.
-2. Click **Create Budget**. Set an amount like **$5/month**.
-3. Add an alert rule to email you at 50%.
+2. Click **Create Budget**. Name it anything, like `techmas-budget`, and leave the compartment as the default **(root)** so it watches your whole account. Keep the schedule on **Monthly** and set an amount like **$5**.
+3. Add an alert rule: threshold metric **Actual Spend**, threshold type **Percentage of Budget**, threshold **50**. Type your email into **Email Recipients**. It doesn't go to you automatically.
 
-Now if anything ever starts costing money, you'll know.
+Now if anything goes over $2.50, you'll know.
 
 ## CONSOLE TOUR: WHERE THINGS ARE
 
-- **☰ Menu (top left):** every service lives here
+- **☰ Menu (top left):** how you get to everything. Click it to see every Oracle Cloud service, grouped by type (Compute, Storage, Oracle Database, and so on)
 - **Region (top right):** make sure it's your home region
-- **Compartments:** folders for your cloud stuff. Create one called `techmas` to keep everything together: ☰ Menu → **Identity & Security** → **Compartments** → **Create Compartment**. Name it `techmas`, give it any description, and leave the parent as your root compartment.
+- **Compartments:** folders for your cloud stuff.
+  - **The root** is the top-level one Oracle made with your account. It has your account name with **(root)** after it, and everything else lives inside it. You can't delete it. Keep it empty and put your work in compartments under it.
+  - **One compartment per project**, named after the project, is a good habit. Everything for the app stays together, so it's easy to find, see what it costs, or delete.
+  - **Create ours:** ☰ Menu → **Identity & Security** → **Compartments** → **Create Compartment**. Name it `goal_tracker_2027`, give it any description, and leave the parent as your root compartment.
+  - **Check it worked:** the list should show two rows, the root and `goal_tracker_2027`. If the new one isn't there yet, refresh the page. Some accounts also show one called `ManagedCompartmentForPaaS`. Oracle made that one, so leave it alone.
 
 ## ✅ CHECKPOINT
 
 - [ ] OCI account created
 - [ ] Home region chosen (with Generative AI support)
 - [ ] Budget alert set
-- [ ] A compartment called `techmas`
+- [ ] A compartment called `goal_tracker_2027`
 
 **That's Week 1!** You've planned an app, sketched the system, set up your machine and your cloud. Tomorrow, we write our first real code. 🎄
