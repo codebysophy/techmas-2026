@@ -83,27 +83,34 @@ Pick a region close to you that <strong>also runs the AI models on demand</stron
 <li><strong>Somewhere else?</strong> Check the <a href="https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm" target="_blank" rel="noopener">model availability by region</a> table. You want a region with a ✓ for both <strong>Cohere Command A</strong> and <strong>Cohere Embed</strong>.</li>
 </ul>
 </li>
-<li>Finish verification and wait for the account to be ready (it can take a few minutes).</li>
+<li>Finish verification and wait for the account to be ready (it can take a few minutes). Oracle emails you when it is.</li>
+<li><strong>Sign in.</strong> The easiest way is the sign-in link in Oracle&#39;s &quot;your account is ready&quot; email. If you use the sign-in page instead, it asks for a <strong>Cloud Account Name</strong>. That&#39;s the account name you picked during signup, not your email (it&#39;s in that same email). Type it in, click <strong>Next</strong>, then sign in with your email and password.</li>
 </ol>
 <h2>SET A BUDGET ALERT (DO THIS TODAY)</h2>
 <ol>
 <li>In the OCI Console, open the menu → <strong>Billing &amp; Cost Management</strong> → <strong>Budgets</strong>.</li>
-<li>Click <strong>Create Budget</strong>. Set an amount like <strong>$5/month</strong>.</li>
-<li>Add an alert rule to email you at 50%.</li>
+<li>Click <strong>Create Budget</strong>. Name it anything, like <code>techmas-budget</code>, and leave the compartment as the default <strong>(root)</strong> so it watches your whole account. Keep the schedule on <strong>Monthly</strong> and set an amount like <strong>$5</strong>.</li>
+<li>Add an alert rule: threshold metric <strong>Actual Spend</strong>, threshold type <strong>Percentage of Budget</strong>, threshold <strong>50</strong>. Type your email into <strong>Email Recipients</strong>. It doesn&#39;t go to you automatically.</li>
 </ol>
-<p>Now if anything ever starts costing money, you&#39;ll know.</p>
+<p>Now if anything goes over $2.50, you&#39;ll know.</p>
 <h2>CONSOLE TOUR: WHERE THINGS ARE</h2>
 <ul>
-<li><strong>☰ Menu (top left):</strong> every service lives here</li>
+<li><strong>☰ Menu (top left):</strong> how you get to everything. Click it to see every Oracle Cloud service, grouped by type (Compute, Storage, Oracle Database, and so on)</li>
 <li><strong>Region (top right):</strong> make sure it&#39;s your home region</li>
-<li><strong>Compartments:</strong> folders for your cloud stuff. Create one called <code>techmas</code> to keep everything together: ☰ Menu → <strong>Identity &amp; Security</strong> → <strong>Compartments</strong> → <strong>Create Compartment</strong>. Name it <code>techmas</code>, give it any description, and leave the parent as your root compartment.</li>
+<li><strong>Compartments:</strong> folders for your cloud stuff.<ul>
+<li><strong>The root</strong> is the top-level one Oracle made with your account. It has your account name with <strong>(root)</strong> after it, and everything else lives inside it. You can&#39;t delete it. Keep it empty and put your work in compartments under it.</li>
+<li><strong>One compartment per project</strong>, named after the project, is a good habit. Everything for the app stays together, so it&#39;s easy to find, see what it costs, or delete.</li>
+<li><strong>Create ours:</strong> ☰ Menu → <strong>Identity &amp; Security</strong> → <strong>Compartments</strong> → <strong>Create Compartment</strong>. Name it <code>goal_tracker_2027</code>, give it any description, and leave the parent as your root compartment.</li>
+<li><strong>Check it worked:</strong> the list should show two rows, the root and <code>goal_tracker_2027</code>. If the new one isn&#39;t there yet, refresh the page. Some accounts also show one called <code>ManagedCompartmentForPaaS</code>. Oracle made that one, so leave it alone.</li>
+</ul>
+</li>
 </ul>
 <h2>✅ CHECKPOINT</h2>
 <ul>
 <li><input disabled="" type="checkbox"> OCI account created</li>
 <li><input disabled="" type="checkbox"> Home region chosen (with Generative AI support)</li>
 <li><input disabled="" type="checkbox"> Budget alert set</li>
-<li><input disabled="" type="checkbox"> A compartment called <code>techmas</code></li>
+<li><input disabled="" type="checkbox"> A compartment called <code>goal_tracker_2027</code></li>
 </ul>
 <p><strong>That&#39;s Week 1!</strong> You&#39;ve planned an app, sketched the system, set up your machine and your cloud. Tomorrow, we write our first real code. 🎄</p>
 </article>
