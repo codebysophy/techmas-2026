@@ -37,13 +37,14 @@ Check the [current Always Free list](https://www.oracle.com/cloud/free/) for exa
 ## SIGN UP: STEP BY STEP
 
 1. Go to [oracle.com/cloud/free](https://www.oracle.com/cloud/free/) and click **Start for free**.
-2. **Choose your home region carefully. You can't change it later.**
+2. Fill in **Account Information**: your billing country (where your card's billing address is), your name and your email. Click **Verify my email**, then open the email from Oracle and click the link in it.
+3. **Choose your home region carefully. You can't change it later.**
    Pick a region close to you that **also runs the AI models on demand**, because we use them in Week 3:
    - **US:** pick **US Midwest (Chicago)**. Ashburn and Phoenix only have some of the models we need.
    - **Europe:** **Germany Central (Frankfurt)**
    - **Asia:** **Japan Central (Osaka)**
    - **Somewhere else?** Check the [model availability by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm) table. You want a region with a ✓ for both **Cohere Command A** and **Cohere Embed**.
-3. Finish verification and wait for the account to be ready (it can take a few minutes).
+4. Finish verification and wait for the account to be ready (it can take a few minutes).
 
 ## SET A BUDGET ALERT (DO THIS TODAY)
 
