@@ -1,6 +1,6 @@
 # Tour OCI Always Free
 
-> **In one sentence:** "the cloud" is just someone else's computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them **free, forever**, and that's where our app will live.
+> **In one sentence:** "the cloud" is just someone else's computers you rent by the minute. Oracle Cloud (OCI) gives you a generous chunk of them **free**, and that's where our app will live.
 
 ## WHAT IS "THE CLOUD"?
 
@@ -14,7 +14,7 @@ When your app is "in the cloud," it runs on a server in a data center instead of
 
 OCI has two kinds of free:
 
-1. **Always Free**: resources that stay free forever, as long as you stay within the limits
+1. **Always Free**: resources that cost nothing as long as you stay within the limits
 2. **Free trial credits**: extra credit for your first 30 days to try paid services
 
 The Always Free pieces we'll use:
@@ -38,7 +38,11 @@ Check the [current Always Free list](https://www.oracle.com/cloud/free/) for exa
 
 1. Go to [oracle.com/cloud/free](https://www.oracle.com/cloud/free/) and click **Start for free**.
 2. **Choose your home region carefully. You can't change it later.**
-   Pick a region close to you that **also supports Generative AI** (check the [Generative AI regions list](https://docs.oracle.com/en-us/iaas/Content/generative-ai/overview.htm)).
+   Pick a region close to you that **also runs the AI models on demand**, because we use them in Week 3:
+   - **US:** pick **US Midwest (Chicago)**. Ashburn and Phoenix only have some of the models we need.
+   - **Europe:** **Germany Central (Frankfurt)**
+   - **Asia:** **Japan Central (Osaka)**
+   - **Somewhere else?** Check the [model availability by region](https://docs.oracle.com/en-us/iaas/Content/generative-ai/model-endpoint-regions.htm) table. You want a region with a ✓ for both **Cohere Command A** and **Cohere Embed**.
 3. Finish verification and wait for the account to be ready (it can take a few minutes).
 
 ## SET A BUDGET ALERT (DO THIS TODAY)
@@ -53,7 +57,7 @@ Now if anything ever starts costing money, you'll know.
 
 - **☰ Menu (top left):** every service lives here
 - **Region (top right):** make sure it's your home region
-- **Compartments:** folders for your cloud stuff. Create one called `techmas` to keep everything together.
+- **Compartments:** folders for your cloud stuff. Create one called `techmas` to keep everything together: ☰ Menu → **Identity & Security** → **Compartments** → **Create Compartment**. Name it `techmas`, give it any description, and leave the parent as your root compartment.
 
 ## ✅ CHECKPOINT
 
