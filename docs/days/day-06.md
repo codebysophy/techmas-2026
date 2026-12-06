@@ -124,6 +124,10 @@ When you see **`Started GoalTrackerApplication`**, open:
 - [ ] `/hello` says hello in your browser
 - [ ] `/hello?name=YOURNAME` says hello to you
 
-**Catch up:** all the code up to today is on the [`day-06` branch]({{REPO}}/tree/day-06).
+## THE CODE
+
+Everything we build lives in one public repo: [codebysophy/goal-tracker]({{REPO}}). Today's project is already there, and new code is added every week as we go.
+
+Use it to compare against yours when something doesn't match, or to catch up if you fall behind.
 
 Tomorrow we turn this into a real API that saves goals.
