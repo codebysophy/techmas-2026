@@ -4,26 +4,155 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Day 6: Hello, Spring Boot · Techmas 2026</title>
-  <meta name="description" content="A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Today we create the backend, the Java app that will hold all our logic, and get it to answer its first request in your browser.">
   <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/6-hello-spring-boot/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Techmas 2026">
   <meta property="og:title" content="Day 6: Hello, Spring Boot · Techmas 2026">
-  <meta property="og:description" content="A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.">
+  <meta property="og:description" content="Today we create the backend, the Java app that will hold all our logic, and get it to answer its first request in your browser.">
   <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/6-hello-spring-boot/">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="../../assets/style.css">
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 6: Hello, Spring Boot","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","url":"https://codebysophy.github.io/techmas-2026/day/6-hello-spring-boot/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":6,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 6: Hello, Spring Boot","item":"https://codebysophy.github.io/techmas-2026/day/6-hello-spring-boot/"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 6: Hello, Spring Boot","description":"Today we create the backend, the Java app that will hold all our logic, and get it to answer its first request in your browser.","url":"https://codebysophy.github.io/techmas-2026/day/6-hello-spring-boot/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":6,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 6: Hello, Spring Boot","item":"https://codebysophy.github.io/techmas-2026/day/6-hello-spring-boot/"}]}]</script>
 </head>
 <body>
   <main class="wrap">
     <a class="back" id="back" href="../../">← ALL DAYS</a>
     <div class="dayhead"><span class="tag">DAY 6 / 25</span></div>
     <div class="daybody" id="daybody">
-      <article id="intro"><h1>Hello, Spring Boot</h1></article>
+      <article id="intro"><h1>Hello, Spring Boot</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today we create the backend, the Java app that will hold all our logic, and get it to answer its first request in your browser.</p>
+</blockquote>
+</article>
       
-      <article id="content"><p>Today's resource is being wrapped. Check back in a bit 🎁</p></article>
+      <article id="content"><h2>WHAT SPRING BOOT IS</h2>
+<p>Writing a web server from scratch means handling network connections, parsing requests, and a lot of setup nobody enjoys. <strong>Spring Boot</strong> is framework that does all of that for you, so you only write the part that&#39;s yours: <em>&quot;when someone visits this address, do this.&quot;</em></p>
+<p>It&#39;s the most common way companies build Java backends, so it&#39;s the one worth learning.</p>
+<h2>1. GENERATE THE PROJECT</h2>
+<p>Go to <a href="https://start.spring.io" target="_blank" rel="noopener">start.spring.io</a> and fill it in exactly like this:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Pick</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Project</td>
+<td><strong>Maven</strong></td>
+</tr>
+<tr>
+<td>Language</td>
+<td><strong>Java</strong></td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>the version it picks for you (not one marked SNAPSHOT)</td>
+</tr>
+<tr>
+<td>Group</td>
+<td><code>com.techmas</code></td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><code>goal-tracker</code></td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td><strong>Jar</strong></td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td><strong>YAML</strong></td>
+</tr>
+<tr>
+<td>Java</td>
+<td><strong>27</strong></td>
+</tr>
+</tbody></table>
+<p>Then click <strong>Add dependencies</strong> and add <strong>Spring Web</strong>. Click <strong>Generate</strong>. You get a zip. Unzip it somewhere you&#39;ll find it again.</p>
+<p><strong>What is Spring Web?</strong> A <strong>dependency</strong> is a library someone else wrote that we add to our project. Spring Web is the one that turns our app into a web server. It gives us:</p>
+<ul>
+<li><strong>A built-in server</strong>, the part that listens for requests. Without it the app would start, have nothing to do, and stop.</li>
+<li><strong>The web annotations</strong> we use in step 3 to say which address runs which code.</li>
+<li><strong>JSON conversion</strong>, which from tomorrow turns our Java objects into the data the frontend reads.</li>
+</ul>
+<p>It&#39;s the only one we need today. We&#39;ll add the others on the day we first use them.</p>
+<p><strong>what is Maven?</strong> Maven is the <strong>build tool</strong>: it downloads our dependencies, turns our code into something the computer can run, and starts the app. The other choice is Gradle, and both work. We use Maven because it&#39;s the one most Java teams use, and its one file, <code>pom.xml</code>, is a plain list that&#39;s easy to read.</p>
+<p><strong>what is YAML?</strong> Every Spring Boot app has one settings file, and <strong>YAML</strong> is one of the two ways to write it. It groups related settings under a shared heading, using indentation:</p>
+<h2>2. OPEN IT</h2>
+<p>In VS Code: <strong>File → Open Folder</strong>, pick the <code>goal-tracker</code> folder. If it asks whether you trust the authors, say <strong>Yes, I trust the authors</strong> (it&#39;s you). This matters: without it, VS Code won&#39;t run your code.</p>
+<p>Wait until the bottom bar stops saying <strong>Java: Importing</strong> or <strong>Building</strong>. It&#39;s downloading Spring Boot the first time. No Java support at all? Install the <strong>Extension Pack for Java</strong> from the Extensions panel.</p>
+<p><em>Using IntelliJ? <strong>File → Open</strong>, pick the folder, and wait for the bottom progress bar.</em></p>
+<p>What you got:</p>
+<pre><code>goal-tracker/
+├── pom.xml              ← the shopping list: which libraries we use
+├── mvnw, mvnw.cmd       ← builds and runs the app (no Maven install needed)
+├── .mvn/                ← settings for mvnw
+├── HELP.md              ← links to docs 
+├── .gitignore           ← files Git should skip
+├── .gitattributes       ← more Git settings (leave it alone)
+└── src/
+    ├── main/java/com/techmas/goal_tracker/
+    │   └── GoalTrackerApplication.java   ← where the app starts
+    ├── main/resources/
+    │   ├── application.yaml              ← app settings (just the app name for now)
+    │   ├── static/                       ← empty; for web files like images (we won&#39;t use it)
+    │   └── templates/                    ← empty; for HTML pages built by Java (we won&#39;t use it)
+    └── test/java/com/techmas/goal_tracker/
+        └── GoalTrackerApplicationTests.java   ← a starter test
+</code></pre>
+<h2>3. WRITE YOUR FIRST ENDPOINT</h2>
+<p>An <strong>endpoint</strong> is an address your app answers. In the file explorer, open <code>src/main/java/com/techmas/goal_tracker</code>. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>hello</code>. Then right-click <code>hello</code> → <strong>New File</strong> → <code>HelloController.java</code>, and paste:</p>
+<pre><code class="language-java">package com.techmas.goal_tracker.hello;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class HelloController {
+
+    @GetMapping(&quot;/hello&quot;)
+    public String hello(@RequestParam(defaultValue = &quot;Techmas&quot;) String name) {
+        return &quot;Hello, &quot; + name + &quot;! 🎄&quot;;
+    }
+}
+</code></pre>
+<p>The three words with <code>@</code> in front are <strong>annotations</strong>: notes to Spring.</p>
+<ul>
+<li><code>@RestController</code>: &quot;this class answers web requests&quot;</li>
+<li><code>@GetMapping(&quot;/hello&quot;)</code>: &quot;run this method when someone visits /hello&quot;</li>
+<li><code>@RequestParam</code>: &quot;read <code>name</code> from the address, and use Techmas if it&#39;s missing&quot;</li>
+</ul>
+<h2>4. RUN IT</h2>
+<p>Open <code>GoalTrackerApplication.java</code> and click the small <strong>Run</strong> link just above <code>main</code>. Or, in a terminal inside the project folder (<strong>Terminal → New Terminal</strong> in VS Code):</p>
+<pre><code class="language-bash">./mvnw spring-boot:run
+</code></pre>
+<p>(Windows: <code>mvnw spring-boot:run</code>)</p>
+<p>When you see <strong><code>Started GoalTrackerApplication</code></strong>, open:</p>
+<ul>
+<li><a href="http://localhost:8080/hello" target="_blank" rel="noopener">http://localhost:8080/hello</a> → <code>Hello, Techmas! 🎄</code></li>
+<li><a href="http://localhost:8080/hello?name=Sophy" target="_blank" rel="noopener">http://localhost:8080/hello?name=Sophy</a> → put your own name in</li>
+</ul>
+<p><code>localhost</code> means &quot;this computer.&quot; <code>8080</code> is the door (port) the app listens on.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>Port 8080 was already in use</code>:</strong> another app is running there. Stop your other run (the red ■ in the toolbar at the top, or <strong>Ctrl+C</strong> in the terminal) and try again.</li>
+<li><strong>Red squiggles everywhere:</strong> it&#39;s still downloading. Wait for the bottom bar to finish. Still red after that? Open the command palette (<strong>Cmd/Ctrl+Shift+P</strong>) → <strong>Java: Clean Java Language Server Workspace</strong>.</li>
+<li><strong>No Run link above <code>main</code>:</strong> first check the bottom-left corner for <strong>Restricted Mode</strong>. If it&#39;s there, click it → <strong>Trust</strong>. Otherwise the Java extension isn&#39;t loaded yet: wait for the import, or use the <code>./mvnw spring-boot:run</code> command.</li>
+<li><strong><code>release version 27 not supported</code>:</strong> your editor is using an old JDK. Command palette → <strong>Java: Configure Java Runtime</strong> → set the project&#39;s JDK to 27. (IntelliJ: <strong>File → Project Structure → SDK</strong> → 27.)</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> The app starts and prints <code>Started GoalTrackerApplication</code></li>
+<li><input disabled="" type="checkbox"> <code>/hello</code> says hello in your browser</li>
+<li><input disabled="" type="checkbox"> <code>/hello?name=YOURNAME</code> says hello to you</li>
+</ul>
+<p><strong>Catch up:</strong> all the code up to today is on the <a href="https://github.com/codebysophy/goal-tracker/tree/day-06" target="_blank" rel="noopener"><code>day-06</code> branch</a>.</p>
+<p>Tomorrow we turn this into a real API that saves goals.</p>
+</article>
     </div>
     <nav class="pager"><a href="../5-tour-oci-always-free/">← DAY 5</a><a id="next" href="../7-rest-apis/" hidden>DAY 7 →</a></nav>
   </main>
