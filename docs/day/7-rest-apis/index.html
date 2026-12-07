@@ -4,26 +4,454 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Day 7: REST APIs · Techmas 2026</title>
-  <meta name="description" content="A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="An API is a menu of things your app can do, and today we will build that menu for our goal tracking app: list goals, add goals, look up goals, and delete goals.">
   <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/7-rest-apis/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Techmas 2026">
   <meta property="og:title" content="Day 7: REST APIs · Techmas 2026">
-  <meta property="og:description" content="A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.">
+  <meta property="og:description" content="An API is a menu of things your app can do, and today we will build that menu for our goal tracking app: list goals, add goals, look up goals, and delete goals.">
   <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/7-rest-apis/">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="../../assets/style.css">
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 7: REST APIs","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","url":"https://codebysophy.github.io/techmas-2026/day/7-rest-apis/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":7,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 7: REST APIs","item":"https://codebysophy.github.io/techmas-2026/day/7-rest-apis/"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 7: REST APIs","description":"An API is a menu of things your app can do, and today we will build that menu for our goal tracking app: list goals, add goals, look up goals, and delete goals.","url":"https://codebysophy.github.io/techmas-2026/day/7-rest-apis/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":7,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 7: REST APIs","item":"https://codebysophy.github.io/techmas-2026/day/7-rest-apis/"}]}]</script>
 </head>
 <body>
   <main class="wrap">
     <a class="back" id="back" href="../../">← ALL DAYS</a>
     <div class="dayhead"><span class="tag">DAY 7 / 25</span></div>
     <div class="daybody" id="daybody">
-      <article id="intro"><h1>REST APIs</h1></article>
+      <article id="intro"><h1>REST APIs</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> an <strong>API</strong> is a menu of things your app can do, and today we will build that menu for our goal tracking app: list goals, add goals, look up goals, and delete goals.</p>
+</blockquote>
+</article>
       
-      <article id="content"><p>Today's resource is being wrapped. Check back in a bit 🎁</p></article>
+      <article id="content"><h2>WHAT &quot;REST&quot; MEANS (IN PLAIN ENGLISH)</h2>
+<p>REST stands for <strong>Representational State Transfer</strong>, a fancy name for a simple idea.</p>
+<p>A REST API uses two things everyone on the web already agrees on:</p>
+<ol>
+<li><strong>An address (URL)</strong> that names a <em>thing</em>: <code>/api/goals</code>, or <code>/api/goals/1</code> for goal number 1</li>
+<li><strong>A verb (method)</strong> that says what to do with it</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Address</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/goals</code></td>
+<td>Give me all the goals</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/goals/1</code></td>
+<td>Give me goal 1</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/goals</code></td>
+<td>Here&#39;s a new goal, save it</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/goals/1</code></td>
+<td>Delete goal 1</td>
+</tr>
+</tbody></table>
+<p>Notice the addresses are all <em>things</em> (nouns), never actions. Plenty of APIs out there do use addresses like <code>/getGoal</code> or <code>/deleteGoal</code>, and they work fine, but they aren&#39;t following REST. In REST the method is already the verb, so the address only has to name the thing.</p>
+<p>The app answers with two things: <strong>JSON</strong> and a <strong>status code</strong>.</p>
+<p><strong>JSON</strong> (JavaScript Object Notation) is a way of writing data down as plain text, so that any program in any language can read it. Each piece of data is a name paired with a value, and curly braces group the pairs that belong to one thing. Here is goal 1 from our app as JSON:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: 1,
+  &quot;title&quot;: &quot;Run a half marathon&quot;,
+  &quot;why&quot;: &quot;Prove I can finish hard things&quot;
+}
+</code></pre>
+<p>That JSON is a <em>representation</em> of the goal: a copy of what it looks like right now, not the real goal itself. Today the real goal lives in the app&#39;s memory, and from tomorrow it will live in a database. Either way, whoever calls the API only ever gets the JSON copy. This is where the name REST (Representational State Transfer) comes from: the app <strong>transfers</strong> a <strong>representation</strong> of the goal&#39;s <strong>state</strong>.</p>
+<p>A <strong>status code</strong> is a number that says how the request went.</p>
+<p>The status codes are standard too. They mean the same thing on every website, so nobody has to invent their own way of saying &quot;not found&quot;:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>200</strong> OK</td>
+<td>Here&#39;s what you asked for</td>
+</tr>
+<tr>
+<td><strong>201</strong> Created</td>
+<td>Saved it</td>
+</tr>
+<tr>
+<td><strong>204</strong> No Content</td>
+<td>Done, nothing to send back</td>
+</tr>
+<tr>
+<td><strong>400</strong> Bad Request</td>
+<td>Your request has a problem (like an empty title)</td>
+</tr>
+<tr>
+<td><strong>404</strong> Not Found</td>
+<td>That doesn&#39;t exist</td>
+</tr>
+</tbody></table>
+<p>One last rule: every request stands on its own. The app doesn&#39;t remember your earlier requests, so each one has to carry everything needed to handle it.</p>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<p>That&#39;s the idea. Now we build it for goals, in seven steps:</p>
+<ol>
+<li><strong>Add the validation library</strong>, so the app can check what people send it</li>
+<li><strong>Describe a goal</strong>, so Java knows what one looks like</li>
+<li><strong>Describe what someone sends us</strong> to create a goal, with the rules it must follow</li>
+<li><strong>Build the menu</strong>: the code that answers each row of the table above</li>
+<li><strong>Make errors helpful</strong>, so a rejected request says what was wrong</li>
+<li><strong>Turn on request logging</strong>, so we can watch the app work</li>
+<li><strong>Try it</strong> with real requests</li>
+</ol>
+<h2>1. ADD THE VALIDATION LIBRARY</h2>
+<p><strong>Why:</strong> once our API is running, anyone can send it anything: an empty title, or a title 10,000 characters long. <strong>Validation</strong> means checking what someone sends us <em>before</em> we use it, so bad data gets rejected at the door instead of being saved.</p>
+<p>We could write those checks by hand with a pile of <code>if</code> statements. Instead we use a library that lets us write each rule as one short note next to the field it protects, like <code>@NotBlank</code> for &quot;this can&#39;t be empty&quot;. You&#39;ll see those in step 3.</p>
+<p>That library isn&#39;t part of Spring Web, the one dependency we added yesterday, so we have to add it ourselves. Remember that <code>pom.xml</code> is the shopping list of libraries our project uses. Open it, find <code>&lt;dependencies&gt;</code>, and add this inside it:</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+<p>Save. VS Code asks whether to sync the Java classpath/configuration. Click <strong>Yes</strong> so it downloads the library. <em>(IntelliJ: click the little Maven ↻ icon that appears.)</em></p>
+<p>If you skip this step, the code in steps 3 and 4 will be covered in red squiggles, because Java won&#39;t know what <code>@NotBlank</code> or <code>@Valid</code> mean.</p>
+<h2>2. DESCRIBE A GOAL</h2>
+<p><strong>Why:</strong> before the app can list, save or delete goals, Java needs to know what a goal <em>is</em>: which pieces of data it has.</p>
+<p>First we need a place for today&#39;s code. In the file explorer, open <code>src/main/java/com/techmas/goal_tracker</code>, right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>goal</code>, the same way you made <code>hello</code> yesterday. Everything about goals goes in this folder, so it&#39;s easy to find later.</p>
+<p>Right-click <code>goal</code> → <strong>New File</strong> → <code>Goal.java</code>, and paste:</p>
+<pre><code class="language-java">package com.techmas.goal_tracker.goal;
+
+// What a goal is: three pieces of data, a way to create one,
+// and ways to read and change each piece.
+public class Goal {
+
+    // The fields: the data every goal has.
+    // &quot;private&quot; means only the code inside this class can touch them directly.
+    private Long id;        // its unique identifier: no two goals share one
+    private String title;   // what the goal is: &quot;Run a half marathon&quot;
+    private String why;     // the reason behind it (optional)
+
+    // The constructor: runs when we write &quot;new Goal(...)&quot;.
+    // It takes the three values and stores them in the fields.
+    public Goal(Long id, String title, String why) {
+        this.id = id;
+        this.title = title;
+        this.why = why;
+    }
+
+    // The getters: how other code READS each piece.
+    // Spring also uses these to build the JSON it sends back.
+    public Long getId() { return id; }
+    public String getTitle() { return title; }
+    public String getWhy() { return why; }
+
+    // The setters: how other code CHANGES a piece.
+    // There is no setId on purpose: the id is how we tell goals apart,
+    // so it never changes.
+    public void setTitle(String title) { this.title = title; }
+    public void setWhy(String why) { this.why = why; }
+}
+</code></pre>
+<p>The class has four parts:</p>
+<ul>
+<li><strong>The fields</strong>: a goal has an <code>id</code>, a <code>title</code>, and a <code>why</code>. The <code>id</code> is the goal&#39;s <strong>unique identifier</strong>: a number no other goal has, which is how <code>/api/goals/1</code> can mean exactly one goal. They&#39;re <code>private</code>, so other code can&#39;t reach in and change them directly.</li>
+<li><strong>The constructor</strong>: how a new goal gets made, with <code>new Goal(1L, &quot;Run a half marathon&quot;, &quot;...&quot;)</code>.</li>
+<li><strong>The getters</strong>: how other code reads each piece, like <code>goal.getTitle()</code>.</li>
+<li><strong>The setters</strong>: how other code changes a piece, like <code>goal.setTitle(&quot;Run a full marathon&quot;)</code>. Nothing calls them yet, because today&#39;s API can&#39;t edit a goal. They&#39;re here because a goal is something that <em>can</em> change, and the class should say so from the start. There&#39;s no <code>setId</code>, because the id is how we tell goals apart. If it could change, <code>/api/goals/1</code> might point at a different goal tomorrow.</li>
+</ul>
+<p>The three fields are the same three names you saw in the JSON example above. That&#39;s not a coincidence: Spring builds the JSON from the getters, so <code>getTitle()</code> becomes <code>&quot;title&quot;</code>.</p>
+<p><code>Goal</code> is the heart of the app and it will grow with it. Tomorrow we add to this same class so a database can store it.</p>
+<h2>3. DESCRIBE WHAT SOMEONE SENDS US</h2>
+<p><strong>Why:</strong> when someone creates a goal, they don&#39;t send a complete <code>Goal</code>. They send a title and a why, but no <code>id</code>, because our app picks the id. If we let people choose their own, two goals could end up with the same number. So we need a second, smaller shape for &quot;a goal someone is asking us to create&quot;.</p>
+<p>This is also where the validation rules go, because this is the data coming in from outside. Remember the edge cases from the Day 2 spec? Here they are.</p>
+<p>Right-click <code>goal</code> → <strong>New File</strong> → <code>NewGoal.java</code>, and paste:</p>
+<pre><code class="language-java">package com.techmas.goal_tracker.goal;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+// What someone sends us to create a goal: a title and a why.
+// There is no id here, because our app picks the id, not the sender.
+//
+// It&#39;s a record: a short way to write a class whose data never changes.
+// Java writes the constructor and the methods to read each field for us.
+public record NewGoal(
+
+        // Rules for the title. These are the &quot;edge cases&quot; from our Day 2 spec.
+        // @NotBlank: can&#39;t be missing, empty, or only spaces.
+        // @Size:     can&#39;t be longer than 100 characters.
+        // message:   what we tell the sender if they break the rule.
+        @NotBlank(message = &quot;title can&#39;t be empty&quot;)
+        @Size(max = 100, message = &quot;title must be 100 characters or less&quot;)
+        String title,
+
+        // The why is optional (no @NotBlank), but it still has a maximum length.
+        @Size(max = 500, message = &quot;why must be 500 characters or less&quot;)
+        String why
+) {}
+</code></pre>
+<p><strong>Why is NewGoal a <code>record</code> and <code>Goal</code> a class?</strong> A <code>record</code> is a short way to write a class whose data never changes after it&#39;s created. Java writes the constructor and the methods to read each field for you, which is why there&#39;s so little code here. That fits a request perfectly: it&#39;s a snapshot of what someone sent us, and we only ever read it. A <code>Goal</code> is different. It&#39;s a thing our app keeps, and things we keep can change over time, so it gets a regular class.</p>
+<p>One small difference you&#39;ll see in the next step: you read a record&#39;s field with just its name, <code>request.title()</code>, while a regular class uses a getter, <code>goal.getTitle()</code>.</p>
+<p>The annotations above each field are the rules. They come from the library we added in step 1:</p>
+<ul>
+<li><code>@NotBlank</code>: the title can&#39;t be missing, empty, or only spaces. A goal with no title is useless.</li>
+<li><code>@Size(max = 100)</code>: the title can&#39;t be longer than 100 characters, so nobody can paste a whole essay into it.</li>
+<li><code>message = &quot;...&quot;</code>: what we tell the person when they break that rule.</li>
+</ul>
+<p><code>why</code> has no <code>@NotBlank</code>, so it&#39;s optional. It only has a maximum length.</p>
+<p>On their own these rules do nothing. They are switched on in the next step, by one word: <code>@Valid</code>.</p>
+<h2>4. BUILD THE MENU</h2>
+<p><strong>Why:</strong> this is the API itself. So far we&#39;ve only described data. Now we write the code that runs when a request arrives, with one method for each row of the table at the top of the page.</p>
+<p>A class that answers web requests is called a <strong>controller</strong>, like <code>HelloController</code> yesterday. Right-click <code>goal</code> → <strong>New File</strong> → <code>GoalController.java</code>, and paste:</p>
+<pre><code class="language-java">package com.techmas.goal_tracker.goal;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+// a REST API for goals.
+//   GET    /api/goals        → list them
+//   GET    /api/goals/{id}   → one goal (404 if it doesn&#39;t exist)
+//   POST   /api/goals        → create one (201 + where to find it)
+//   DELETE /api/goals/{id}   → delete one (204)
+// Goals live in memory for now, so they vanish when the app stops. Addint a DB fixes that.
+
+// @RestController: this class answers web requests, and what its methods
+//                  return is sent back as JSON.
+// @RequestMapping: every address in this class starts with /api/goals.
+@RestController
+@RequestMapping(&quot;/api/goals&quot;)
+public class GoalController {
+
+    // Where the goals are kept: a lookup table from an id to its goal.
+    // ConcurrentHashMap is a Map that stays correct when two requests
+    // arrive at the same moment.
+    private final Map&lt;Long, Goal&gt; goals = new ConcurrentHashMap&lt;&gt;();
+
+    // A counter that hands out the next free id: 1, then 2, then 3...
+    // AtomicLong makes sure two requests never get the same number.
+    private final AtomicLong nextId = new AtomicLong(1);
+
+    // GET /api/goals → every goal, as a JSON list. Status 200.
+    @GetMapping
+    public List&lt;Goal&gt; list() {
+        // A Map has no order, so sort by id: oldest goal first.
+        return goals.values().stream().sorted((a, b) -&gt; a.getId().compareTo(b.getId())).toList();
+    }
+
+    // GET /api/goals/1 → one goal. Status 200, or 404 if there&#39;s no such goal.
+    // @PathVariable reads the 1 out of the address and puts it in &quot;id&quot;.
+    @GetMapping(&quot;/{id}&quot;)
+    public Goal get(@PathVariable Long id) {
+        Goal goal = goals.get(id);   // null if nothing is stored under that id
+        if (goal == null) {
+            // Throwing this makes Spring answer with a 404 and our message.
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;No goal with id &quot; + id);
+        }
+        return goal;
+    }
+
+    // POST /api/goals → create a goal from the JSON that was sent. Status 201.
+    // @RequestBody turns that JSON into a NewGoal.
+    // @Valid checks NewGoal&#39;s rules first. If one is broken, this method
+    // never runs and the sender gets a 400.
+    @PostMapping
+    public ResponseEntity&lt;Goal&gt; create(@Valid @RequestBody NewGoal request) {
+        // Build the real Goal: a fresh id, plus what the sender gave us.
+        // strip() removes any spaces from the start and end of the title.
+        Goal goal = new Goal(nextId.getAndIncrement(), request.title().strip(), request.why());
+
+        // Store it under its id so we can find it again.
+        goals.put(goal.getId(), goal);
+
+        // Answer 201 Created, with the new goal&#39;s address (/api/goals/1)
+        // and the goal itself as JSON.
+        return ResponseEntity.created(URI.create(&quot;/api/goals/&quot; + goal.getId())).body(goal);
+    }
+
+    // DELETE /api/goals/1 → delete one goal. Status 204, or 404 if there&#39;s no such goal.
+    // @ResponseStatus sets the code for when it works: 204, &quot;done, nothing to send back&quot;.
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        // remove() hands back the goal it removed, or null if there wasn&#39;t one.
+        if (goals.remove(id) == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;No goal with id &quot; + id);
+        }
+    }
+}
+</code></pre>
+<p>That&#39;s a lot at once, so here it is piece by piece.</p>
+<p><strong>Where the goals are kept.</strong> The two lines at the top of the class are the app&#39;s storage for today:</p>
+<ul>
+<li><code>goals</code> is a <code>Map</code>: a lookup table from an id to its goal, so we can find goal 1 quickly.</li>
+<li><code>nextId</code> is a counter that hands out 1, 2, 3… so every new goal gets its own id.</li>
+</ul>
+<p><strong>Why <code>ConcurrentHashMap</code> and <code>AtomicLong</code>, not a plain map and a plain number?</strong> A web server doesn&#39;t handle requests one at a time. Several can arrive at the same moment, and they all share this one controller. The plain versions aren&#39;t built for that:</p>
+<ul>
+<li><strong><code>AtomicLong</code></strong>: with a plain number, &quot;give me the next id&quot; is really three steps: read the number, add 1, write it back. Two requests arriving together could both read <code>5</code> before either one writes <code>6</code>, and we&#39;d get two goals with id 5. So much for a unique identifier. <code>nextId.getAndIncrement()</code> does all three steps as one action that can&#39;t be split (&quot;atomic&quot; means unsplittable), so every request gets a different id.</li>
+<li><strong><code>ConcurrentHashMap</code></strong>: a plain <code>HashMap</code> can lose a goal, or get scrambled, if two requests change it at the same instant. <code>ConcurrentHashMap</code> does the same job but stays correct when that happens.</li>
+</ul>
+<p><strong>What happens when the app stops?</strong> Both of these live only in the app&#39;s memory:</p>
+<ul>
+<li>While the app runs, the counter only goes up. Even if you delete goal 1, the next goal gets id 2, never 1 again.</li>
+<li>When the app stops, the map and the counter are both wiped. Start it again and the counter is back at 1.</li>
+</ul>
+<p>So after a restart a new goal can get id 1 again. That isn&#39;t a clash, because the old goal 1 is gone too. The real problem is that <em>every</em> goal is gone. Keep that in mind for the end of today.</p>
+<p><strong>The annotations.</strong> Each one connects a piece of the request to our code:</p>
+<ul>
+<li><code>@RequestMapping(&quot;/api/goals&quot;)</code>: every address in this class starts with <code>/api/goals</code>, so we don&#39;t repeat it on each method</li>
+<li><code>@GetMapping</code>, <code>@PostMapping</code>, <code>@DeleteMapping</code>: which method (verb) runs which piece of code. This is the &quot;method + address&quot; idea from the top of the page.</li>
+<li><code>@PathVariable</code>: read the <code>1</code> out of <code>/api/goals/1</code></li>
+<li><code>@RequestBody</code>: turn the JSON someone sent into a <code>NewGoal</code></li>
+<li><code>@Valid</code>: check the rules in <code>NewGoal</code> <em>before</em> our code runs. If a rule is broken, <code>create</code> never runs and the person gets a <strong>400</strong>.</li>
+</ul>
+<p><strong>The four methods.</strong> Each one also picks the right status code from the table above:</p>
+<ul>
+<li><code>list</code> returns every goal, sorted by id so they come back in the order they were created. Spring turns the list into JSON and answers <strong>200</strong>.</li>
+<li><code>get</code> looks up one goal. If there isn&#39;t one with that id, it answers <strong>404</strong> instead of pretending.</li>
+<li><code>create</code> builds a <code>Goal</code> from the <code>NewGoal</code> plus a fresh id, saves it, and answers <strong>201</strong> with the new goal and the address where it now lives (<code>/api/goals/1</code>). <code>strip()</code> trims stray spaces from around the title.</li>
+<li><code>delete</code> removes a goal and answers <strong>204</strong>: it worked, and there&#39;s nothing to send back. If the goal didn&#39;t exist, it answers <strong>404</strong>.</li>
+</ul>
+<h2>5. MAKE ERRORS HELPFUL</h2>
+<p><strong>Why:</strong> validation already works at this point, but out of the box, a broken rule gets an answer that only says &quot;Bad Request&quot;. It doesn&#39;t say <em>which</em> field was wrong or <em>why</em>. Whoever is calling the API (soon, our own frontend) needs that detail to show a message like &quot;title can&#39;t be empty&quot; next to the right box.</p>
+<p>This file catches every failed <code>@Valid</code> check and builds a better answer, using the <code>message</code> texts we wrote in step 3.</p>
+<p>It isn&#39;t about goals specifically. It works for every controller we&#39;ll ever add, so it gets its own folder. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>web</code>. Then right-click <code>web</code> → <strong>New File</strong> → <code>ValidationErrors.java</code>, and paste:</p>
+<pre><code class="language-java">package com.techmas.goal_tracker.web;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+// Turns a failed @Valid into a 400 that says what&#39;s wrong:
+//   { &quot;status&quot;: 400, &quot;detail&quot;: &quot;Some fields need fixing&quot;, &quot;errors&quot;: { &quot;title&quot;: &quot;title can&#39;t be empty&quot; } }
+
+// @RestControllerAdvice: this class handles errors for ALL controllers,
+// so we write this once instead of in every controller.
+// &quot;extends ResponseEntityExceptionHandler&quot;: start from Spring&#39;s own error
+// handling, and only replace the one part we want to improve.
+@RestControllerAdvice
+public class ValidationErrors extends ResponseEntityExceptionHandler {
+
+    // Spring calls this method whenever a @Valid check fails.
+    // @Override means we are replacing Spring&#39;s version of it with ours.
+    // &quot;ex&quot; holds the details of what went wrong.
+    @Override
+    protected ResponseEntity&lt;Object&gt; handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        // Collect the broken rules as: field name → message.
+        // For example: &quot;title&quot; → &quot;title can&#39;t be empty&quot;.
+        Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+        ex.getBindingResult().getFieldErrors()
+                // putIfAbsent keeps only the first message for each field.
+                .forEach(e -&gt; errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
+
+        // ProblemDetail is Spring&#39;s standard shape for an error answer.
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, &quot;Some fields need fixing&quot;);
+
+        // Add our list of broken rules to it, under the name &quot;errors&quot;.
+        problem.setProperty(&quot;errors&quot;, errors);
+
+        // Send it back with status 400 Bad Request.
+        return ResponseEntity.badRequest().body(problem);
+    }
+}
+</code></pre>
+<p>What it does:</p>
+<ul>
+<li><code>@RestControllerAdvice</code>: &quot;this class handles errors for all controllers&quot;, so we write this once, not in every controller</li>
+<li>The method runs whenever a <code>@Valid</code> check fails. It collects each broken field with its message, and sends them back in a <strong>400</strong> under <code>errors</code>.</li>
+</ul>
+<h2>6. TURN ON REQUEST LOGGING</h2>
+<p><strong>Why:</strong> by default, a running Spring Boot app is quiet. After <code>Started GoalTrackerApplication</code> it prints almost nothing, even while it&#39;s answering requests, because it only reports big events like starting up or crashing. That&#39;s sensible for a real app with thousands of visitors, but while we&#39;re learning we want to <em>see</em> each request arrive and get answered.</p>
+<p>Spring already has a <strong>logger</strong> built in, the part that prints those startup lines. We don&#39;t need to add anything. We only need to tell it to say more. Open <code>src/main/resources/application.yaml</code>, the settings file from yesterday, and add the last three lines:</p>
+<pre><code class="language-yaml">spring:
+  application:
+    name: goal-tracker
+
+logging:
+  level:
+    web: debug
+</code></pre>
+<ul>
+<li><code>logging</code> → <code>level</code> sets how much detail the logger prints. The default is <code>info</code>: only the important events.</li>
+<li><code>web: debug</code> turns the detail up, but only for the web part of Spring, the part that handles requests. Everything else stays quiet.</li>
+</ul>
+<p>In YAML the indentation is the structure: use two spaces per level, never tabs.</p>
+<h2>7. TRY IT</h2>
+<p><strong>Why:</strong> a browser&#39;s address bar can only send <code>GET</code> requests, so it can&#39;t add or delete a goal. <strong>curl</strong> is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.</p>
+<p>Stop the app if it&#39;s still running from yesterday, and start it again so it picks up the new code and the new setting. Then open a second terminal, and keep the first one in view:</p>
+<pre><code class="language-bash"># add a goal
+curl -X POST localhost:8080/api/goals -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#39;
+
+# list goals
+curl localhost:8080/api/goals
+
+# ask for one that doesn&#39;t exist
+curl localhost:8080/api/goals/999
+
+# break the rules on purpose
+curl -X POST localhost:8080/api/goals -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;title&quot;:&quot;&quot;}&#39;
+</code></pre>
+<p>Reading the first command: <code>-X POST</code> picks the method, <code>-H &quot;Content-Type: application/json&quot;</code> tells the app that what we&#39;re sending is JSON, and <code>-d</code> is the JSON itself. The plain <code>curl</code> commands with none of that are <code>GET</code> requests.</p>
+<p>The last two fail on purpose. An API that only works when everything goes right isn&#39;t finished, so we check that it says no properly too.</p>
+<p>That last one should answer:</p>
+<pre><code class="language-json">{&quot;detail&quot;:&quot;Some fields need fixing&quot;,&quot;status&quot;:400,&quot;title&quot;:&quot;Bad Request&quot;,&quot;errors&quot;:{&quot;title&quot;:&quot;title can&#39;t be empty&quot;}}
+</code></pre>
+<p><strong>Now look at the first terminal</strong>, where the app is running. Each request you sent left a few lines behind. With the timestamps trimmed off, adding a goal looks like this:</p>
+<pre><code>POST &quot;/api/goals&quot;, parameters={}
+Mapped to com.techmas.goal_tracker.goal.GoalController#create(NewGoal)
+Read &quot;application/json;charset=UTF-8&quot; to [NewGoal[title=Run a half marathon, why=Prove I can finish hard things]]
+Completed 201 CREATED
+</code></pre>
+<p>That&#39;s the whole trip of one request: the method and address that arrived, which of our methods Spring picked to handle it, the JSON being turned into a <code>NewGoal</code>, and the status code sent back. Find the lines for your other requests too. They end in <code>Completed 404 NOT_FOUND</code> and <code>Completed 400 BAD_REQUEST</code>.</p>
+<p><strong>Want to see the status codes?</strong> Add <code>-i</code> right after <code>curl</code>. The first line of the answer is the code, like <code>HTTP/1.1 201</code>.</p>
+<p><strong>On Windows?</strong> Use <code>curl.exe</code> instead of <code>curl</code>, and swap the single quotes around the JSON for double quotes with the inner ones escaped.</p>
+<h2>⚠️ THE CATCH</h2>
+<p>Stop the app and start it again. <strong>Your goals are gone.</strong> They only lived in the app&#39;s memory. Tomorrow we give them a real home.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong>Red squiggles under <code>@NotBlank</code> or <code>@Valid</code>:</strong> the validation library hasn&#39;t downloaded. Check step 1 is saved inside <code>&lt;dependencies&gt;</code>, then command palette (<strong>Cmd/Ctrl+Shift+P</strong>) → <strong>Java: Reload Projects</strong>.</li>
+<li><strong><code>404</code> on <code>/api/goals</code>:</strong> the app is still running yesterday&#39;s code. Stop it and start it again.</li>
+<li><strong><code>The declared package does not match the expected package</code>:</strong> the file is in the wrong folder. The first line of the file says where it belongs.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>POST</code> a goal and get <strong>201</strong> back with an <code>id</code></li>
+<li><input disabled="" type="checkbox"> <code>GET /api/goals</code> lists it</li>
+<li><input disabled="" type="checkbox"> An empty title gets a <strong>400</strong> that says why</li>
+<li><input disabled="" type="checkbox"> <code>GET /api/goals/999</code> gets a <strong>404</strong></li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+</article>
     </div>
     <nav class="pager"><a href="../6-hello-spring-boot/">← DAY 6</a><a id="next" href="../8-data-modeling/" hidden>DAY 8 →</a></nav>
   </main>
