@@ -106,21 +106,20 @@
 </code></pre>
 <h2>3. WRITE YOUR FIRST ENDPOINT</h2>
 <p>An <strong>endpoint</strong> is an address your app answers. In the file explorer, open <code>src/main/java/com/techmas/goal_tracker</code>. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>hello</code>. Then right-click <code>hello</code> → <strong>New File</strong> → <code>HelloController.java</code>, and paste:</p>
-<pre><code class="language-java">package com.techmas.goal_tracker.hello;
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.hello;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RequestParam;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;
 
-@RestController
-public class HelloController {
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">HelloController</span> {
 
-    @GetMapping(&quot;/hello&quot;)
-    public String hello(@RequestParam(defaultValue = &quot;Techmas&quot;) String name) {
-        return &quot;Hello, &quot; + name + &quot;! 🎄&quot;;
+    <span class="hljs-meta">@GetMapping(&quot;/hello&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">hello</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam(defaultValue = &quot;Techmas&quot;)</span> String name)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hello, &quot;</span> + name + <span class="hljs-string">&quot;! 🎄&quot;</span>;
     }
-}
-</code></pre>
+}</code></pre>
 <p>The three words with <code>@</code> in front are <strong>annotations</strong>: notes to Spring.</p>
 <ul>
 <li><code>@RestController</code>: &quot;this class answers web requests&quot;</li>
@@ -129,8 +128,7 @@ public class HelloController {
 </ul>
 <h2>4. RUN IT</h2>
 <p>Open <code>GoalTrackerApplication.java</code> and click the small <strong>Run</strong> link just above <code>main</code>. Or, in a terminal inside the project folder (<strong>Terminal → New Terminal</strong> in VS Code):</p>
-<pre><code class="language-bash">./mvnw spring-boot:run
-</code></pre>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run</code></pre>
 <p>(Windows: <code>mvnw spring-boot:run</code>)</p>
 <p>When you see <strong><code>Started GoalTrackerApplication</code></strong>, open:</p>
 <ul>

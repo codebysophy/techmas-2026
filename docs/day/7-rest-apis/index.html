@@ -65,12 +65,11 @@
 <p>Notice the addresses are all <em>things</em> (nouns), never actions. Plenty of APIs out there do use addresses like <code>/getGoal</code> or <code>/deleteGoal</code>, and they work fine, but they aren&#39;t following REST. In REST the method is already the verb, so the address only has to name the thing.</p>
 <p>The app answers with two things: <strong>JSON</strong> and a <strong>status code</strong>.</p>
 <p><strong>JSON</strong> (JavaScript Object Notation) is a way of writing data down as plain text, so that any program in any language can read it. Each piece of data is a name paired with a value, and curly braces group the pairs that belong to one thing. Here is goal 1 from our app as JSON:</p>
-<pre><code class="language-json">{
-  &quot;id&quot;: 1,
-  &quot;title&quot;: &quot;Run a half marathon&quot;,
-  &quot;why&quot;: &quot;Prove I can finish hard things&quot;
-}
-</code></pre>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Run a half marathon&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;why&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Prove I can finish hard things&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre>
 <p>That JSON is a <em>representation</em> of the goal: a copy of what it looks like right now, not the real goal itself. Today the real goal lives in the app&#39;s memory, and from tomorrow it will live in a database. Either way, whoever calls the API only ever gets the JSON copy. This is where the name REST (Representational State Transfer) comes from: the app <strong>transfers</strong> a <strong>representation</strong> of the goal&#39;s <strong>state</strong>.</p>
 <p>A <strong>status code</strong> is a number that says how the request went.</p>
 <p>The status codes are standard too. They mean the same thing on every website, so nobody has to invent their own way of saying &quot;not found&quot;:</p>
@@ -118,50 +117,48 @@
 <p><strong>Why:</strong> once our API is running, anyone can send it anything: an empty title, or a title 10,000 characters long. <strong>Validation</strong> means checking what someone sends us <em>before</em> we use it, so bad data gets rejected at the door instead of being saved.</p>
 <p>We could write those checks by hand with a pile of <code>if</code> statements. Instead we use a library that lets us write each rule as one short note next to the field it protects, like <code>@NotBlank</code> for &quot;this can&#39;t be empty&quot;. You&#39;ll see those in step 3.</p>
 <p>That library isn&#39;t part of Spring Web, the one dependency we added yesterday, so we have to add it ourselves. Remember that <code>pom.xml</code> is the shopping list of libraries our project uses. Open it, find <code>&lt;dependencies&gt;</code>, and add this inside it:</p>
-<pre><code class="language-xml">&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-validation&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
+<pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-validation<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
 <p>Save. VS Code asks whether to sync the Java classpath/configuration. Click <strong>Yes</strong> so it downloads the library. <em>(IntelliJ: click the little Maven ↻ icon that appears.)</em></p>
 <p>If you skip this step, the code in steps 3 and 4 will be covered in red squiggles, because Java won&#39;t know what <code>@NotBlank</code> or <code>@Valid</code> mean.</p>
 <h2>2. DESCRIBE A GOAL</h2>
 <p><strong>Why:</strong> before the app can list, save or delete goals, Java needs to know what a goal <em>is</em>: which pieces of data it has.</p>
 <p>First we need a place for today&#39;s code. In the file explorer, open <code>src/main/java/com/techmas/goal_tracker</code>, right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>goal</code>, the same way you made <code>hello</code> yesterday. Everything about goals goes in this folder, so it&#39;s easy to find later.</p>
 <p>Right-click <code>goal</code> → <strong>New File</strong> → <code>Goal.java</code>, and paste:</p>
-<pre><code class="language-java">package com.techmas.goal_tracker.goal;
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
 
-// What a goal is: three pieces of data, a way to create one,
-// and ways to read and change each piece.
-public class Goal {
+<span class="hljs-comment">// What a goal is: three pieces of data, a way to create one,</span>
+<span class="hljs-comment">// and ways to read and change each piece.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Goal</span> {
 
-    // The fields: the data every goal has.
-    // &quot;private&quot; means only the code inside this class can touch them directly.
-    private Long id;        // its unique identifier: no two goals share one
-    private String title;   // what the goal is: &quot;Run a half marathon&quot;
-    private String why;     // the reason behind it (optional)
+    <span class="hljs-comment">// The fields: the data every goal has.</span>
+    <span class="hljs-comment">// &quot;private&quot; means only the code inside this class can touch them directly.</span>
+    <span class="hljs-keyword">private</span> Long id;        <span class="hljs-comment">// its unique identifier: no two goals share one</span>
+    <span class="hljs-keyword">private</span> String title;   <span class="hljs-comment">// what the goal is: &quot;Run a half marathon&quot;</span>
+    <span class="hljs-keyword">private</span> String why;     <span class="hljs-comment">// the reason behind it (optional)</span>
 
-    // The constructor: runs when we write &quot;new Goal(...)&quot;.
-    // It takes the three values and stores them in the fields.
-    public Goal(Long id, String title, String why) {
-        this.id = id;
-        this.title = title;
-        this.why = why;
+    <span class="hljs-comment">// The constructor: runs when we write &quot;new Goal(...)&quot;.</span>
+    <span class="hljs-comment">// It takes the three values and stores them in the fields.</span>
+    <span class="hljs-type">public</span> <span class="hljs-title function_">Goal</span><span class="hljs-params">(Long id, String title, String why)</span> {
+        <span class="hljs-built_in">this</span>.id = id;
+        <span class="hljs-built_in">this</span>.title = title;
+        <span class="hljs-built_in">this</span>.why = why;
     }
 
-    // The getters: how other code READS each piece.
-    // Spring also uses these to build the JSON it sends back.
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getWhy() { return why; }
+    <span class="hljs-comment">// The getters: how other code READS each piece.</span>
+    <span class="hljs-comment">// Spring also uses these to build the JSON it sends back.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">getId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> id; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">getTitle</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> title; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">getWhy</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> why; }
 
-    // The setters: how other code CHANGES a piece.
-    // There is no setId on purpose: the id is how we tell goals apart,
-    // so it never changes.
-    public void setTitle(String title) { this.title = title; }
-    public void setWhy(String why) { this.why = why; }
-}
-</code></pre>
+    <span class="hljs-comment">// The setters: how other code CHANGES a piece.</span>
+    <span class="hljs-comment">// There is no setId on purpose: the id is how we tell goals apart,</span>
+    <span class="hljs-comment">// so it never changes.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">setTitle</span><span class="hljs-params">(String title)</span> { <span class="hljs-built_in">this</span>.title = title; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">setWhy</span><span class="hljs-params">(String why)</span> { <span class="hljs-built_in">this</span>.why = why; }
+}</code></pre>
 <p>The class has four parts:</p>
 <ul>
 <li><strong>The fields</strong>: a goal has an <code>id</code>, a <code>title</code>, and a <code>why</code>. The <code>id</code> is the goal&#39;s <strong>unique identifier</strong>: a number no other goal has, which is how <code>/api/goals/1</code> can mean exactly one goal. They&#39;re <code>private</code>, so other code can&#39;t reach in and change them directly.</li>
@@ -175,31 +172,30 @@ public class Goal {
 <p><strong>Why:</strong> when someone creates a goal, they don&#39;t send a complete <code>Goal</code>. They send a title and a why, but no <code>id</code>, because our app picks the id. If we let people choose their own, two goals could end up with the same number. So we need a second, smaller shape for &quot;a goal someone is asking us to create&quot;.</p>
 <p>This is also where the validation rules go, because this is the data coming in from outside. Remember the edge cases from the Day 2 spec? Here they are.</p>
 <p>Right-click <code>goal</code> → <strong>New File</strong> → <code>NewGoal.java</code>, and paste:</p>
-<pre><code class="language-java">package com.techmas.goal_tracker.goal;
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+<span class="hljs-keyword">import</span> jakarta.validation.constraints.NotBlank;
+<span class="hljs-keyword">import</span> jakarta.validation.constraints.Size;
 
-// What someone sends us to create a goal: a title and a why.
-// There is no id here, because our app picks the id, not the sender.
-//
-// It&#39;s a record: a short way to write a class whose data never changes.
-// Java writes the constructor and the methods to read each field for us.
-public record NewGoal(
+<span class="hljs-comment">// What someone sends us to create a goal: a title and a why.</span>
+<span class="hljs-comment">// There is no id here, because our app picks the id, not the sender.</span>
+<span class="hljs-comment">//</span>
+<span class="hljs-comment">// It&#x27;s a record: a short way to write a class whose data never changes.</span>
+<span class="hljs-comment">// Java writes the constructor and the methods to read each field for us.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">NewGoal</span><span class="hljs-params">(
 
-        // Rules for the title. These are the &quot;edge cases&quot; from our Day 2 spec.
-        // @NotBlank: can&#39;t be missing, empty, or only spaces.
-        // @Size:     can&#39;t be longer than 100 characters.
-        // message:   what we tell the sender if they break the rule.
-        @NotBlank(message = &quot;title can&#39;t be empty&quot;)
-        @Size(max = 100, message = &quot;title must be 100 characters or less&quot;)
+        // Rules <span class="hljs-keyword">for</span> the title. These are the &quot;edge cases&quot; from our Day 2 spec.
+        // @NotBlank: can&#x27;t be missing, empty, or only spaces.
+        // @Size:     can&#x27;t be longer than 100 characters.
+        // message:   what we tell the sender <span class="hljs-keyword">if</span> they <span class="hljs-keyword">break</span> the rule.
+        @NotBlank(message = &quot;title can&#x27;t be empty&quot;)</span>
+        <span class="hljs-meta">@Size(max = 100, message = &quot;title must be 100 characters or less&quot;)</span>
         String title,
 
-        // The why is optional (no @NotBlank), but it still has a maximum length.
-        @Size(max = 500, message = &quot;why must be 500 characters or less&quot;)
+        <span class="hljs-comment">// The why is optional (no @NotBlank), but it still has a maximum length.</span>
+        <span class="hljs-meta">@Size(max = 500, message = &quot;why must be 500 characters or less&quot;)</span>
         String why
-) {}
-</code></pre>
+) {}</code></pre>
 <p><strong>Why is NewGoal a <code>record</code> and <code>Goal</code> a class?</strong> A <code>record</code> is a short way to write a class whose data never changes after it&#39;s created. Java writes the constructor and the methods to read each field for you, which is why there&#39;s so little code here. That fits a request perfectly: it&#39;s a snapshot of what someone sent us, and we only ever read it. A <code>Goal</code> is different. It&#39;s a thing our app keeps, and things we keep can change over time, so it gets a regular class.</p>
 <p>One small difference you&#39;ll see in the next step: you read a record&#39;s field with just its name, <code>request.title()</code>, while a regular class uses a getter, <code>goal.getTitle()</code>.</p>
 <p>The annotations above each field are the rules. They come from the library we added in step 1:</p>
@@ -213,92 +209,91 @@ public record NewGoal(
 <h2>4. BUILD THE MENU</h2>
 <p><strong>Why:</strong> this is the API itself. So far we&#39;ve only described data. Now we write the code that runs when a request arrives, with one method for each row of the table at the top of the page.</p>
 <p>A class that answers web requests is called a <strong>controller</strong>, like <code>HelloController</code> yesterday. Right-click <code>goal</code> → <strong>New File</strong> → <code>GoalController.java</code>, and paste:</p>
-<pre><code class="language-java">package com.techmas.goal_tracker.goal;
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
 
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+<span class="hljs-keyword">import</span> jakarta.validation.Valid;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.http.ResponseEntity;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.*;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+<span class="hljs-keyword">import</span> java.net.URI;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="hljs-keyword">import</span> java.util.concurrent.atomic.AtomicLong;
 
-// a REST API for goals.
-//   GET    /api/goals        → list them
-//   GET    /api/goals/{id}   → one goal (404 if it doesn&#39;t exist)
-//   POST   /api/goals        → create one (201 + where to find it)
-//   DELETE /api/goals/{id}   → delete one (204)
-// Goals live in memory for now, so they vanish when the app stops. Addint a DB fixes that.
+<span class="hljs-comment">// a REST API for goals.</span>
+<span class="hljs-comment">//   GET    /api/goals        → list them</span>
+<span class="hljs-comment">//   GET    /api/goals/{id}   → one goal (404 if it doesn&#x27;t exist)</span>
+<span class="hljs-comment">//   POST   /api/goals        → create one (201 + where to find it)</span>
+<span class="hljs-comment">//   DELETE /api/goals/{id}   → delete one (204)</span>
+<span class="hljs-comment">// Goals live in memory for now, so they vanish when the app stops. Adding a database fixes that.</span>
 
-// @RestController: this class answers web requests, and what its methods
-//                  return is sent back as JSON.
-// @RequestMapping: every address in this class starts with /api/goals.
-@RestController
-@RequestMapping(&quot;/api/goals&quot;)
-public class GoalController {
+<span class="hljs-comment">// @RestController: this class answers web requests, and what its methods</span>
+<span class="hljs-comment">//                  return is sent back as JSON.</span>
+<span class="hljs-comment">// @RequestMapping: every address in this class starts with /api/goals.</span>
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-meta">@RequestMapping(&quot;/api/goals&quot;)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">GoalController</span> {
 
-    // Where the goals are kept: a lookup table from an id to its goal.
-    // ConcurrentHashMap is a Map that stays correct when two requests
-    // arrive at the same moment.
-    private final Map&lt;Long, Goal&gt; goals = new ConcurrentHashMap&lt;&gt;();
+    <span class="hljs-comment">// Where the goals are kept: a lookup table from an id to its goal.</span>
+    <span class="hljs-comment">// ConcurrentHashMap is a Map that stays correct when two requests</span>
+    <span class="hljs-comment">// arrive at the same moment.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Map</span>&lt;Long, Goal&gt; <span class="hljs-variable">goals</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();
 
-    // A counter that hands out the next free id: 1, then 2, then 3...
-    // AtomicLong makes sure two requests never get the same number.
-    private final AtomicLong nextId = new AtomicLong(1);
+    <span class="hljs-comment">// A counter that hands out the next free id: 1, then 2, then 3...</span>
+    <span class="hljs-comment">// AtomicLong makes sure two requests never get the same number.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">AtomicLong</span> <span class="hljs-variable">nextId</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AtomicLong</span>(<span class="hljs-number">1</span>);
 
-    // GET /api/goals → every goal, as a JSON list. Status 200.
-    @GetMapping
-    public List&lt;Goal&gt; list() {
-        // A Map has no order, so sort by id: oldest goal first.
-        return goals.values().stream().sorted((a, b) -&gt; a.getId().compareTo(b.getId())).toList();
+    <span class="hljs-comment">// GET /api/goals → every goal, as a JSON list. Status 200.</span>
+    <span class="hljs-meta">@GetMapping</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Goal&gt; <span class="hljs-title function_">list</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// A Map has no order, so sort by id: oldest goal first.</span>
+        <span class="hljs-keyword">return</span> goals.values().stream().sorted((a, b) -&gt; a.getId().compareTo(b.getId())).toList();
     }
 
-    // GET /api/goals/1 → one goal. Status 200, or 404 if there&#39;s no such goal.
-    // @PathVariable reads the 1 out of the address and puts it in &quot;id&quot;.
-    @GetMapping(&quot;/{id}&quot;)
-    public Goal get(@PathVariable Long id) {
-        Goal goal = goals.get(id);   // null if nothing is stored under that id
-        if (goal == null) {
-            // Throwing this makes Spring answer with a 404 and our message.
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;No goal with id &quot; + id);
+    <span class="hljs-comment">// GET /api/goals/1 → one goal. Status 200, or 404 if there&#x27;s no such goal.</span>
+    <span class="hljs-comment">// @PathVariable reads the 1 out of the address and puts it in &quot;id&quot;.</span>
+    <span class="hljs-meta">@GetMapping(&quot;/{id}&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Goal</span> <span class="hljs-title function_">get</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id)</span> {
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> goals.get(id);   <span class="hljs-comment">// null if nothing is stored under that id</span>
+        <span class="hljs-keyword">if</span> (goal == <span class="hljs-literal">null</span>) {
+            <span class="hljs-comment">// Throwing this makes Spring answer with a 404 and our message.</span>
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.NOT_FOUND, <span class="hljs-string">&quot;No goal with id &quot;</span> + id);
         }
-        return goal;
+        <span class="hljs-keyword">return</span> goal;
     }
 
-    // POST /api/goals → create a goal from the JSON that was sent. Status 201.
-    // @RequestBody turns that JSON into a NewGoal.
-    // @Valid checks NewGoal&#39;s rules first. If one is broken, this method
-    // never runs and the sender gets a 400.
-    @PostMapping
-    public ResponseEntity&lt;Goal&gt; create(@Valid @RequestBody NewGoal request) {
-        // Build the real Goal: a fresh id, plus what the sender gave us.
-        // strip() removes any spaces from the start and end of the title.
-        Goal goal = new Goal(nextId.getAndIncrement(), request.title().strip(), request.why());
+    <span class="hljs-comment">// POST /api/goals → create a goal from the JSON that was sent. Status 201.</span>
+    <span class="hljs-comment">// @RequestBody turns that JSON into a NewGoal.</span>
+    <span class="hljs-comment">// @Valid checks NewGoal&#x27;s rules first. If one is broken, this method</span>
+    <span class="hljs-comment">// never runs and the sender gets a 400.</span>
+    <span class="hljs-meta">@PostMapping</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">ResponseEntity</span>&lt;Goal&gt; <span class="hljs-title function_">create</span><span class="hljs-params">(<span class="hljs-meta">@Valid</span> <span class="hljs-meta">@RequestBody</span> NewGoal request)</span> {
+        <span class="hljs-comment">// Build the real Goal: a fresh id, plus what the sender gave us.</span>
+        <span class="hljs-comment">// strip() removes any spaces from the start and end of the title.</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Goal</span>(nextId.getAndIncrement(), request.title().strip(), request.why());
 
-        // Store it under its id so we can find it again.
+        <span class="hljs-comment">// Store it under its id so we can find it again.</span>
         goals.put(goal.getId(), goal);
 
-        // Answer 201 Created, with the new goal&#39;s address (/api/goals/1)
-        // and the goal itself as JSON.
-        return ResponseEntity.created(URI.create(&quot;/api/goals/&quot; + goal.getId())).body(goal);
+        <span class="hljs-comment">// Answer 201 Created, with the new goal&#x27;s address (/api/goals/1)</span>
+        <span class="hljs-comment">// and the goal itself as JSON.</span>
+        <span class="hljs-keyword">return</span> ResponseEntity.created(URI.create(<span class="hljs-string">&quot;/api/goals/&quot;</span> + goal.getId())).body(goal);
     }
 
-    // DELETE /api/goals/1 → delete one goal. Status 204, or 404 if there&#39;s no such goal.
-    // @ResponseStatus sets the code for when it works: 204, &quot;done, nothing to send back&quot;.
-    @DeleteMapping(&quot;/{id}&quot;)
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        // remove() hands back the goal it removed, or null if there wasn&#39;t one.
-        if (goals.remove(id) == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;No goal with id &quot; + id);
+    <span class="hljs-comment">// DELETE /api/goals/1 → delete one goal. Status 204, or 404 if there&#x27;s no such goal.</span>
+    <span class="hljs-comment">// @ResponseStatus sets the code for when it works: 204, &quot;done, nothing to send back&quot;.</span>
+    <span class="hljs-meta">@DeleteMapping(&quot;/{id}&quot;)</span>
+    <span class="hljs-meta">@ResponseStatus(HttpStatus.NO_CONTENT)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">delete</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id)</span> {
+        <span class="hljs-comment">// remove() hands back the goal it removed, or null if there wasn&#x27;t one.</span>
+        <span class="hljs-keyword">if</span> (goals.remove(id) == <span class="hljs-literal">null</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.NOT_FOUND, <span class="hljs-string">&quot;No goal with id &quot;</span> + id);
         }
     }
-}
-</code></pre>
+}</code></pre>
 <p>That&#39;s a lot at once, so here it is piece by piece.</p>
 <p><strong>Where the goals are kept.</strong> The two lines at the top of the class are the app&#39;s storage for today:</p>
 <ul>
@@ -335,56 +330,55 @@ public class GoalController {
 <p><strong>Why:</strong> validation already works at this point, but out of the box, a broken rule gets an answer that only says &quot;Bad Request&quot;. It doesn&#39;t say <em>which</em> field was wrong or <em>why</em>. Whoever is calling the API (soon, our own frontend) needs that detail to show a message like &quot;title can&#39;t be empty&quot; next to the right box.</p>
 <p>This file catches every failed <code>@Valid</code> check and builds a better answer, using the <code>message</code> texts we wrote in step 3.</p>
 <p>It isn&#39;t about goals specifically. It works for every controller we&#39;ll ever add, so it gets its own folder. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>web</code>. Then right-click <code>web</code> → <strong>New File</strong> → <code>ValidationErrors.java</code>, and paste:</p>
-<pre><code class="language-java">package com.techmas.goal_tracker.web;
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.web;
 
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpHeaders;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatusCode;
+<span class="hljs-keyword">import</span> org.springframework.http.ProblemDetail;
+<span class="hljs-keyword">import</span> org.springframework.http.ResponseEntity;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.MethodArgumentNotValidException;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestControllerAdvice;
+<span class="hljs-keyword">import</span> org.springframework.web.context.request.WebRequest;
+<span class="hljs-keyword">import</span> org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+<span class="hljs-keyword">import</span> java.util.LinkedHashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
 
-// Turns a failed @Valid into a 400 that says what&#39;s wrong:
-//   { &quot;status&quot;: 400, &quot;detail&quot;: &quot;Some fields need fixing&quot;, &quot;errors&quot;: { &quot;title&quot;: &quot;title can&#39;t be empty&quot; } }
+<span class="hljs-comment">// Turns a failed @Valid into a 400 that says what&#x27;s wrong:</span>
+<span class="hljs-comment">//   { &quot;status&quot;: 400, &quot;detail&quot;: &quot;Some fields need fixing&quot;, &quot;errors&quot;: { &quot;title&quot;: &quot;title can&#x27;t be empty&quot; } }</span>
 
-// @RestControllerAdvice: this class handles errors for ALL controllers,
-// so we write this once instead of in every controller.
-// &quot;extends ResponseEntityExceptionHandler&quot;: start from Spring&#39;s own error
-// handling, and only replace the one part we want to improve.
-@RestControllerAdvice
-public class ValidationErrors extends ResponseEntityExceptionHandler {
+<span class="hljs-comment">// @RestControllerAdvice: this class handles errors for ALL controllers,</span>
+<span class="hljs-comment">// so we write this once instead of in every controller.</span>
+<span class="hljs-comment">// &quot;extends ResponseEntityExceptionHandler&quot;: start from Spring&#x27;s own error</span>
+<span class="hljs-comment">// handling, and only replace the one part we want to improve.</span>
+<span class="hljs-meta">@RestControllerAdvice</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ValidationErrors</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">ResponseEntityExceptionHandler</span> {
 
-    // Spring calls this method whenever a @Valid check fails.
-    // @Override means we are replacing Spring&#39;s version of it with ours.
-    // &quot;ex&quot; holds the details of what went wrong.
-    @Override
-    protected ResponseEntity&lt;Object&gt; handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    <span class="hljs-comment">// Spring calls this method whenever a @Valid check fails.</span>
+    <span class="hljs-comment">// @Override means we are replacing Spring&#x27;s version of it with ours.</span>
+    <span class="hljs-comment">// &quot;ex&quot; holds the details of what went wrong.</span>
+    <span class="hljs-meta">@Override</span>
+    <span class="hljs-keyword">protected</span> <span class="hljs-type">ResponseEntity</span>&lt;Object&gt; <span class="hljs-title function_">handleMethodArgumentNotValid</span><span class="hljs-params">(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request)</span> {
 
-        // Collect the broken rules as: field name → message.
-        // For example: &quot;title&quot; → &quot;title can&#39;t be empty&quot;.
-        Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+        <span class="hljs-comment">// Collect the broken rules as: field name → message.</span>
+        <span class="hljs-comment">// For example: &quot;title&quot; → &quot;title can&#x27;t be empty&quot;.</span>
+        <span class="hljs-type">Map</span>&lt;String, String&gt; <span class="hljs-variable">errors</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LinkedHashMap</span>&lt;&gt;();
         ex.getBindingResult().getFieldErrors()
-                // putIfAbsent keeps only the first message for each field.
+                <span class="hljs-comment">// putIfAbsent keeps only the first message for each field.</span>
                 .forEach(e -&gt; errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
 
-        // ProblemDetail is Spring&#39;s standard shape for an error answer.
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, &quot;Some fields need fixing&quot;);
+        <span class="hljs-comment">// ProblemDetail is Spring&#x27;s standard shape for an error answer.</span>
+        <span class="hljs-type">ProblemDetail</span> <span class="hljs-variable">problem</span> <span class="hljs-operator">=</span> ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, <span class="hljs-string">&quot;Some fields need fixing&quot;</span>);
 
-        // Add our list of broken rules to it, under the name &quot;errors&quot;.
-        problem.setProperty(&quot;errors&quot;, errors);
+        <span class="hljs-comment">// Add our list of broken rules to it, under the name &quot;errors&quot;.</span>
+        problem.setProperty(<span class="hljs-string">&quot;errors&quot;</span>, errors);
 
-        // Send it back with status 400 Bad Request.
-        return ResponseEntity.badRequest().body(problem);
+        <span class="hljs-comment">// Send it back with status 400 Bad Request.</span>
+        <span class="hljs-keyword">return</span> ResponseEntity.badRequest().body(problem);
     }
-}
-</code></pre>
+}</code></pre>
 <p>What it does:</p>
 <ul>
 <li><code>@RestControllerAdvice</code>: &quot;this class handles errors for all controllers&quot;, so we write this once, not in every controller</li>
@@ -393,14 +387,13 @@ public class ValidationErrors extends ResponseEntityExceptionHandler {
 <h2>6. TURN ON REQUEST LOGGING</h2>
 <p><strong>Why:</strong> by default, a running Spring Boot app is quiet. After <code>Started GoalTrackerApplication</code> it prints almost nothing, even while it&#39;s answering requests, because it only reports big events like starting up or crashing. That&#39;s sensible for a real app with thousands of visitors, but while we&#39;re learning we want to <em>see</em> each request arrive and get answered.</p>
 <p>Spring already has a <strong>logger</strong> built in, the part that prints those startup lines. We don&#39;t need to add anything. We only need to tell it to say more. Open <code>src/main/resources/application.yaml</code>, the settings file from yesterday, and add the last three lines:</p>
-<pre><code class="language-yaml">spring:
-  application:
-    name: goal-tracker
+<pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">application:</span>
+    <span class="hljs-attr">name:</span> <span class="hljs-string">goal-tracker</span>
 
-logging:
-  level:
-    web: debug
-</code></pre>
+<span class="hljs-attr">logging:</span>
+  <span class="hljs-attr">level:</span>
+    <span class="hljs-attr">web:</span> <span class="hljs-string">debug</span></code></pre>
 <ul>
 <li><code>logging</code> → <code>level</code> sets how much detail the logger prints. The default is <code>info</code>: only the important events.</li>
 <li><code>web: debug</code> turns the detail up, but only for the web part of Spring, the part that handles requests. Everything else stays quiet.</li>
@@ -409,23 +402,21 @@ logging:
 <h2>7. TRY IT</h2>
 <p><strong>Why:</strong> a browser&#39;s address bar can only send <code>GET</code> requests, so it can&#39;t add or delete a goal. <strong>curl</strong> is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.</p>
 <p>Stop the app if it&#39;s still running from yesterday, and start it again so it picks up the new code and the new setting. Then open a second terminal, and keep the first one in view:</p>
-<pre><code class="language-bash"># add a goal
-curl -X POST localhost:8080/api/goals -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#39;
+<pre><code class="hljs language-bash"><span class="hljs-comment"># add a goal</span>
+curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
 
-# list goals
+<span class="hljs-comment"># list goals</span>
 curl localhost:8080/api/goals
 
-# ask for one that doesn&#39;t exist
+<span class="hljs-comment"># ask for one that doesn&#x27;t exist</span>
 curl localhost:8080/api/goals/999
 
-# break the rules on purpose
-curl -X POST localhost:8080/api/goals -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;title&quot;:&quot;&quot;}&#39;
-</code></pre>
+<span class="hljs-comment"># break the rules on purpose</span>
+curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;&quot;}&#x27;</span></code></pre>
 <p>Reading the first command: <code>-X POST</code> picks the method, <code>-H &quot;Content-Type: application/json&quot;</code> tells the app that what we&#39;re sending is JSON, and <code>-d</code> is the JSON itself. The plain <code>curl</code> commands with none of that are <code>GET</code> requests.</p>
 <p>The last two fail on purpose. An API that only works when everything goes right isn&#39;t finished, so we check that it says no properly too.</p>
 <p>That last one should answer:</p>
-<pre><code class="language-json">{&quot;detail&quot;:&quot;Some fields need fixing&quot;,&quot;status&quot;:400,&quot;title&quot;:&quot;Bad Request&quot;,&quot;errors&quot;:{&quot;title&quot;:&quot;title can&#39;t be empty&quot;}}
-</code></pre>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;detail&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Some fields need fixing&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">400</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Bad Request&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;errors&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;title can&#x27;t be empty&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span></code></pre>
 <p><strong>Now look at the first terminal</strong>, where the app is running. Each request you sent left a few lines behind. With the timestamps trimmed off, adding a goal looks like this:</p>
 <pre><code>POST &quot;/api/goals&quot;, parameters={}
 Mapped to com.techmas.goal_tracker.goal.GoalController#create(NewGoal)
