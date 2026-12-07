@@ -23,7 +23,7 @@ jobs:
 
       - name: Build day pages, sitemap and calendar links
         run: |
-          npm install --no-save --no-package-lock --prefix .github marked@12
+          npm install --no-save --no-package-lock --prefix .github marked@12 highlight.js@11
           node .github/build_pages.cjs
 
       - name: Commit and republish if anything changed

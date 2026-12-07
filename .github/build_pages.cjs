@@ -4,12 +4,26 @@
 //   docs/sitemap.xml                 every page worth indexing
 //   docs/index.html                  the door grid and course data between the build: markers
 // Titles and unlock rules come from docs/assets/days.js, so nothing is defined twice.
-// Run: npm install --no-save --no-package-lock --prefix .github marked@12 && node .github/build_pages.cjs
+// Run: npm install --no-save --no-package-lock --prefix .github marked@12 highlight.js@11 && node .github/build_pages.cjs
 
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { marked } = require("marked");
+const hljs = require("highlight.js");
+
+// Colour code blocks while building, so the pages need no extra JavaScript.
+// Only blocks that name a language (```java) are coloured; plain ``` blocks stay as they are.
+// The colours themselves live in docs/assets/style.css under "code colours".
+marked.use({
+  renderer: {
+    code(code, info) {
+      const lang = (info || "").trim().split(/\s+/)[0];
+      if (!lang || !hljs.getLanguage(lang)) return false; // let marked render it the usual way
+      return `<pre><code class="hljs language-${lang}">${hljs.highlight(code, { language: lang }).value}</code></pre>\n`;
+    },
+  },
+});
 
 const DOCS = path.join(__dirname, "..", "docs");
 const SITE = "https://codebysophy.github.io/techmas-2026/";

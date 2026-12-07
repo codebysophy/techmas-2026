@@ -21,6 +21,7 @@
 
   <script src="assets/days.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
   <script>
     const n = Math.min(25, Math.max(1, parseInt(new URLSearchParams(location.search).get("d"), 10) || 1));
     // Old day.html?d=N links go to the day's own page once it's open. Preview mode stays here.
@@ -58,6 +59,8 @@
         .then(md => {
           md = md.replaceAll("{{REPO}}", TECHMAS.REPO);
           content.innerHTML = marked.parse(md);
+          // Colour the code blocks that name a language, the same way the built pages do.
+          if (window.hljs) content.querySelectorAll('pre code[class*="language-"]').forEach(el => hljs.highlightElement(el));
           // Title + summary go above the video (on phones it sits between them and the rest).
           const intro = document.getElementById("intro");
           while (content.firstElementChild && content.firstElementChild.tagName !== "H2") intro.appendChild(content.firstElementChild);

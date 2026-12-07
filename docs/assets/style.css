@@ -157,6 +157,19 @@ article pre {
   line-height: 1.5;
 }
 article pre code { background: none; border: 0; padding: 0; color: inherit; }
+
+/* code colours: the highlighter wraps each kind of word in a span with one of these classes */
+.hljs-comment, .hljs-quote { color: #c9a2a8; font-style: italic; }                 /* // comments */
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #ff9db8; }               /* public, class, return, curl */
+.hljs-string, .hljs-regexp, .hljs-addition { color: #f6d58e; }                      /* "text in quotes" */
+.hljs-meta, .hljs-meta .hljs-keyword { color: #ffb08a; }                            /* @Annotations */
+.hljs-title, .hljs-title.class_, .hljs-title.function_, .hljs-section { color: #a8e0d1; } /* class and method names */
+.hljs-type, .hljs-variable, .hljs-template-variable, .hljs-params { color: var(--paper); }
+.hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: #c7b8ff; }         /* 1, true, null */
+.hljs-attr, .hljs-attribute, .hljs-name, .hljs-tag { color: var(--pink); }          /* JSON and YAML keys, XML tags */
+.hljs-deletion { color: #ff8f8f; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
 article blockquote {
   margin: 20px 0;
   padding: 14px 18px;
