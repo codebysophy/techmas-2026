@@ -208,7 +208,7 @@ import java.util.concurrent.atomic.AtomicLong;
 //   GET    /api/goals/{id}   → one goal (404 if it doesn't exist)
 //   POST   /api/goals        → create one (201 + where to find it)
 //   DELETE /api/goals/{id}   → delete one (204)
-// Goals live in memory for now, so they vanish when the app stops. Addint a DB fixes that.
+// Goals live in memory for now, so they vanish when the app stops. Adding a database fixes that.
 
 // @RestController: this class answers web requests, and what its methods
 //                  return is sent back as JSON.
