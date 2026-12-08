@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 9: Connect a real database · Techmas 2026</title>
+  <meta name="description" content="Today we move our goals out of a file on your laptop and into Oracle Autonomous Database, a real cloud database on your free OCI account, without changing a single line of Java.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/9-connect-a-real-database/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 9: Connect a real database · Techmas 2026">
+  <meta property="og:description" content="Today we move our goals out of a file on your laptop and into Oracle Autonomous Database, a real cloud database on your free OCI account, without changing a single line of Java.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/9-connect-a-real-database/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 9: Connect a real database","description":"Today we move our goals out of a file on your laptop and into Oracle Autonomous Database, a real cloud database on your free OCI account, without changing a single line of Java.","url":"https://codebysophy.github.io/techmas-2026/day/9-connect-a-real-database/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":9,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 9: Connect a real database","item":"https://codebysophy.github.io/techmas-2026/day/9-connect-a-real-database/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 9 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Connect a real database</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today we move our goals out of a file on your laptop and into <strong>Oracle Autonomous Database</strong>, a real cloud database on your free OCI account, without changing a single line of Java.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHY MOVE?</h2>
+<p>H2 lives in a file next to your app. That&#39;s great for building and terrible for real life: when the app moves to a server on Day 21, that file doesn&#39;t come with it, and nobody backs it up.</p>
+<p>A <strong>cloud database</strong> runs on its own computer in a data center, separate from the app. It gets backed up, it keeps running when your laptop is closed, and any copy of your app can reach it over the internet. <strong>Autonomous</strong> means Oracle handles the boring parts (patching, tuning, backups) for you.</p>
+<h2>THE TRICK: PROFILES</h2>
+<p>We&#39;re not deleting H2. We keep it for quick local work and for tests, and add a second set of settings called a <strong>profile</strong>. A profile is a named group of settings that Spring only uses when you ask for it by name:</p>
+<ul>
+<li>no profile → H2 (like before)</li>
+<li><code>oracle</code> profile → Oracle Autonomous Database</li>
+</ul>
+<p>Same code, different settings. You&#39;ll use this same trick for dev vs. production at every job.</p>
+<p><strong>How can the Java stay the same?</strong> Because of a choice we made yesterday: our code only ever talks to JPA, never to the database directly. JPA writes the SQL, and it knows how to write it for H2 and for Oracle. So swapping the database underneath is a settings change, not a code change.</p>
+<h2>WHAT WE&#39;RE DOING TODAY</h2>
+<p>Most of today happens in the OCI Console, not in the editor. Six steps:</p>
+<ol>
+<li><strong>Create the database</strong> in your OCI account</li>
+<li><strong>Download the wallet</strong>: the files that let the app find the database and prove it&#39;s allowed in</li>
+<li><strong>Make a user for the app</strong>, so it doesn&#39;t log in as the administrator</li>
+<li><strong>Add the Oracle driver</strong>, so Java can speak to an Oracle database</li>
+<li><strong>Add the profile</strong>: the settings file that points at Oracle</li>
+<li><strong>Run it against Oracle</strong> and see your goal in the cloud</li>
+</ol>
+<h2>1. CREATE THE DATABASE</h2>
+<p>Yesterday the database was a library inside our app, so there was nothing to set up. A cloud database is a separate machine, and it has to exist before we can connect to it.</p>
+<p>In the OCI Console, in your <code>goal_tracker_2027</code> compartment:</p>
+<ol>
+<li><strong>☰ Menu → Oracle AI Database → Autonomous AI Database → Create Autonomous AI Database</strong>. (The menu also has a <strong>Databases</strong> group. That one is for other databases like MySQL, so skip it.)</li>
+<li><strong>Display name</strong> and <strong>Database name:</strong> <code>goals</code></li>
+<li><strong>Workload type:</strong> Transaction Processing</li>
+<li>Switch on <strong>Always Free</strong>. Double-check this one.</li>
+<li><strong>Database version:</strong> the newest one offered</li>
+<li><strong>Password:</strong> set one for the <code>ADMIN</code> user and save it somewhere safe like a password manager</li>
+<li><strong>Network access:</strong> Secure access from everywhere</li>
+<li>Click <strong>Create</strong> and wait until it shows <strong>Available</strong> (a few minutes)</li>
+</ol>
+<p>What the less obvious choices mean:</p>
+<ul>
+<li><strong>Transaction Processing</strong> is for apps like ours: lots of small, quick reads and writes, like &quot;save this goal&quot; or &quot;get goal 1&quot;. The other workload types are tuned for different jobs, like crunching huge reports.</li>
+<li><strong>Always Free</strong> is what keeps this at $0. Without it, the database is billed.</li>
+<li><strong><code>ADMIN</code></strong> is the user that can do anything in the database. We only use it for setup, in step 3.</li>
+<li><strong>Secure access from everywhere</strong> means the database accepts connections from any network, including your home wifi, but only from someone holding the wallet from the next step.</li>
+</ul>
+<h2>2. DOWNLOAD THE WALLET</h2>
+<p>Your database is now reachable from the internet, so it needs a way to know who is allowed in. A password alone isn&#39;t enough for that. The <strong>wallet</strong> is a set of files that does two jobs: it tells your app <em>where</em> the database is, and it holds the security keys that prove the app is allowed to connect and that keep everything sent between them encrypted.</p>
+<ol>
+<li>On your database&#39;s page, click <strong>Database connection</strong></li>
+<li><strong>Download wallet</strong> (Instance wallet), give it a password, download the zip</li>
+<li>Unzip it into a folder <strong>outside your project</strong>, like <code>~/wallets/goals</code></li>
+</ol>
+<p>⚠️ <strong>Never put the wallet in your Git repo.</strong> It&#39;s a key to your database. That&#39;s why it goes outside the project folder: a file that isn&#39;t in the project can&#39;t be committed by accident.</p>
+<p>Inside you&#39;ll find <code>tnsnames.ora</code>. It&#39;s the address book: a plain text file listing the names your database can be reached by, like <code>goals_low</code>, <code>goals_medium</code>, <code>goals_high</code>. They all lead to the same database. The ending says how much of the database&#39;s power each connection gets, and <code>low</code> is plenty for an app with one user. We&#39;ll use <code>goals_low</code>.</p>
+<h2>3. MAKE A USER FOR THE APP</h2>
+<p>Your app shouldn&#39;t log in as <code>ADMIN</code>, the same way you don&#39;t give a house guest the master key. <code>ADMIN</code> can delete anything in the database. If our app&#39;s password ever leaked, or our code had a bad bug, we want the damage limited to the app&#39;s own tables. So the app gets its own user, with only the permissions it needs.</p>
+<p>Database Actions has a form for this, with a hidden password box, so your password never appears on screen:</p>
+<ol>
+<li>On your database&#39;s page, open <strong>Database Actions → Database Users</strong>. It signs you in as <code>ADMIN</code>. (If you land on the Database Actions home page instead, click the ☰ menu at the top left, and under <strong>Administration</strong> click <strong>Database Users</strong>.)</li>
+<li>Click <strong>+ Create User</strong>.</li>
+<li><strong>User Name:</strong> <code>local_dev</code></li>
+<li><strong>Password:</strong> pick one and type it in both boxes. It needs 12 to 30 characters, with an uppercase letter, a lowercase letter and a number, and no quote marks.</li>
+<li><strong>Quota on tablespace DATA:</strong> Unlimited</li>
+<li>Leave <strong>Graph</strong>, <strong>OML</strong> and <strong>Web Access</strong> switched off.</li>
+<li>Open the <strong>Granted Roles</strong> tab and tick <strong>CONNECT</strong> and <strong>RESOURCE</strong>.</li>
+<li>Click <strong>Create User</strong>. You should see a &quot;User Created&quot; message, and <code>LOCAL_DEV</code> in the list.</li>
+</ol>
+<p>What we just gave it:</p>
+<ul>
+<li><strong>A new user starts with nothing.</strong> It can&#39;t even log in until it&#39;s given permission.</li>
+<li><strong><code>CONNECT</code></strong> is permission to log in.</li>
+<li><strong><code>RESOURCE</code></strong> lets it create things of its own, like tables and the counters behind their ids. That&#39;s what Spring does on startup.</li>
+<li><strong>The quota</strong> lets it use storage space. Without it, <code>local_dev</code> could create a table but not put a single row in it.</li>
+</ul>
+<p>A <strong>role</strong> is a named bundle of permissions, so we tick two boxes instead of handing them out one at a time. Everything <code>local_dev</code> creates belongs to <code>local_dev</code>. It can&#39;t see other users&#39; data, create other users, or change the database&#39;s settings.</p>
+<p>Save this password in your password manager too. You&#39;ll need it in step 6.</p>
+<h2>4. ADD THE ORACLE DRIVER</h2>
+<p>Every database speaks to programs in its own way. A <strong>driver</strong> is the translator between Java and one particular database. H2&#39;s driver came along with H2 yesterday. Oracle&#39;s is a separate library, so we add it.</p>
+<p>In <code>pom.xml</code>, inside <code>&lt;dependencies&gt;</code>:</p>
+<pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.oracle.database.jdbc<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>ojdbc17<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>runtime<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.oracle.database.security<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>oraclepki<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>runtime<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
+<p>Save, and click <strong>Yes</strong> when VS Code asks to sync.</p>
+<ul>
+<li><code>ojdbc17</code> is the driver itself.</li>
+<li><code>oraclepki</code> lets the driver read the security keys in the wallet.</li>
+</ul>
+<p>Both are <code>runtime</code>, like H2 yesterday, and for the same reason: the app needs them while it runs, but none of our Java files ever <code>import</code> them. The chain is now: our code → JPA → the Oracle driver → Oracle.</p>
+<p><strong>Don&#39;t remove anything.</strong> The H2 dependencies stay exactly as they are, <code>runtime</code> and all. Both databases&#39; libraries sit in the project side by side, and the profile decides which one the app connects to.</p>
+<h2>5. ADD THE PROFILE</h2>
+<p>This is the second set of settings from the top of the page. It lives in its own file, and Spring finds it by its name: a file called <code>application-oracle.yaml</code> <em>is</em> the <code>oracle</code> profile.</p>
+<p><strong>First, tell Git to skip the file.</strong> It&#39;s going to hold your database password, so it must never reach GitHub. Do this before the file exists. Open <code>.gitignore</code> and add this at the bottom:</p>
+<pre><code>application-oracle.yaml
+</code></pre>
+<p><strong>Then make the file.</strong> Right-click <code>src/main/resources</code> → <strong>New File</strong> → <code>application-oracle.yaml</code>, so it sits next to <code>application.yaml</code>, and paste:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">datasource:</span>
+    <span class="hljs-attr">url:</span> <span class="hljs-string">jdbc:oracle:thin:@goals_low?TNS_ADMIN=${user.home}/wallets/goals</span>
+    <span class="hljs-attr">username:</span> <span class="hljs-string">LOCAL_DEV</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">&#x27;the local_dev password&#x27;</span>
+  <span class="hljs-attr">h2:</span>
+    <span class="hljs-attr">console:</span>
+      <span class="hljs-attr">enabled:</span> <span class="hljs-literal">false</span></code></pre>
+<p>Two lines to make your own:</p>
+<ul>
+<li><strong><code>password</code></strong>: the one you gave <code>local_dev</code> in step 3, inside the single quotes.</li>
+<li><strong><code>url</code></strong>: the part after <code>TNS_ADMIN=</code> is the folder you unzipped the wallet into. <code>${user.home}</code> means your home folder, so on Mac and Linux this already points at <code>~/wallets/goals</code>. On Windows, replace it with the full path, written with forward slashes: <code>TNS_ADMIN=C:/wallets/goals</code>.</li>
+</ul>
+<p>In VS Code&#39;s file explorer the file&#39;s name should now be greyed out. That&#39;s how you can tell Git is ignoring it. It&#39;s also why this is the one file from today that isn&#39;t in the series repo.</p>
+<p><strong>How the two files work together.</strong> When the <code>oracle</code> profile is on, Spring reads <code>application.yaml</code> first and then this file on top of it. Anything this file sets replaces the setting with the same name. Everything else stays as it was. So we only list what&#39;s different:</p>
+<ul>
+<li><code>datasource</code> → <code>url</code> now points at Oracle instead of the H2 file.</li>
+<li><code>username</code> and <code>password</code> are new. H2 on your laptop didn&#39;t need them. A database on the internet does.</li>
+<li>The H2 console is switched off, because there&#39;s no H2 to look at in this profile.</li>
+</ul>
+<p>Settings like <code>ddl-auto: update</code> aren&#39;t repeated here, so they still apply. That&#39;s why Spring will create our tables in Oracle on the first start, the same way it did in H2.</p>
+<p><strong>Reading the URL.</strong> It has the same shape as yesterday&#39;s: <code>jdbc</code>, then which database (<code>oracle:thin</code>, the name of the driver from step 4), then where it is. The &quot;where&quot; has two parts: <code>goals_low</code>, the name from the wallet&#39;s address book, and <code>TNS_ADMIN</code>, the folder where that address book lives.</p>
+<h2>6. RUN IT AGAINST ORACLE</h2>
+<p>Everything is in place, but the app still starts with H2 unless we say otherwise. So we run it with the profile switched on.</p>
+<p><strong>The app has to be able to reach the wallet folder.</strong> The command below doesn&#39;t mention the wallet, because the profile does: it&#39;s the folder after <code>TNS_ADMIN=</code> in step 5. That folder has to exist at exactly that path on this computer, with <code>tnsnames.ora</code> directly inside it, not still zipped and not one folder deeper.</p>
+<p>Stop the app if it&#39;s running. Then, in a terminal inside the project folder:</p>
+<p>Mac / Linux:</p>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle</code></pre>
+<p>Windows (PowerShell):</p>
+<pre><code class="hljs language-powershell">.\mvnw spring<span class="hljs-literal">-boot</span>:run <span class="hljs-string">&quot;-Dspring-boot.run.profiles=oracle&quot;</span></code></pre>
+<p>It&#39;s the same command as always, with one addition at the end that switches the <code>oracle</code> profile on. Leave that part off and you&#39;re back on H2, which is also what the <strong>Run</strong> link in VS Code gives you.</p>
+<p><strong>Check it worked.</strong> Near the top of the startup lines, look for:</p>
+<pre><code>The following 1 profile is active: &quot;oracle&quot;
+</code></pre>
+<p>If it says <code>No active profile set</code> instead, the app is still on H2.</p>
+<p>The Oracle database starts out empty. Your goals from yesterday are still in the H2 file, and they&#39;ll be there whenever you run without the profile. Add a goal with the same <code>curl</code> as Day 7:</p>
+<pre><code class="hljs language-bash">curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span></code></pre>
+<p>Then on your database&#39;s page, open <strong>Database Actions → SQL</strong>. That&#39;s a page for running SQL straight against your database, like the H2 console yesterday. Paste this and click ▶ <strong>Run Statement</strong>:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> local_dev.goal;</code></pre>
+<p>Your goal, in a real cloud database. 🎉</p>
+<p><strong>To see the tables themselves</strong>, look at the <strong>Navigator</strong> on the left of the same page. It starts out showing <code>ADMIN</code>, which has none of our tables:</p>
+<ol>
+<li>Click the first dropdown, the one showing <code>ADMIN</code>, and pick <code>LOCAL_DEV</code>.</li>
+<li>Make sure the second dropdown says <strong>Tables</strong>.</li>
+</ol>
+<p><code>GOAL</code> and <code>CHECK_IN</code> appear in the list. Click the arrow next to one to see its columns.</p>
+<p>If <code>LOCAL_DEV</code> has no tables, the app hasn&#39;t connected to Oracle yet. Go back and look for the <code>profile is active</code> line in the startup output.</p>
+<p>Two things to notice:</p>
+<ul>
+<li><strong>We never created that table.</strong> Spring did it on startup, because of <code>ddl-auto: update</code>. It made <code>check_in</code> too.</li>
+<li><strong>It&#39;s <code>local_dev.goal</code>, not just <code>goal</code>.</strong> In Oracle, tables belong to the user who created them. You&#39;re signed in as <code>ADMIN</code>, looking at a table that belongs to <code>local_dev</code>, so you say whose it is.</li>
+</ul>
+<p>And the claim from the top of the page held: the same curl, the same API, the same Java, with a different database underneath.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>ORA-12263 … tnsnames.ora</code>:</strong> the folder after <code>TNS_ADMIN=</code> in <code>application-oracle.yaml</code> is wrong. It should be the folder that <em>contains</em> <code>tnsnames.ora</code>.</li>
+<li><strong><code>ORA-01017 invalid username/password</code>:</strong> check the <code>password</code> in <code>application-oracle.yaml</code>, and that you created the <code>local_dev</code> user in step 3.</li>
+<li><strong>It works, but your goal isn&#39;t in Oracle:</strong> the profile isn&#39;t on, so the app saved it to H2. Look for the <code>profile is active</code> line in the startup output.</li>
+<li><strong>It hangs, then times out:</strong> your network may block port 1522. Try another network, or check <strong>Network access</strong> on the database.</li>
+<li><strong>Database shows &quot;Stopped&quot;:</strong> Always Free databases stop after 7 days without use. Click <strong>Start</strong>.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> An Always Free Autonomous Database called <code>goals</code></li>
+<li><input disabled="" type="checkbox"> Wallet unzipped <strong>outside</strong> your project</li>
+<li><input disabled="" type="checkbox"> A <code>local_dev</code> user</li>
+<li><input disabled="" type="checkbox"> <code>application-oracle.yaml</code> is in <code>.gitignore</code></li>
+<li><input disabled="" type="checkbox"> The app runs with the <code>oracle</code> profile and your goal shows up in Database Actions</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow the app starts doing something with all those check-ins: streaks.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../8-data-modeling/">← DAY 8</a><a id="next" href="../10-streaks-and-progress/" hidden>DAY 10 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 9;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
