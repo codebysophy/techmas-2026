@@ -95,7 +95,7 @@
 </ol>
 <p>From step 3 until the end of step 8 you may see some red squiggles, because the files use each other and they aren&#39;t all in yet. That&#39;s fine.</p>
 <h2>1. ADD THE DATABASE LIBRARIES</h2>
-<p><strong>Why:</strong> out of the box, our app has no idea what a database is. We need two things: a database, and a library that lets Java talk to it.</p>
+<p>Out of the box, our app has no idea what a database is. We need two things: a database, and a library that lets Java talk to it.</p>
 <p>In <code>pom.xml</code>, inside <code>&lt;dependencies&gt;</code>, add:</p>
 <pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
@@ -127,7 +127,7 @@
 <p><strong>Why that matters tomorrow.</strong> Look through today&#39;s code when you&#39;re done: the word &quot;H2&quot; never appears in any Java file. Our code only uses JPA, and JPA is the one that talks to the database. It finds out which database from the settings file.</p>
 <p>So the chain is: our code → JPA → H2. Tomorrow it becomes: our code → JPA → Oracle. Only the last link changes, and our code never touched that link, which is why no Java has to change.</p>
 <h2>2. TELL THE APP WHERE THE DATABASE IS</h2>
-<p><strong>Why:</strong> the libraries are in, but the app doesn&#39;t know which database to use, where it lives, or what to do when it starts. Those are settings, so they go in the settings file.</p>
+<p>The libraries are in, but the app doesn&#39;t know which database to use, where it lives, or what to do when it starts. Those are settings, so they go in the settings file.</p>
 <p>Open <code>src/main/resources/application.yaml</code> and replace everything in it with this (the <code>name</code> and <code>logging</code> parts are already there from before):</p>
 <pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
   <span class="hljs-attr">application:</span>
@@ -158,7 +158,7 @@
 </code></pre>
 <p>Code belongs in Git. Data doesn&#39;t: it&#39;s yours, it changes every time you use the app, and one day it will hold things you don&#39;t want public.</p>
 <h2>3. TURN GOAL INTO A TABLE</h2>
-<p><strong>Why:</strong> JPA turns classes into tables, but only the classes we mark, and it needs a few facts a plain class doesn&#39;t say: which field is the primary key, and what rules each column has.</p>
+<p>JPA turns classes into tables, but only the classes we mark, and it needs a few facts a plain class doesn&#39;t say: which field is the primary key, and what rules each column has.</p>
 <p>So we keep yesterday&#39;s <code>Goal</code> and add to it. A class that JPA maps to a table is called an <strong>entity</strong>. Open <code>goal/Goal.java</code>. There are five changes, from the top of the file to the bottom. The setters at the end stay exactly as they are.</p>
 <p><strong>Change 1: add the imports.</strong> Under the <code>package</code> line at the very top, add:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -326,7 +326,7 @@
 <p><code>NewGoal</code> only checks goals coming in through our API. The column limits apply however the data gets there, including someone typing SQL straight into the database.</p>
 <p><code>GoalController</code> may turn red at this point, because it still calls the old three-part constructor. We will fix it in step 7.</p>
 <h2>4. ADD A REPOSITORY FOR GOALS</h2>
-<p><strong>Why:</strong> we have a table, but nothing that puts rows into it or gets them out. Yesterday that job belonged to the <code>Map</code> inside the controller. Today it gets its own piece of code, called a <strong>repository</strong>: the one place in the app that saves and loads goals.</p>
+<p>We have a table, but nothing that puts rows into it or gets them out. Yesterday that job belonged to the <code>Map</code> inside the controller. Today it gets its own piece of code, called a <strong>repository</strong>: the one place in the app that saves and loads goals.</p>
 <p>Right-click <code>goal</code> → <strong>New File</strong> → <code>GoalRepository.java</code>, and paste:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
 
@@ -356,7 +356,7 @@
 <li><code>findAllByOrderByIdAsc</code> is a method we added. There&#39;s no code in it and there never will be. Spring reads the method <em>name</em> as a sentence, &quot;find all, order by id, ascending&quot;, and builds the query to match.</li>
 </ul>
 <h2>5. DESCRIBE A CHECK-IN</h2>
-<p><strong>Why:</strong> goals are done, but the diagram at the top has a second table, <code>CHECK_IN</code>, and there&#39;s no code for it yet. A check-in needs the same two files a goal has:</p>
+<p>Goals are done, but the diagram at the top has a second table, <code>CHECK_IN</code>, and there&#39;s no code for it yet. A check-in needs the same two files a goal has:</p>
 <ul>
 <li><code>CheckIn.java</code>: the check-in we store in the database, like <code>Goal.java</code></li>
 <li><code>NewCheckIn.java</code>: what someone sends us to create one, like <code>NewGoal.java</code></li>
@@ -489,7 +489,7 @@
 </ul>
 <p><strong>Why <code>Boolean</code> here, when <code>CheckIn</code> uses <code>boolean</code>?</strong> Java has two versions of true/false. Lowercase <code>boolean</code> is always either <code>true</code> or <code>false</code>, so if someone left <code>onTrack</code> out of their request, Java would quietly fill in <code>false</code>, and we&#39;d save &quot;not on track&quot; for someone who never said so. Capital-B <code>Boolean</code> has a third possibility, empty (<code>null</code>), which lets <code>@NotNull</code> catch the missing answer and ask for it. Once we&#39;ve checked it&#39;s there, the stored <code>CheckIn</code> can use the simpler lowercase one.</p>
 <h2>6. ADD A REPOSITORY FOR CHECK-INS</h2>
-<p><strong>Why:</strong> check-ins need saving and loading too, and every table gets its own repository.</p>
+<p>Check-ins need saving and loading too, and every table gets its own repository.</p>
 <p>Right-click <code>checkin</code> → <strong>New File</strong> → <code>CheckInRepository.java</code>, and paste:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
 
@@ -516,7 +516,7 @@
 }</code></pre>
 <p>Yes, Spring really does read the method <em>name</em> and build the query from it. The names are built from the entity&#39;s field names (<code>goal</code>, <code>weekOf</code>) joined with a small set of words Spring understands: <code>findBy</code>, <code>existsBy</code>, <code>deleteBy</code>, <code>And</code>, <code>OrderBy</code>, <code>Asc</code>, <code>Desc</code>. Misspell a field name and the app refuses to start, with an error telling you which name it couldn&#39;t match. That&#39;s much better than finding out later.</p>
 <h2>7. UPDATE THE GOAL API</h2>
-<p><strong>Why:</strong> <code>GoalController</code> still keeps goals in yesterday&#39;s <code>Map</code>. The API itself doesn&#39;t change: same addresses, same methods, same status codes. Only what happens behind it changes. Each method now asks the repository instead of the map.</p>
+<p><code>GoalController</code> still keeps goals in yesterday&#39;s <code>Map</code>. The API itself doesn&#39;t change: same addresses, same methods, same status codes. Only what happens behind it changes. Each method now asks the repository instead of the map.</p>
 <p>Open <code>goal/GoalController.java</code>. There are seven changes, from the top of the file to the bottom. In each one, the annotations above the method (<code>@GetMapping</code>, <code>@PostMapping</code> and so on) stay as they are. Only the inside changes.</p>
 <p><strong>Change 1: swap the imports.</strong> Three imports were only there for the <code>Map</code> and the counter. Delete them:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">import</span> java.util.Map;
@@ -664,7 +664,7 @@
     }
 }</code></pre>
 <h2>8. BUILD THE CHECK-IN API</h2>
-<p><strong>Why:</strong> check-ins have a table and a repository, but no way for anyone to reach them yet. They need their own endpoints:</p>
+<p>Check-ins have a table and a repository, but no way for anyone to reach them yet. They need their own endpoints:</p>
 <table>
 <thead>
 <tr>
@@ -765,7 +765,7 @@
 <p>One thing in there is new: <strong>409 Conflict</strong>, a status code we haven&#39;t used before. It means &quot;your request is fine, but it clashes with what&#39;s already here.&quot;</p>
 <p><strong>Why does <code>create</code> check for an existing check-in, when the table already has the <code>@UniqueConstraint</code>?</strong> It&#39;s the same idea as the title and why limits in step 3. The check in code gives a clear message the frontend can show. The constraint on the table is the backstop that holds even if two requests arrive at the very same moment and both get past the check.</p>
 <h2>9. TRY IT</h2>
-<p><strong>Why:</strong> same as yesterday. Nothing is finished until we&#39;ve watched it work, and watched it say no.</p>
+<p>Same as yesterday. Nothing is finished until we&#39;ve watched it work, and watched it say no.</p>
 <p>Stop the app and start it again. Near the end of the startup lines you should still see <code>Started GoalTrackerApplication</code>, and a new <code>data</code> folder appears in the project.</p>
 <p>Yesterday&#39;s goals were only in memory, so add one first, then check in:</p>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># add a goal</span>
@@ -795,7 +795,7 @@ curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&
 </ul>
 <p>The two 400s come back in the same shape as yesterday&#39;s empty title, with the field name under <code>errors</code>. We didn&#39;t write any new code for that: <code>ValidationErrors</code> from Day 7 handles every controller.</p>
 <h2>10. SEE YOUR TABLES</h2>
-<p><strong>Why:</strong> so far you&#39;ve only seen the data as JSON, after our code has shaped it. It&#39;s worth seeing it once the way the database sees it: as rows in the two tables from the diagram.</p>
+<p>So far you&#39;ve only seen the data as JSON, after our code has shaped it. It&#39;s worth seeing it once the way the database sees it: as rows in the two tables from the diagram.</p>
 <p>Open <a href="http://localhost:8080/h2-console" target="_blank" rel="noopener">http://localhost:8080/h2-console</a>. Set <strong>JDBC URL</strong> to <code>jdbc:h2:file:./data/goals</code>. <strong>Delete the <code>sa</code> from User Name so the box is empty</strong>, and leave Password empty too. Click <strong>Connect</strong>. On the left are <code>GOAL</code> and <code>CHECK_IN</code>: the tables JPA created from our two classes. Now run:</p>
 <pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> GOAL;
 <span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> CHECK_IN;</code></pre>

@@ -114,7 +114,7 @@
 <li><strong>Try it</strong> with real requests</li>
 </ol>
 <h2>1. ADD THE VALIDATION LIBRARY</h2>
-<p><strong>Why:</strong> once our API is running, anyone can send it anything: an empty title, or a title 10,000 characters long. <strong>Validation</strong> means checking what someone sends us <em>before</em> we use it, so bad data gets rejected at the door instead of being saved.</p>
+<p>Once our API is running, anyone can send it anything: an empty title, or a title 10,000 characters long. <strong>Validation</strong> means checking what someone sends us <em>before</em> we use it, so bad data gets rejected at the door instead of being saved.</p>
 <p>We could write those checks by hand with a pile of <code>if</code> statements. Instead we use a library that lets us write each rule as one short note next to the field it protects, like <code>@NotBlank</code> for &quot;this can&#39;t be empty&quot;. You&#39;ll see those in step 3.</p>
 <p>That library isn&#39;t part of Spring Web, the one dependency we added yesterday, so we have to add it ourselves. Remember that <code>pom.xml</code> is the shopping list of libraries our project uses. Open it, find <code>&lt;dependencies&gt;</code>, and add this inside it:</p>
 <pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
@@ -124,7 +124,7 @@
 <p>Save. VS Code asks whether to sync the Java classpath/configuration. Click <strong>Yes</strong> so it downloads the library. <em>(IntelliJ: click the little Maven ↻ icon that appears.)</em></p>
 <p>If you skip this step, the code in steps 3 and 4 will be covered in red squiggles, because Java won&#39;t know what <code>@NotBlank</code> or <code>@Valid</code> mean.</p>
 <h2>2. DESCRIBE A GOAL</h2>
-<p><strong>Why:</strong> before the app can list, save or delete goals, Java needs to know what a goal <em>is</em>: which pieces of data it has.</p>
+<p>Before the app can list, save or delete goals, Java needs to know what a goal <em>is</em>: which pieces of data it has.</p>
 <p>First we need a place for today&#39;s code. In the file explorer, open <code>src/main/java/com/techmas/goal_tracker</code>, right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>goal</code>, the same way you made <code>hello</code> yesterday. Everything about goals goes in this folder, so it&#39;s easy to find later.</p>
 <p>Right-click <code>goal</code> → <strong>New File</strong> → <code>Goal.java</code>, and paste:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
@@ -169,7 +169,7 @@
 <p>The three fields are the same three names you saw in the JSON example above. That&#39;s not a coincidence: Spring builds the JSON from the getters, so <code>getTitle()</code> becomes <code>&quot;title&quot;</code>.</p>
 <p><code>Goal</code> is the heart of the app and it will grow with it. Tomorrow we add to this same class so a database can store it.</p>
 <h2>3. DESCRIBE WHAT SOMEONE SENDS US</h2>
-<p><strong>Why:</strong> when someone creates a goal, they don&#39;t send a complete <code>Goal</code>. They send a title and a why, but no <code>id</code>, because our app picks the id. If we let people choose their own, two goals could end up with the same number. So we need a second, smaller shape for &quot;a goal someone is asking us to create&quot;.</p>
+<p>When someone creates a goal, they don&#39;t send a complete <code>Goal</code>. They send a title and a why, but no <code>id</code>, because our app picks the id. If we let people choose their own, two goals could end up with the same number. So we need a second, smaller shape for &quot;a goal someone is asking us to create&quot;.</p>
 <p>This is also where the validation rules go, because this is the data coming in from outside. Remember the edge cases from the Day 2 spec? Here they are.</p>
 <p>Right-click <code>goal</code> → <strong>New File</strong> → <code>NewGoal.java</code>, and paste:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
@@ -207,7 +207,7 @@
 <p><code>why</code> has no <code>@NotBlank</code>, so it&#39;s optional. It only has a maximum length.</p>
 <p>On their own these rules do nothing. They are switched on in the next step, by one word: <code>@Valid</code>.</p>
 <h2>4. BUILD THE MENU</h2>
-<p><strong>Why:</strong> this is the API itself. So far we&#39;ve only described data. Now we write the code that runs when a request arrives, with one method for each row of the table at the top of the page.</p>
+<p>This is the API itself. So far we&#39;ve only described data. Now we write the code that runs when a request arrives, with one method for each row of the table at the top of the page.</p>
 <p>A class that answers web requests is called a <strong>controller</strong>, like <code>HelloController</code> yesterday. Right-click <code>goal</code> → <strong>New File</strong> → <code>GoalController.java</code>, and paste:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
 
@@ -327,7 +327,7 @@
 <li><code>delete</code> removes a goal and answers <strong>204</strong>: it worked, and there&#39;s nothing to send back. If the goal didn&#39;t exist, it answers <strong>404</strong>.</li>
 </ul>
 <h2>5. MAKE ERRORS HELPFUL</h2>
-<p><strong>Why:</strong> validation already works at this point, but out of the box, a broken rule gets an answer that only says &quot;Bad Request&quot;. It doesn&#39;t say <em>which</em> field was wrong or <em>why</em>. Whoever is calling the API (soon, our own frontend) needs that detail to show a message like &quot;title can&#39;t be empty&quot; next to the right box.</p>
+<p>Validation already works at this point, but out of the box, a broken rule gets an answer that only says &quot;Bad Request&quot;. It doesn&#39;t say <em>which</em> field was wrong or <em>why</em>. Whoever is calling the API (soon, our own frontend) needs that detail to show a message like &quot;title can&#39;t be empty&quot; next to the right box.</p>
 <p>This file catches every failed <code>@Valid</code> check and builds a better answer, using the <code>message</code> texts we wrote in step 3.</p>
 <p>It isn&#39;t about goals specifically. It works for every controller we&#39;ll ever add, so it gets its own folder. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>web</code>. Then right-click <code>web</code> → <strong>New File</strong> → <code>ValidationErrors.java</code>, and paste:</p>
 <pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.web;
@@ -385,7 +385,7 @@
 <li>The method runs whenever a <code>@Valid</code> check fails. It collects each broken field with its message, and sends them back in a <strong>400</strong> under <code>errors</code>.</li>
 </ul>
 <h2>6. TURN ON REQUEST LOGGING</h2>
-<p><strong>Why:</strong> by default, a running Spring Boot app is quiet. After <code>Started GoalTrackerApplication</code> it prints almost nothing, even while it&#39;s answering requests, because it only reports big events like starting up or crashing. That&#39;s sensible for a real app with thousands of visitors, but while we&#39;re learning we want to <em>see</em> each request arrive and get answered.</p>
+<p>By default, a running Spring Boot app is quiet. After <code>Started GoalTrackerApplication</code> it prints almost nothing, even while it&#39;s answering requests, because it only reports big events like starting up or crashing. That&#39;s sensible for a real app with thousands of visitors, but while we&#39;re learning we want to <em>see</em> each request arrive and get answered.</p>
 <p>Spring already has a <strong>logger</strong> built in, the part that prints those startup lines. We don&#39;t need to add anything. We only need to tell it to say more. Open <code>src/main/resources/application.yaml</code>, the settings file from yesterday, and add the last three lines:</p>
 <pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
   <span class="hljs-attr">application:</span>
@@ -400,7 +400,7 @@
 </ul>
 <p>In YAML the indentation is the structure: use two spaces per level, never tabs.</p>
 <h2>7. TRY IT</h2>
-<p><strong>Why:</strong> a browser&#39;s address bar can only send <code>GET</code> requests, so it can&#39;t add or delete a goal. <strong>curl</strong> is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.</p>
+<p>A browser&#39;s address bar can only send <code>GET</code> requests, so it can&#39;t add or delete a goal. <strong>curl</strong> is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.</p>
 <p>Stop the app if it&#39;s still running from yesterday, and start it again so it picks up the new code and the new setting. Then open a second terminal, and keep the first one in view:</p>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># add a goal</span>
 curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
