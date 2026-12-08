@@ -4,26 +4,825 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Day 8: Data modeling · Techmas 2026</title>
-  <meta name="description" content="A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Before you store anything, decide what things your app has and how they connect. Then a database can remember them, even after the app restarts.">
   <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/8-data-modeling/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Techmas 2026">
   <meta property="og:title" content="Day 8: Data modeling · Techmas 2026">
-  <meta property="og:description" content="A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.">
+  <meta property="og:description" content="Before you store anything, decide what things your app has and how they connect. Then a database can remember them, even after the app restarts.">
   <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/8-data-modeling/">
   <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="../../assets/style.css">
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 8: Data modeling","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","url":"https://codebysophy.github.io/techmas-2026/day/8-data-modeling/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":8,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 8: Data modeling","item":"https://codebysophy.github.io/techmas-2026/day/8-data-modeling/"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 8: Data modeling","description":"Before you store anything, decide what things your app has and how they connect. Then a database can remember them, even after the app restarts.","url":"https://codebysophy.github.io/techmas-2026/day/8-data-modeling/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":8,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 8: Data modeling","item":"https://codebysophy.github.io/techmas-2026/day/8-data-modeling/"}]}]</script>
 </head>
 <body>
   <main class="wrap">
     <a class="back" id="back" href="../../">← ALL DAYS</a>
     <div class="dayhead"><span class="tag">DAY 8 / 25</span></div>
     <div class="daybody" id="daybody">
-      <article id="intro"><h1>Data modeling</h1></article>
+      <article id="intro"><h1>Data modeling</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> before you store anything, decide what <em>things</em> your app has and how they connect. Then a database can remember them, even after the app restarts.</p>
+</blockquote>
+</article>
       
-      <article id="content"><p>Today's resource is being wrapped. Check back in a bit 🎁</p></article>
+      <article id="content"><h2>THE IDEA: THINGS AND HOW THEY CONNECT</h2>
+<p>Yesterday ended with a catch: stop the app and every goal is gone, because they only lived in the app&#39;s memory. The fix is a <strong>database</strong>: a program whose whole job is to keep data safe on disk and hand it back when asked.</p>
+<p>But a database can&#39;t store &quot;goals&quot; until we tell it exactly what a goal looks like. Deciding that is called <strong>data modeling</strong>, and it happens on paper before it happens in code.</p>
+<p>Look at the Day 2 user stories and circle the nouns. For us that&#39;s:</p>
+<ul>
+<li>a <strong>Goal</strong>: &quot;Run a half marathon&quot;</li>
+<li>a <strong>Check-in</strong>: &quot;Week of Nov 30: on track. Ran 3 times.&quot;</li>
+</ul>
+<p>Then ask: how do they connect? <strong>One goal has many check-ins. Each check-in belongs to exactly one goal.</strong> That&#39;s called a <strong>one-to-many</strong> relationship, and it&#39;s the most common one you&#39;ll ever model.</p>
+<pre><code>┌──────────────────┐          ┌──────────────────────┐
+│ GOAL             │          │ CHECK_IN             │
+├──────────────────┤ 1  many  ├──────────────────────┤
+│ id          PK   │◄─────────│ goal_id     FK       │
+│ title            │          │ id          PK       │
+│ why              │          │ week_of   (a Monday) │
+│ created_at       │          │ on_track  (yes/no)   │
+└──────────────────┘          │ note                 │
+                              │ created_at           │
+                              └──────────────────────┘
+</code></pre>
+<p>The kind of database we&#39;re using stores everything in tables. Here is what the <code>GOAL</code> table looks like with two goals in it:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>title</th>
+<th>why</th>
+<th>created_at</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Run a half marathon</td>
+<td>Prove I can finish hard things</td>
+<td>2026-12-08 09:15</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Read 12 books</td>
+<td>Spend less time on my phone</td>
+<td>2026-12-08 09:20</td>
+</tr>
+</tbody></table>
+<p>And the words for the parts:</p>
+<ul>
+<li><strong>Table:</strong> everything of one kind, kept together. All the goals are in the <code>GOAL</code> table, all the check-ins in the <code>CHECK_IN</code> table.</li>
+<li><strong>Row:</strong> one of those things. Goal 1 is a row.</li>
+<li><strong>Column:</strong> one fact that every row has, like <code>title</code>.</li>
+<li><strong>PK, primary key:</strong> the column that tells rows apart (<code>id</code>). It&#39;s the same <strong>unique identifier</strong> idea as yesterday.</li>
+<li><strong>FK, foreign key:</strong> a column that points at a row in another table (<code>goal_id</code>)</li>
+</ul>
+<p>Notice where the connection is written down: on the check-in, not on the goal. A goal row has no list of its check-ins. Instead, every check-in row carries the id of the goal it belongs to. To find goal 1&#39;s check-ins, the database looks for every check-in whose <code>goal_id</code> is 1. A goal can then have zero check-ins or five hundred without its own row ever changing.</p>
+<p><strong>One design choice that saves us later:</strong> <code>week_of</code> is always the <em>Monday</em> of the week. So &quot;did I check in this week?&quot; is one exact match, and we can make the database refuse two check-ins for the same goal in the same week.</p>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<p>That&#39;s the model. Now we turn it into code, in ten steps:</p>
+<ol>
+<li><strong>Add the database libraries</strong>, so the app can talk to a database at all</li>
+<li><strong>Tell the app where the database is</strong>, in the settings file</li>
+<li><strong>Turn <code>Goal</code> into a table</strong>, by adding to yesterday&#39;s class</li>
+<li><strong>Add a repository for goals</strong>: the code that saves and loads them</li>
+<li><strong>Describe a check-in</strong>, our second table, and what someone sends to create one</li>
+<li><strong>Add a repository for check-ins</strong></li>
+<li><strong>Update the goal API</strong> to use the database instead of yesterday&#39;s <code>Map</code></li>
+<li><strong>Build the check-in API</strong>: two new endpoints</li>
+<li><strong>Try it</strong> with real requests</li>
+<li><strong>See your tables</strong>, as actual rows in the database</li>
+</ol>
+<p>From step 3 until the end of step 8 you may see some red squiggles, because the files use each other and they aren&#39;t all in yet. That&#39;s fine.</p>
+<h2>1. ADD THE DATABASE LIBRARIES</h2>
+<p><strong>Why:</strong> out of the box, our app has no idea what a database is. We need two things: a database, and a library that lets Java talk to it.</p>
+<p>In <code>pom.xml</code>, inside <code>&lt;dependencies&gt;</code>, add:</p>
+<pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-data-jpa<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-h2console<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.h2database<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>h2<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">scope</span>&gt;</span>runtime<span class="hljs-tag">&lt;/<span class="hljs-name">scope</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
+<p>Save, and click <strong>Yes</strong> when VS Code asks to sync, like yesterday.</p>
+<p>What each one is:</p>
+<ul>
+<li><strong><code>spring-boot-starter-data-jpa</code></strong>: databases speak a language called <strong>SQL</strong> (Structured Query Language). <strong>JPA</strong> (Jakarta Persistence API) is the library that writes the SQL for us. We describe our data as ordinary Java classes, and JPA turns each class into a table and each object into a row. That&#39;s why you&#39;ll write almost no SQL today.</li>
+<li><strong><code>h2</code></strong>: the database itself. <strong>H2</strong> is a small database that runs inside our app, so there&#39;s nothing to install or sign up for. Perfect for building. </li>
+<li><strong><code>spring-boot-h2console</code></strong>: a web page for looking inside H2. We use it in step 10.</li>
+</ul>
+<p><strong>What does <code>&lt;scope&gt;runtime&lt;/scope&gt;</code> mean?</strong> A dependency can be needed at two different moments:</p>
+<ul>
+<li><strong>When the code is compiled</strong>: our Java files <code>import</code> something from the library, so Java needs it to understand our code. <code>spring-boot-starter-data-jpa</code> is like this. You&#39;ll see <code>Goal.java</code> import from it in step 3.</li>
+<li><strong>Only when the app is running</strong>: none of our files import it, but it has to be there to do the work once the app starts. H2 is like this.</li>
+</ul>
+<p><code>runtime</code> marks H2 as the second kind. Maven includes it when the app runs, but keeps it out of reach while compiling, so we couldn&#39;t <code>import</code> an H2 class even by accident.</p>
+<p><strong>What if we left that line out?</strong> Nothing would break. The app would compile, start, and save goals exactly the same. Without the line, Maven uses its default, which makes the library available at both moments, so our Java files <em>could</em> then import H2&#39;s classes directly. <code>runtime</code> is a guardrail, not a requirement: it stops anyone (us, or AI-written code) from writing Java that only works with H2.</p>
+<p><strong>Why that matters tomorrow.</strong> Look through today&#39;s code when you&#39;re done: the word &quot;H2&quot; never appears in any Java file. Our code only uses JPA, and JPA is the one that talks to the database. It finds out which database from the settings file.</p>
+<p>So the chain is: our code → JPA → H2. Tomorrow it becomes: our code → JPA → Oracle. Only the last link changes, and our code never touched that link, which is why no Java has to change.</p>
+<h2>2. TELL THE APP WHERE THE DATABASE IS</h2>
+<p><strong>Why:</strong> the libraries are in, but the app doesn&#39;t know which database to use, where it lives, or what to do when it starts. Those are settings, so they go in the settings file.</p>
+<p>Open <code>src/main/resources/application.yaml</code> and replace everything in it with this (the <code>name</code> and <code>logging</code> parts are already there from before):</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">application:</span>
+    <span class="hljs-attr">name:</span> <span class="hljs-string">goal-tracker</span>
+  <span class="hljs-attr">datasource:</span>
+    <span class="hljs-attr">url:</span> <span class="hljs-string">jdbc:h2:file:./data/goals</span>
+  <span class="hljs-attr">jpa:</span>
+    <span class="hljs-attr">hibernate:</span>
+      <span class="hljs-attr">ddl-auto:</span> <span class="hljs-string">update</span>
+    <span class="hljs-attr">open-in-view:</span> <span class="hljs-literal">false</span>
+  <span class="hljs-attr">h2:</span>
+    <span class="hljs-attr">console:</span>
+      <span class="hljs-attr">enabled:</span> <span class="hljs-literal">true</span>
+
+<span class="hljs-attr">logging:</span>
+  <span class="hljs-attr">level:</span>
+    <span class="hljs-attr">web:</span> <span class="hljs-string">debug</span></code></pre>
+<p>The new settings, one at a time:</p>
+<ul>
+<li><code>datasource</code> → <code>url</code> is the address of the database. Read it left to right: <code>jdbc</code> (Java Database Connectivity, the standard way Java reaches any database), then <code>h2</code> (which database), then <code>file:./data/goals</code> (keep it in a file called <code>goals</code>, in a <code>data</code> folder inside the project). </li>
+<li><code>ddl-auto: update</code> means &quot;when the app starts, compare my Java classes to the tables, and create or adjust the tables to match.&quot; This is why we never have to write <code>CREATE TABLE</code> ourselves. (<strong>Hibernate</strong> is the engine inside JPA that does the actual work, which is why the setting sits under its name.)</li>
+<li><code>open-in-view: false</code> switches off an old default that holds on to a database connection longer than it needs to. Spring prints a warning on every start until you choose, so we choose.</li>
+<li><code>h2</code> → <code>console</code> → <code>enabled: true</code> turns on the web page from step 1.</li>
+</ul>
+<p>In YAML the indentation is the structure: use two spaces per level, never tabs.</p>
+<p><strong>One more line, and don&#39;t skip it.</strong> H2 keeps your goals in a new <code>data</code> folder inside the project. Open <code>.gitignore</code> and add this at the bottom, so your database never gets uploaded to GitHub:</p>
+<pre><code>/data/
+</code></pre>
+<p>Code belongs in Git. Data doesn&#39;t: it&#39;s yours, it changes every time you use the app, and one day it will hold things you don&#39;t want public.</p>
+<h2>3. TURN GOAL INTO A TABLE</h2>
+<p><strong>Why:</strong> JPA turns classes into tables, but only the classes we mark, and it needs a few facts a plain class doesn&#39;t say: which field is the primary key, and what rules each column has.</p>
+<p>So we keep yesterday&#39;s <code>Goal</code> and add to it. A class that JPA maps to a table is called an <strong>entity</strong>. Open <code>goal/Goal.java</code>. There are five changes, from the top of the file to the bottom. The setters at the end stay exactly as they are.</p>
+<p><strong>Change 1: add the imports.</strong> Under the <code>package</code> line at the very top, add:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonPropertyOrder;
+<span class="hljs-keyword">import</span> jakarta.persistence.*;
+
+<span class="hljs-keyword">import</span> java.time.Instant;</code></pre>
+<p><code>jakarta.persistence</code> is JPA. This is where every annotation we&#39;re about to use comes from.</p>
+<p><strong>Change 2: mark the class as a table.</strong> Directly above <code>public class Goal {</code>, add two annotations:</p>
+<pre><code class="hljs language-java"><span class="hljs-comment">// @Entity:            &quot;this class is a table&quot;. JPA creates a GOAL table for it.</span>
+<span class="hljs-comment">// @JsonPropertyOrder: the order the fields appear in when a goal is sent as JSON.</span>
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-meta">@JsonPropertyOrder({&quot;id&quot;, &quot;title&quot;, &quot;why&quot;, &quot;createdAt&quot;})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Goal</span> {</code></pre>
+<p><code>@Entity</code> is the one that matters most today. Without it, JPA ignores the class completely.</p>
+<p><strong>Change 3: give each field its column rules, and add <code>createdAt</code>.</strong> Yesterday the fields were three plain lines:</p>
+<pre><code class="hljs language-java">    <span class="hljs-keyword">private</span> Long id;        <span class="hljs-comment">// its unique identifier: no two goals share one</span>
+    <span class="hljs-keyword">private</span> String title;   <span class="hljs-comment">// what the goal is: &quot;Run a half marathon&quot;</span>
+    <span class="hljs-keyword">private</span> String why;     <span class="hljs-comment">// the reason behind it (optional)</span></code></pre>
+<p>Replace those three lines with:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// @Id:             this field is the primary key.</span>
+    <span class="hljs-comment">// @GeneratedValue: the database picks the number (1, 2, 3...) when the</span>
+    <span class="hljs-comment">//                  row is saved. Until then, id is empty (null).</span>
+    <span class="hljs-meta">@Id</span>
+    <span class="hljs-meta">@GeneratedValue(strategy = GenerationType.IDENTITY)</span>
+    <span class="hljs-keyword">private</span> Long id;
+
+    <span class="hljs-comment">// @Column sets rules the DATABASE enforces on this column:</span>
+    <span class="hljs-comment">// nullable = false → a row can&#x27;t be saved without a title.</span>
+    <span class="hljs-comment">// length = 100     → the column holds at most 100 characters.</span>
+    <span class="hljs-meta">@Column(nullable = false, length = 100)</span>
+    <span class="hljs-keyword">private</span> String title;
+
+    <span class="hljs-comment">// No &quot;nullable = false&quot; here, so the why is still optional.</span>
+    <span class="hljs-meta">@Column(length = 500)</span>
+    <span class="hljs-keyword">private</span> String why;
+
+    <span class="hljs-comment">// When the goal was created. Instant is an exact moment in time.</span>
+    <span class="hljs-comment">// Instant.now() fills it in the moment a new Goal is made.</span>
+    <span class="hljs-comment">// updatable = false → once saved, this column never changes.</span>
+    <span class="hljs-meta">@Column(nullable = false, updatable = false)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">Instant</span> <span class="hljs-variable">createdAt</span> <span class="hljs-operator">=</span> Instant.now();</code></pre>
+<p>The three fields are the same ones as before. What&#39;s new is the annotations above them, which are notes to JPA the same way <code>@GetMapping</code> is a note to Spring:</p>
+<ul>
+<li><code>@Id</code> + <code>@GeneratedValue</code>: <code>id</code> is the primary key, and the database picks the number</li>
+<li><code>@Column(nullable = false, length = 100)</code>: the database itself refuses a missing or too-long title</li>
+</ul>
+<p><strong>What is <code>strategy = GenerationType.IDENTITY</code>?</strong> <code>@GeneratedValue</code> says &quot;something else picks the id.&quot; The <code>strategy</code> says <em>who</em>, and JPA offers a few choices:</p>
+<ul>
+<li><code>IDENTITY</code>: the database&#39;s own counter, built into the <code>id</code> column. Each new row gets the next number at the moment it&#39;s saved.</li>
+<li><code>SEQUENCE</code>: a separate counter object that lives in the database, which JPA asks for numbers ahead of time.</li>
+<li><code>UUID</code>: no counter at all. Each id is a long random value like <code>3f2a9c1e-...</code>, so the type would be a <code>UUID</code> and not a <code>Long</code>.</li>
+<li><code>AUTO</code>: let JPA choose for you. This is what you get if you leave <code>strategy</code> out.</li>
+</ul>
+<p>We use <code>IDENTITY</code> because it&#39;s the simplest to picture (the column counts 1, 2, 3 on its own) and it works the same in H2 today and in Oracle tomorrow. It&#39;s also the database version of yesterday&#39;s <code>AtomicLong</code>: one counter, safe when two requests arrive together, except this one survives a restart.</p>
+<p>One effect you&#39;ll see in step 7: because the number is only picked when the row is saved, a new <code>Goal</code> has no id until we call <code>save</code>.</p>
+<p>And there&#39;s a fourth field, <code>createdAt</code>, matching <code>created_at</code> in the diagram. JPA translates between Java&#39;s naming style (<code>createdAt</code>) and the database&#39;s (<code>created_at</code>) on its own.</p>
+<p><strong>Change 4: change the constructors.</strong> Yesterday there was one, and it took an id:</p>
+<pre><code class="hljs language-java">    <span class="hljs-type">public</span> <span class="hljs-title function_">Goal</span><span class="hljs-params">(Long id, String title, String why)</span> {
+        <span class="hljs-built_in">this</span>.id = id;
+        <span class="hljs-built_in">this</span>.title = title;
+        <span class="hljs-built_in">this</span>.why = why;
+    }</code></pre>
+<p>Replace it with these two:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// JPA needs an empty constructor. When it loads a row, it makes an</span>
+    <span class="hljs-comment">// empty Goal first and then fills in the fields.</span>
+    <span class="hljs-comment">// &quot;protected&quot; keeps the rest of our code from using it by accident.</span>
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">Goal</span><span class="hljs-params">()</span> {}
+
+    <span class="hljs-comment">// The constructor OUR code uses. No id: the database picks it now.</span>
+    <span class="hljs-type">public</span> <span class="hljs-title function_">Goal</span><span class="hljs-params">(String title, String why)</span> {
+        <span class="hljs-built_in">this</span>.title = title;
+        <span class="hljs-built_in">this</span>.why = why;
+    }</code></pre>
+<p>Two things happened. The <code>id</code> parameter and the <code>this.id = id;</code> line are gone, because we no longer choose the id. Yesterday our <code>AtomicLong</code> counter handed out ids, and it started again from 1 on every restart. Now the database hands them out, and the database remembers where it got to.</p>
+<p>And there&#39;s a new, empty constructor that we will never call ourselves. It&#39;s there for JPA, which builds a <code>Goal</code> from a database row by making an empty one first and then filling in each field.</p>
+<p><strong>Change 5: add a getter for <code>createdAt</code>.</strong> Under the three getters that are already there, add a fourth:</p>
+<pre><code class="hljs language-java">    <span class="hljs-keyword">public</span> <span class="hljs-type">Instant</span> <span class="hljs-title function_">getCreatedAt</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> createdAt; }</code></pre>
+<p>Spring builds the JSON from the getters, so this one line is what makes <code>&quot;createdAt&quot;</code> show up when a goal is sent back. There&#39;s no <code>setCreatedAt</code>, for the same reason there&#39;s no <code>setId</code>: it should never change.</p>
+<p><strong>The finished file.</strong> Check yours against this, or paste it over the whole file if something doesn&#39;t match:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
+
+<span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonPropertyOrder;
+<span class="hljs-keyword">import</span> jakarta.persistence.*;
+
+<span class="hljs-keyword">import</span> java.time.Instant;
+
+<span class="hljs-comment">// A Goal is now a table. Each field is a column; each Goal is a row.</span>
+
+<span class="hljs-comment">// @Entity:            &quot;this class is a table&quot;. JPA creates a GOAL table for it.</span>
+<span class="hljs-comment">// @JsonPropertyOrder: the order the fields appear in when a goal is sent as JSON.</span>
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-meta">@JsonPropertyOrder({&quot;id&quot;, &quot;title&quot;, &quot;why&quot;, &quot;createdAt&quot;})</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Goal</span> {
+
+    <span class="hljs-comment">// @Id:             this field is the primary key.</span>
+    <span class="hljs-comment">// @GeneratedValue: the database picks the number (1, 2, 3...) when the</span>
+    <span class="hljs-comment">//                  row is saved. Until then, id is empty (null).</span>
+    <span class="hljs-meta">@Id</span>
+    <span class="hljs-meta">@GeneratedValue(strategy = GenerationType.IDENTITY)</span>
+    <span class="hljs-keyword">private</span> Long id;
+
+    <span class="hljs-comment">// @Column sets rules the DATABASE enforces on this column:</span>
+    <span class="hljs-comment">// nullable = false → a row can&#x27;t be saved without a title.</span>
+    <span class="hljs-comment">// length = 100     → the column holds at most 100 characters.</span>
+    <span class="hljs-meta">@Column(nullable = false, length = 100)</span>
+    <span class="hljs-keyword">private</span> String title;
+
+    <span class="hljs-comment">// No &quot;nullable = false&quot; here, so the why is still optional.</span>
+    <span class="hljs-meta">@Column(length = 500)</span>
+    <span class="hljs-keyword">private</span> String why;
+
+    <span class="hljs-comment">// When the goal was created. Instant is an exact moment in time.</span>
+    <span class="hljs-comment">// Instant.now() fills it in the moment a new Goal is made.</span>
+    <span class="hljs-comment">// updatable = false → once saved, this column never changes.</span>
+    <span class="hljs-meta">@Column(nullable = false, updatable = false)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">Instant</span> <span class="hljs-variable">createdAt</span> <span class="hljs-operator">=</span> Instant.now();
+
+    <span class="hljs-comment">// JPA needs an empty constructor. When it loads a row, it makes an</span>
+    <span class="hljs-comment">// empty Goal first and then fills in the fields.</span>
+    <span class="hljs-comment">// &quot;protected&quot; keeps the rest of our code from using it by accident.</span>
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">Goal</span><span class="hljs-params">()</span> {}
+
+    <span class="hljs-comment">// The constructor OUR code uses. No id: the database picks it now.</span>
+    <span class="hljs-type">public</span> <span class="hljs-title function_">Goal</span><span class="hljs-params">(String title, String why)</span> {
+        <span class="hljs-built_in">this</span>.title = title;
+        <span class="hljs-built_in">this</span>.why = why;
+    }
+
+    <span class="hljs-comment">// The getters. Spring still builds the JSON from these.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">getId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> id; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">getTitle</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> title; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">getWhy</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> why; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Instant</span> <span class="hljs-title function_">getCreatedAt</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> createdAt; }
+
+    <span class="hljs-comment">// The setters. Still no setId, and no setCreatedAt either:</span>
+    <span class="hljs-comment">// neither of those should ever change.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">setTitle</span><span class="hljs-params">(String title)</span> { <span class="hljs-built_in">this</span>.title = title; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">setWhy</span><span class="hljs-params">(String why)</span> { <span class="hljs-built_in">this</span>.why = why; }
+}</code></pre>
+<p><strong>Didn&#39;t we already limit the title and the why on Day 7?</strong> Yes, in <code>NewGoal</code>. Now the same limits appear a second time, on the columns:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>In <code>NewGoal</code> (Day 7)</th>
+<th>In <code>Goal</code> (today)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code></td>
+<td><code>@NotBlank</code> and <code>@Size(max = 100)</code></td>
+<td><code>@Column(nullable = false, length = 100)</code></td>
+</tr>
+<tr>
+<td><code>why</code></td>
+<td><code>@Size(max = 500)</code></td>
+<td><code>@Column(length = 500)</code></td>
+</tr>
+</tbody></table>
+<p>That&#39;s on purpose, because the two do different jobs:</p>
+<ul>
+<li><strong>The <code>NewGoal</code> annotations</strong> run when a request comes in. If the title is empty, or the title or why is too long, the sender gets a <strong>400</strong> with our message, and nothing reaches the database.</li>
+<li><strong>The <code>@Column</code> annotations</strong> tell the database how to build the table: <code>title</code> can&#39;t be left out and holds at most 100 characters, and <code>why</code> holds at most 500. If anything ever tries to store more, the database itself refuses.</li>
+</ul>
+<p><code>NewGoal</code> only checks goals coming in through our API. The column limits apply however the data gets there, including someone typing SQL straight into the database.</p>
+<p><code>GoalController</code> may turn red at this point, because it still calls the old three-part constructor. We will fix it in step 7.</p>
+<h2>4. ADD A REPOSITORY FOR GOALS</h2>
+<p><strong>Why:</strong> we have a table, but nothing that puts rows into it or gets them out. Yesterday that job belonged to the <code>Map</code> inside the controller. Today it gets its own piece of code, called a <strong>repository</strong>: the one place in the app that saves and loads goals.</p>
+<p>Right-click <code>goal</code> → <strong>New File</strong> → <code>GoalRepository.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
+
+<span class="hljs-keyword">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// The repository: how the app saves and loads goals.</span>
+<span class="hljs-comment">//</span>
+<span class="hljs-comment">// It&#x27;s an interface: a list of methods with no code inside them.</span>
+<span class="hljs-comment">// We never write the class behind it. Spring writes it for us when the</span>
+<span class="hljs-comment">// app starts, including the SQL.</span>
+<span class="hljs-comment">//</span>
+<span class="hljs-comment">// &quot;extends JpaRepository&lt;Goal, Long&gt;&quot; means: a repository for Goal,</span>
+<span class="hljs-comment">// whose id is a Long. That one line gives us save, findById, findAll,</span>
+<span class="hljs-comment">// delete and more, for free.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">GoalRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;Goal, Long&gt; {
+
+    <span class="hljs-comment">// One extra method of our own. Spring reads the NAME and writes the</span>
+    <span class="hljs-comment">// query from it: find all goals, ordered by id, ascending (1, 2, 3...).</span>
+    <span class="hljs-type">List</span>&lt;Goal&gt; <span class="hljs-title function_">findAllByOrderByIdAsc</span><span class="hljs-params">()</span>;
+}</code></pre>
+<p>This is the shortest file of the day, and it does the most:</p>
+<ul>
+<li>It&#39;s an <strong>interface</strong>, not a class. An interface only <em>names</em> methods. It says what can be done, not how. Normally you&#39;d then write a class that does the work. Here Spring writes that class for you when the app starts.</li>
+<li><code>extends JpaRepository&lt;Goal, Long&gt;</code> is where the free methods come from. The two names in the angle brackets tell Spring which entity this repository is for (<code>Goal</code>) and what type its id is (<code>Long</code>).</li>
+<li><code>findAllByOrderByIdAsc</code> is a method we added. There&#39;s no code in it and there never will be. Spring reads the method <em>name</em> as a sentence, &quot;find all, order by id, ascending&quot;, and builds the query to match.</li>
+</ul>
+<h2>5. DESCRIBE A CHECK-IN</h2>
+<p><strong>Why:</strong> goals are done, but the diagram at the top has a second table, <code>CHECK_IN</code>, and there&#39;s no code for it yet. A check-in needs the same two files a goal has:</p>
+<ul>
+<li><code>CheckIn.java</code>: the check-in we store in the database, like <code>Goal.java</code></li>
+<li><code>NewCheckIn.java</code>: what someone sends us to create one, like <code>NewGoal.java</code></li>
+</ul>
+<p>Check-ins get their own folder, the way goals did. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>checkin</code>. Then right-click <code>checkin</code> → <strong>New File</strong> → <code>CheckIn.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonIgnore;
+<span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonPropertyOrder;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> jakarta.persistence.*;
+
+<span class="hljs-keyword">import</span> java.time.Instant;
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+
+<span class="hljs-comment">// A check-in: &quot;how did this week go?&quot; One row per goal per week.</span>
+<span class="hljs-comment">// Many check-ins belong to one goal: that&#x27;s the @ManyToOne below.</span>
+
+<span class="hljs-comment">// @Table(uniqueConstraints = ...): a rule for the whole table. No two rows</span>
+<span class="hljs-comment">// may have the same goal_id AND the same week_of. In other words:</span>
+<span class="hljs-comment">// one check-in per goal per week, enforced by the database itself.</span>
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-meta">@JsonPropertyOrder({&quot;id&quot;, &quot;goalId&quot;, &quot;weekOf&quot;, &quot;onTrack&quot;, &quot;note&quot;, &quot;createdAt&quot;})</span>
+<span class="hljs-meta">@Table(uniqueConstraints = @UniqueConstraint(columnNames = {&quot;goal_id&quot;, &quot;week_of&quot;}))</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckIn</span> {
+
+    <span class="hljs-meta">@Id</span>
+    <span class="hljs-meta">@GeneratedValue(strategy = GenerationType.IDENTITY)</span>
+    <span class="hljs-keyword">private</span> Long id;
+
+    <span class="hljs-comment">// The connection to the goal. This is the arrow in the diagram.</span>
+    <span class="hljs-comment">// @ManyToOne:       many check-ins point at one goal.</span>
+    <span class="hljs-comment">// optional = false: a check-in can&#x27;t exist without a goal.</span>
+    <span class="hljs-comment">// fetch = LAZY:     don&#x27;t load the whole goal from the database</span>
+    <span class="hljs-comment">//                   until some code actually asks for it.</span>
+    <span class="hljs-comment">// @JoinColumn:      the foreign key column is called goal_id.</span>
+    <span class="hljs-comment">// @JsonIgnore:      leave this field out of the JSON. Otherwise every</span>
+    <span class="hljs-comment">//                   check-in would carry a full copy of its goal.</span>
+    <span class="hljs-meta">@JsonIgnore</span>
+    <span class="hljs-meta">@ManyToOne(fetch = FetchType.LAZY, optional = false)</span>
+    <span class="hljs-meta">@JoinColumn(name = &quot;goal_id&quot;)</span>
+    <span class="hljs-keyword">private</span> Goal goal;
+
+    <span class="hljs-comment">// Always the Monday of the week, so &quot;this week&quot; means one row.</span>
+    <span class="hljs-comment">// LocalDate is a calendar date with no time of day: 2026-12-07.</span>
+    <span class="hljs-meta">@Column(name = &quot;week_of&quot;, nullable = false)</span>
+    <span class="hljs-keyword">private</span> LocalDate weekOf;
+
+    <span class="hljs-comment">// Was the week on track? true or false, never empty.</span>
+    <span class="hljs-meta">@Column(nullable = false)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">boolean</span> onTrack;
+
+    <span class="hljs-comment">// A few words about the week. Optional.</span>
+    <span class="hljs-meta">@Column(length = 1000)</span>
+    <span class="hljs-keyword">private</span> String note;
+
+    <span class="hljs-comment">// The exact moment the check-in was saved.</span>
+    <span class="hljs-meta">@Column(nullable = false, updatable = false)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">Instant</span> <span class="hljs-variable">createdAt</span> <span class="hljs-operator">=</span> Instant.now();
+
+    <span class="hljs-comment">// The empty constructor JPA needs, same as in Goal.</span>
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">CheckIn</span><span class="hljs-params">()</span> {}
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">CheckIn</span><span class="hljs-params">(Goal goal, LocalDate weekOf, <span class="hljs-type">boolean</span> onTrack, String note)</span> {
+        <span class="hljs-built_in">this</span>.goal = goal;
+        <span class="hljs-built_in">this</span>.weekOf = weekOf;
+        <span class="hljs-built_in">this</span>.onTrack = onTrack;
+        <span class="hljs-built_in">this</span>.note = note;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">getId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> id; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Goal</span> <span class="hljs-title function_">getGoal</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> goal; }
+
+    <span class="hljs-comment">// The JSON shows just the goal&#x27;s id (&quot;goalId&quot;: 1) instead of the whole goal.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">getGoalId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> goal.getId(); }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">LocalDate</span> <span class="hljs-title function_">getWeekOf</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> weekOf; }
+
+    <span class="hljs-comment">// For a true/false field the getter starts with &quot;is&quot;, not &quot;get&quot;.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isOnTrack</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> onTrack; }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">getNote</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> note; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Instant</span> <span class="hljs-title function_">getCreatedAt</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> createdAt; }
+}</code></pre>
+<p>Most of this is the same shape as <code>Goal</code>: an <code>@Entity</code> with an <code>@Id</code>, some <code>@Column</code> rules, an empty constructor for JPA, and getters. Three parts are new.</p>
+<p><strong>The connection.</strong> In Java, a check-in holds its whole <code>Goal</code> object. In the database, it only holds a number: the goal&#39;s id, in a column called <code>goal_id</code>. Three annotations describe that translation:</p>
+<ul>
+<li><code>@ManyToOne</code>: &quot;many check-ins → one goal&quot;, the relationship from the diagram</li>
+<li><code>@JoinColumn(name = &quot;goal_id&quot;)</code>: the name of the foreign key column</li>
+<li><code>@JsonIgnore</code> plus <code>getGoalId()</code>: when a check-in is sent as JSON, show <code>&quot;goalId&quot;: 1</code> and not a full copy of the goal. Whoever asked for goal 1&#39;s check-ins already knows which goal they belong to.</li>
+</ul>
+<p><strong>The one-per-week rule.</strong> <code>@UniqueConstraint</code> at the top tells the database to refuse a second row with the same <code>goal_id</code> and <code>week_of</code>. This is the payoff of always storing a Monday: &quot;same week&quot; becomes &quot;same date&quot;, and a database is very good at spotting two identical values.</p>
+<p><strong>Two kinds of time.</strong> <code>weekOf</code> is a <code>LocalDate</code>: a calendar date like <code>2026-12-07</code>, with no time of day, because a week doesn&#39;t have one. <code>createdAt</code> is an <code>Instant</code>: the exact moment something happened. Pick the type that matches what you mean, and a whole family of bugs never shows up.</p>
+<p>There are no setters here at all. A check-in is a record of how a week went, and our app has no way to edit one, so the class doesn&#39;t offer one.</p>
+<p>Now what someone sends us. Right-click <code>checkin</code> → <strong>New File</strong> → <code>NewCheckIn.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> jakarta.validation.constraints.NotNull;
+<span class="hljs-keyword">import</span> jakarta.validation.constraints.PastOrPresent;
+<span class="hljs-keyword">import</span> jakarta.validation.constraints.Size;
+
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+
+<span class="hljs-comment">// What someone sends us to check in. A record, like NewGoal:</span>
+<span class="hljs-comment">// a snapshot of a request that we only ever read.</span>
+<span class="hljs-comment">//</span>
+<span class="hljs-comment">// There is no goal id here: it comes from the address (/api/goals/1/check-ins).</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">NewCheckIn</span><span class="hljs-params">(
+
+        // @NotNull: <span class="hljs-built_in">this</span> field must be there.
+        // It&#x27;s &quot;Boolean&quot; with a capital B, not &quot;<span class="hljs-type">boolean</span>&quot;, on purpose.
+        // A capital-B Boolean can be empty (<span class="hljs-literal">null</span>)</span>, so we can tell
+        <span class="hljs-comment">// &quot;they forgot it&quot; apart from &quot;they said false&quot;.</span>
+        <span class="hljs-meta">@NotNull(message = &quot;say whether you&#x27;re on track (true or false)&quot;)</span>
+        Boolean onTrack,
+
+        <span class="hljs-comment">// Optional, with a maximum length.</span>
+        <span class="hljs-meta">@Size(max = 1000, message = &quot;note must be 1000 characters or less&quot;)</span>
+        String note,
+
+        <span class="hljs-comment">// Optional. Leave it out to check in for this week.</span>
+        <span class="hljs-comment">// @PastOrPresent: today or earlier. No checking in for next week.</span>
+        <span class="hljs-meta">@PastOrPresent(message = &quot;you can&#x27;t check in for a future week&quot;)</span>
+        LocalDate date
+) {}</code></pre>
+<p>These are the same kind of rules as in <code>NewGoal</code>, with two new ones:</p>
+<ul>
+<li><code>@NotNull</code>: the field has to be there. (<code>@NotBlank</code> from yesterday only works on text.)</li>
+<li><code>@PastOrPresent</code>: the date can be today or earlier, never in the future.</li>
+</ul>
+<p><strong>Why <code>Boolean</code> here, when <code>CheckIn</code> uses <code>boolean</code>?</strong> Java has two versions of true/false. Lowercase <code>boolean</code> is always either <code>true</code> or <code>false</code>, so if someone left <code>onTrack</code> out of their request, Java would quietly fill in <code>false</code>, and we&#39;d save &quot;not on track&quot; for someone who never said so. Capital-B <code>Boolean</code> has a third possibility, empty (<code>null</code>), which lets <code>@NotNull</code> catch the missing answer and ask for it. Once we&#39;ve checked it&#39;s there, the stored <code>CheckIn</code> can use the simpler lowercase one.</p>
+<h2>6. ADD A REPOSITORY FOR CHECK-INS</h2>
+<p><strong>Why:</strong> check-ins need saving and loading too, and every table gets its own repository.</p>
+<p>Right-click <code>checkin</code> → <strong>New File</strong> → <code>CheckInRepository.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// How the app saves and loads check-ins.</span>
+<span class="hljs-comment">// Again, Spring reads each method name and writes the query.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">CheckInRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;CheckIn, Long&gt; {
+
+    <span class="hljs-comment">// &quot;find by goal, order by weekOf, descending&quot;:</span>
+    <span class="hljs-comment">// one goal&#x27;s check-ins, newest week first.</span>
+    <span class="hljs-type">List</span>&lt;CheckIn&gt; <span class="hljs-title function_">findByGoalOrderByWeekOfDesc</span><span class="hljs-params">(Goal goal)</span>;
+
+    <span class="hljs-comment">// &quot;exists by goal and weekOf&quot;: true if this goal already has</span>
+    <span class="hljs-comment">// a check-in for that week.</span>
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">existsByGoalAndWeekOf</span><span class="hljs-params">(Goal goal, LocalDate weekOf)</span>;
+
+    <span class="hljs-comment">// &quot;delete by goal&quot;: remove every check-in that belongs to this goal.</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">deleteByGoal</span><span class="hljs-params">(Goal goal)</span>;
+}</code></pre>
+<p>Yes, Spring really does read the method <em>name</em> and build the query from it. The names are built from the entity&#39;s field names (<code>goal</code>, <code>weekOf</code>) joined with a small set of words Spring understands: <code>findBy</code>, <code>existsBy</code>, <code>deleteBy</code>, <code>And</code>, <code>OrderBy</code>, <code>Asc</code>, <code>Desc</code>. Misspell a field name and the app refuses to start, with an error telling you which name it couldn&#39;t match. That&#39;s much better than finding out later.</p>
+<h2>7. UPDATE THE GOAL API</h2>
+<p><strong>Why:</strong> <code>GoalController</code> still keeps goals in yesterday&#39;s <code>Map</code>. The API itself doesn&#39;t change: same addresses, same methods, same status codes. Only what happens behind it changes. Each method now asks the repository instead of the map.</p>
+<p>Open <code>goal/GoalController.java</code>. There are seven changes, from the top of the file to the bottom. In each one, the annotations above the method (<code>@GetMapping</code>, <code>@PostMapping</code> and so on) stay as they are. Only the inside changes.</p>
+<p><strong>Change 1: swap the imports.</strong> Three imports were only there for the <code>Map</code> and the counter. Delete them:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="hljs-keyword">import</span> java.util.concurrent.atomic.AtomicLong;</code></pre>
+<p>And add these two with the others:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.CheckInRepository;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;</code></pre>
+<p><strong>Change 2: replace the storage.</strong> Yesterday the goals lived in these two fields at the top of the class:</p>
+<pre><code class="hljs language-java">    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Map</span>&lt;Long, Goal&gt; <span class="hljs-variable">goals</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ConcurrentHashMap</span>&lt;&gt;();
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> <span class="hljs-type">AtomicLong</span> <span class="hljs-variable">nextId</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AtomicLong</span>(<span class="hljs-number">1</span>);</code></pre>
+<p>Replace them (and their comments) with:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// The Map and the AtomicLong are gone. The two repositories replace them.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+
+    <span class="hljs-comment">// We never write &quot;new GoalRepository()&quot;. Spring creates the repositories</span>
+    <span class="hljs-comment">// and passes them in here when it creates this controller.</span>
+    <span class="hljs-type">public</span> <span class="hljs-title function_">GoalController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+    }</code></pre>
+<p>The field is still called <code>goals</code>, but it&#39;s a <code>GoalRepository</code> now, not a <code>Map</code>. The counter has no replacement at all, because the database hands out ids.</p>
+<p><strong>How does the controller get its repositories?</strong> Nowhere do we write <code>new GoalRepository()</code>. We list what the controller needs as constructor parameters, and Spring, which creates both the repositories and the controller, passes them in. This is called <strong>dependency injection</strong>: instead of each class building the things it depends on, it asks for them and gets handed them. You&#39;ll see this pattern in every Spring class from now on.</p>
+<p><strong>Change 3: <code>list</code>.</strong> Yesterday it sorted the goals itself:</p>
+<pre><code class="hljs language-java">        <span class="hljs-keyword">return</span> goals.values().stream().sorted((a, b) -&gt; a.getId().compareTo(b.getId())).toList();</code></pre>
+<p>Replace that line (and the comment above it) with:</p>
+<pre><code class="hljs language-java">        <span class="hljs-keyword">return</span> goals.findAllByOrderByIdAsc();</code></pre>
+<p>That&#39;s the method we added to the repository in step 4. Yesterday we sorted in Java. Now the database sorts the goals before they ever reach us.</p>
+<p><strong>Change 4: <code>get</code>.</strong> Yesterday it looked in the map and checked for <code>null</code>:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> goals.get(id);   <span class="hljs-comment">// null if nothing is stored under that id</span>
+        <span class="hljs-keyword">if</span> (goal == <span class="hljs-literal">null</span>) {
+            <span class="hljs-comment">// Throwing this makes Spring answer with a 404 and our message.</span>
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.NOT_FOUND, <span class="hljs-string">&quot;No goal with id &quot;</span> + id);
+        }
+        <span class="hljs-keyword">return</span> goal;</code></pre>
+<p>Replace everything inside the method with one line:</p>
+<pre><code class="hljs language-java">        <span class="hljs-keyword">return</span> goals.findById(id).orElseThrow(() -&gt; notFound(id));</code></pre>
+<p><code>findById</code> doesn&#39;t return a <code>Goal</code>. It returns an <code>Optional&lt;Goal&gt;</code>: a box that either holds a goal or is empty. That replaces the <code>if (goal == null)</code> check, and it&#39;s safer, because you can&#39;t forget to look inside the box. <code>orElseThrow</code> means &quot;give me what&#39;s inside, or throw this error if there&#39;s nothing.&quot; (<code>notFound</code> will be red until change 7.)</p>
+<p><strong>Change 5: <code>create</code>.</strong> Yesterday it picked an id and put the goal in the map:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Goal</span>(nextId.getAndIncrement(), request.title().strip(), request.why());
+
+        goals.put(goal.getId(), goal);</code></pre>
+<p>Replace those two lines (and their comments) with:</p>
+<pre><code class="hljs language-java">        <span class="hljs-comment">// save() stores the goal as a new row and hands it back,</span>
+        <span class="hljs-comment">// now with the id the database picked.</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> goals.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Goal</span>(request.title().strip(), request.why()));</code></pre>
+<p>We make a <code>Goal</code> with no id, using the new constructor from step 3, and <code>save</code> hands back the stored goal with the id the database chose. The <code>return</code> line under it stays the same.</p>
+<p><strong>Change 6: <code>delete</code>.</strong> Yesterday it was one remove:</p>
+<pre><code class="hljs language-java">        <span class="hljs-keyword">if</span> (goals.remove(id) == <span class="hljs-literal">null</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.NOT_FOUND, <span class="hljs-string">&quot;No goal with id &quot;</span> + id);
+        }</code></pre>
+<p>Replace everything inside the method with:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> get(id);            <span class="hljs-comment">// reuses the method above, 404 included</span>
+        checkIns.deleteByGoal(goal);    <span class="hljs-comment">// first the check-ins that point at the goal</span>
+        goals.delete(goal);             <span class="hljs-comment">// then the goal itself</span></code></pre>
+<p>And add <code>@Transactional</code> above the method, under <code>@ResponseStatus</code>:</p>
+<pre><code class="hljs language-java">    <span class="hljs-meta">@DeleteMapping(&quot;/{id}&quot;)</span>
+    <span class="hljs-meta">@ResponseStatus(HttpStatus.NO_CONTENT)</span>
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">delete</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id)</span> {</code></pre>
+<p>Deleting a goal now has two things to remove, in a fixed order. The check-ins go first, because the database won&#39;t let us delete a goal while check-in rows still point at it. That&#39;s the foreign key doing its job: no check-in can ever be left pointing at a goal that doesn&#39;t exist.</p>
+<p><strong>What <code>@Transactional</code> is for.</strong> Those are two separate deletes. Imagine the first one works and then something fails before the second: the check-ins are gone but the goal is still there. A <strong>transaction</strong> groups several database changes into one all-or-nothing action. If anything fails partway, the database undoes what was already done, as if nothing had happened.</p>
+<p><strong>Change 7: add <code>notFound</code>.</strong> At the bottom of the class, just before the last <code>}</code>, add a new method:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// The 404 for &quot;no such goal&quot;, in one place.</span>
+    <span class="hljs-comment">// It&#x27;s public and static so CheckInController can use it too.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">ResponseStatusException</span> <span class="hljs-title function_">notFound</span><span class="hljs-params">(Long id)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.NOT_FOUND, <span class="hljs-string">&quot;No goal with id &quot;</span> + id);
+    }</code></pre>
+<p>Yesterday the &quot;No goal with id&quot; error was written out twice, in <code>get</code> and in <code>delete</code>. Now it&#39;s in one method, and the check-in controller in the next step borrows it, so every &quot;no such goal&quot; answer in the app reads the same.</p>
+<p><strong>The finished file.</strong> It&#39;s shorter than yesterday&#39;s, because the repository does the work the map, the counter and the sorting did. Check yours against this, or paste it over the whole file if something doesn&#39;t match:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.CheckInRepository;
+<span class="hljs-keyword">import</span> jakarta.validation.Valid;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.http.ResponseEntity;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.*;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+
+<span class="hljs-keyword">import</span> java.net.URI;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// The same API as yesterday, now backed by a database.</span>
+<span class="hljs-comment">//   GET    /api/goals        → list them</span>
+<span class="hljs-comment">//   GET    /api/goals/{id}   → one goal (404 if it doesn&#x27;t exist)</span>
+<span class="hljs-comment">//   POST   /api/goals        → create one (201 + where to find it)</span>
+<span class="hljs-comment">//   DELETE /api/goals/{id}   → delete one and its check-ins (204)</span>
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-meta">@RequestMapping(&quot;/api/goals&quot;)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">GoalController</span> {
+
+    <span class="hljs-comment">// The Map and the AtomicLong are gone. The two repositories replace them.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+
+    <span class="hljs-comment">// We never write &quot;new GoalRepository()&quot;. Spring creates the repositories</span>
+    <span class="hljs-comment">// and passes them in here when it creates this controller.</span>
+    <span class="hljs-type">public</span> <span class="hljs-title function_">GoalController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+    }
+
+    <span class="hljs-comment">// GET /api/goals → every goal, oldest first. The database does the sorting now.</span>
+    <span class="hljs-meta">@GetMapping</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Goal&gt; <span class="hljs-title function_">list</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> goals.findAllByOrderByIdAsc();
+    }
+
+    <span class="hljs-comment">// GET /api/goals/1 → one goal, or 404.</span>
+    <span class="hljs-comment">// findById gives back a box that either holds the goal or is empty.</span>
+    <span class="hljs-comment">// orElseThrow opens it: hand over the goal, or throw our 404 if it&#x27;s empty.</span>
+    <span class="hljs-meta">@GetMapping(&quot;/{id}&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Goal</span> <span class="hljs-title function_">get</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id)</span> {
+        <span class="hljs-keyword">return</span> goals.findById(id).orElseThrow(() -&gt; notFound(id));
+    }
+
+    <span class="hljs-comment">// POST /api/goals → create a goal. Status 201.</span>
+    <span class="hljs-meta">@PostMapping</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">ResponseEntity</span>&lt;Goal&gt; <span class="hljs-title function_">create</span><span class="hljs-params">(<span class="hljs-meta">@Valid</span> <span class="hljs-meta">@RequestBody</span> NewGoal request)</span> {
+        <span class="hljs-comment">// save() stores the goal as a new row and hands it back,</span>
+        <span class="hljs-comment">// now with the id the database picked.</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> goals.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Goal</span>(request.title().strip(), request.why()));
+        <span class="hljs-keyword">return</span> ResponseEntity.created(URI.create(<span class="hljs-string">&quot;/api/goals/&quot;</span> + goal.getId())).body(goal);
+    }
+
+    <span class="hljs-comment">// DELETE /api/goals/1 → delete the goal AND its check-ins. Status 204, or 404.</span>
+    <span class="hljs-comment">// @Transactional: the two deletes below count as one action.</span>
+    <span class="hljs-comment">// Either both happen, or neither does.</span>
+    <span class="hljs-meta">@DeleteMapping(&quot;/{id}&quot;)</span>
+    <span class="hljs-meta">@ResponseStatus(HttpStatus.NO_CONTENT)</span>
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">delete</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id)</span> {
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> get(id);            <span class="hljs-comment">// reuses the method above, 404 included</span>
+        checkIns.deleteByGoal(goal);    <span class="hljs-comment">// first the check-ins that point at the goal</span>
+        goals.delete(goal);             <span class="hljs-comment">// then the goal itself</span>
+    }
+
+    <span class="hljs-comment">// The 404 for &quot;no such goal&quot;, in one place.</span>
+    <span class="hljs-comment">// It&#x27;s public and static so CheckInController can use it too.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">ResponseStatusException</span> <span class="hljs-title function_">notFound</span><span class="hljs-params">(Long id)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.NOT_FOUND, <span class="hljs-string">&quot;No goal with id &quot;</span> + id);
+    }
+}</code></pre>
+<h2>8. BUILD THE CHECK-IN API</h2>
+<p><strong>Why:</strong> check-ins have a table and a repository, but no way for anyone to reach them yet. They need their own endpoints:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Address</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code></td>
+<td><code>/api/goals/1/check-ins</code></td>
+<td>Check in on goal 1 for this week</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/goals/1/check-ins</code></td>
+<td>All of goal 1&#39;s check-ins, newest first</td>
+</tr>
+</tbody></table>
+<p>Look at the address: <code>/api/goals/1/check-ins</code>. A check-in always belongs to a goal, so its address sits <em>inside</em> that goal&#39;s address. The URL tells you the relationship the same way the diagram does.</p>
+<p>Right-click <code>checkin</code> → <strong>New File</strong> → <code>CheckInController.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalRepository;
+<span class="hljs-keyword">import</span> jakarta.validation.Valid;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.*;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+
+<span class="hljs-keyword">import</span> java.time.DayOfWeek;
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.time.temporal.TemporalAdjusters;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// The API for check-ins.</span>
+<span class="hljs-comment">//   GET  /api/goals/{goalId}/check-ins  → this goal&#x27;s check-ins, newest first</span>
+<span class="hljs-comment">//   POST /api/goals/{goalId}/check-ins  → check in for this week (409 if you already did)</span>
+
+<span class="hljs-comment">// {goalId} in the address is a blank that gets filled in by each request:</span>
+<span class="hljs-comment">// /api/goals/1/check-ins, /api/goals/2/check-ins, and so on.</span>
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-meta">@RequestMapping(&quot;/api/goals/{goalId}/check-ins&quot;)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckInController</span> {
+
+    <span class="hljs-comment">// It needs both repositories: goals to check the goal exists,</span>
+    <span class="hljs-comment">// check-ins to save and load. Spring passes them in, like in GoalController.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">CheckInController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+    }
+
+    <span class="hljs-comment">// GET → one goal&#x27;s check-ins, newest week first. 404 if there&#x27;s no such goal.</span>
+    <span class="hljs-meta">@GetMapping</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;CheckIn&gt; <span class="hljs-title function_">list</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId)</span> {
+        <span class="hljs-keyword">return</span> checkIns.findByGoalOrderByWeekOfDesc(findGoal(goalId));
+    }
+
+    <span class="hljs-comment">// POST → check in. Status 201, or 400 / 404 / 409 if something is wrong.</span>
+    <span class="hljs-comment">// @ResponseStatus sets the code for when it works: 201 Created.</span>
+    <span class="hljs-meta">@PostMapping</span>
+    <span class="hljs-meta">@ResponseStatus(HttpStatus.CREATED)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">CheckIn</span> <span class="hljs-title function_">create</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId, <span class="hljs-meta">@Valid</span> <span class="hljs-meta">@RequestBody</span> NewCheckIn request)</span> {
+        <span class="hljs-comment">// 1. Make sure the goal exists (404 if not).</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> findGoal(goalId);
+
+        <span class="hljs-comment">// 2. Which day is this check-in for? The date they sent, or today if they sent none.</span>
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">day</span> <span class="hljs-operator">=</span> request.date() != <span class="hljs-literal">null</span> ? request.date() : LocalDate.now();
+
+        <span class="hljs-comment">// 3. Turn that day into its week&#x27;s Monday. A Wednesday becomes the</span>
+        <span class="hljs-comment">//    Monday before it; a Monday stays as it is.</span>
+        <span class="hljs-comment">//    TemporalAdjusters comes with Java: ready-made ways to move a date</span>
+        <span class="hljs-comment">//    to a nearby one. previousOrSame(MONDAY) is &quot;the most recent Monday,</span>
+        <span class="hljs-comment">//    or this day if it already is one&quot;. with(...) applies it and hands</span>
+        <span class="hljs-comment">//    back a new date, so we don&#x27;t do the calendar math ourselves.</span>
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">weekOf</span> <span class="hljs-operator">=</span> day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
+        <span class="hljs-comment">// 4. Already checked in for that week? Answer 409 Conflict.</span>
+        <span class="hljs-keyword">if</span> (checkIns.existsByGoalAndWeekOf(goal, weekOf)) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.CONFLICT, <span class="hljs-string">&quot;Already checked in for the week of &quot;</span> + weekOf);
+        }
+
+        <span class="hljs-comment">// 5. Save it, and send back the stored check-in.</span>
+        <span class="hljs-keyword">return</span> checkIns.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">CheckIn</span>(goal, weekOf, request.onTrack(), request.note()));
+    }
+
+    <span class="hljs-comment">// Used by both methods: load the goal, or answer 404 with the same</span>
+    <span class="hljs-comment">// message GoalController uses.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">Goal</span> <span class="hljs-title function_">findGoal</span><span class="hljs-params">(Long goalId)</span> {
+        <span class="hljs-keyword">return</span> goals.findById(goalId).orElseThrow(() -&gt; GoalController.notFound(goalId));
+    }
+}</code></pre>
+<p>That file has two methods, one for each row of the table at the top of this step: <code>list</code> answers the <code>GET</code>, and <code>create</code> answers the <code>POST</code>. The comments in <code>create</code> are numbered 1 to 5, so you can follow it top to bottom.</p>
+<p>One thing in there is new: <strong>409 Conflict</strong>, a status code we haven&#39;t used before. It means &quot;your request is fine, but it clashes with what&#39;s already here.&quot;</p>
+<p><strong>Why does <code>create</code> check for an existing check-in, when the table already has the <code>@UniqueConstraint</code>?</strong> It&#39;s the same idea as the title and why limits in step 3. The check in code gives a clear message the frontend can show. The constraint on the table is the backstop that holds even if two requests arrive at the very same moment and both get past the check.</p>
+<h2>9. TRY IT</h2>
+<p><strong>Why:</strong> same as yesterday. Nothing is finished until we&#39;ve watched it work, and watched it say no.</p>
+<p>Stop the app and start it again. Near the end of the startup lines you should still see <code>Started GoalTrackerApplication</code>, and a new <code>data</code> folder appears in the project.</p>
+<p>Yesterday&#39;s goals were only in memory, so add one first, then check in:</p>
+<pre><code class="hljs language-bash"><span class="hljs-comment"># add a goal</span>
+curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
+
+<span class="hljs-comment"># check in for this week</span>
+curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;note&quot;:&quot;Ran 3x this week&quot;}&#x27;</span>
+
+<span class="hljs-comment"># see goal 1&#x27;s check-ins</span>
+curl localhost:8080/api/goals/1/check-ins</code></pre>
+<p>The check-in comes back looking like this, with your own dates:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;weekOf&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-12-07&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;onTrack&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;note&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Ran 3x this week&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;createdAt&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-12-08T15:04:05.123456Z&quot;</span><span class="hljs-punctuation">}</span></code></pre>
+<p>Two things to notice. <code>weekOf</code> is a Monday, whatever day you ran it. And there&#39;s <code>&quot;goalId&quot;: 1</code> where the whole goal would have been: that&#39;s <code>@JsonIgnore</code> and <code>getGoalId()</code> from step 5.</p>
+<p>Now the edge cases from the spec:</p>
+<pre><code class="hljs language-bash"><span class="hljs-comment"># check in again for the same week</span>
+curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true}&#x27;</span>
+
+<span class="hljs-comment"># a date in the future</span>
+curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;date&quot;:&quot;2030-01-01&quot;}&#x27;</span>
+
+<span class="hljs-comment"># forget onTrack</span>
+curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;note&quot;:&quot;oops&quot;}&#x27;</span></code></pre>
+<ul>
+<li>Check in twice in one week → <strong>409 Conflict</strong>, with <code>Already checked in for the week of ...</code></li>
+<li>A date in the future → <strong>400</strong>, with <code>you can&#39;t check in for a future week</code></li>
+<li>Forget <code>onTrack</code> → <strong>400</strong>, with <code>say whether you&#39;re on track (true or false)</code></li>
+</ul>
+<p>The two 400s come back in the same shape as yesterday&#39;s empty title, with the field name under <code>errors</code>. We didn&#39;t write any new code for that: <code>ValidationErrors</code> from Day 7 handles every controller.</p>
+<h2>10. SEE YOUR TABLES</h2>
+<p><strong>Why:</strong> so far you&#39;ve only seen the data as JSON, after our code has shaped it. It&#39;s worth seeing it once the way the database sees it: as rows in the two tables from the diagram.</p>
+<p>Open <a href="http://localhost:8080/h2-console" target="_blank" rel="noopener">http://localhost:8080/h2-console</a>. Set <strong>JDBC URL</strong> to <code>jdbc:h2:file:./data/goals</code>. <strong>Delete the <code>sa</code> from User Name so the box is empty</strong>, and leave Password empty too. Click <strong>Connect</strong>. On the left are <code>GOAL</code> and <code>CHECK_IN</code>: the tables JPA created from our two classes. Now run:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> GOAL;
+<span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> CHECK_IN;</code></pre>
+<p>That&#39;s SQL, the language from step 1. <code>SELECT * FROM GOAL</code> means &quot;show me every column of every row in the GOAL table.&quot; This is what JPA has been writing for us all day.</p>
+<p>Look at the <code>GOAL_ID</code> column in <code>CHECK_IN</code>. It holds a <code>1</code>, and that number is the entire connection between the check-in and its goal: the foreign key from the diagram, as real data.</p>
+<p><strong>Now restart the app</strong> and list your goals:</p>
+<pre><code class="hljs language-bash">curl localhost:8080/api/goals</code></pre>
+<p>They&#39;re still there. 🎉 Yesterday&#39;s catch is fixed.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong>Red squiggles that won&#39;t go away:</strong> check all seven files are in, each in the folder its first line names. Then command palette (<strong>Cmd/Ctrl+Shift+P</strong>) → <strong>Java: Reload Projects</strong>.</li>
+<li><strong>Red squiggles under <code>@Entity</code> or <code>JpaRepository</code>:</strong> the database libraries haven&#39;t downloaded. Check step 1 is saved inside <code>&lt;dependencies&gt;</code>, then reload projects as above.</li>
+<li><strong>The app stops with an error about <code>application.yaml</code>:</strong> it&#39;s almost always indentation. Compare yours to step 2, space by space.</li>
+<li><strong>The app stops with <code>No property ... found for type</code>:</strong> a repository method name has a typo. The error names the word Spring couldn&#39;t match to a field.</li>
+<li><strong>The H2 console says <code>Wrong user name or password</code>:</strong> the User Name box still says <code>sa</code>. Empty it. Our settings file never gave the database a user name, so it was created with a blank one.</li>
+<li><strong>The H2 console says the database isn&#39;t found:</strong> the JDBC URL has to be exactly <code>jdbc:h2:file:./data/goals</code>. The box starts with a different one filled in.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Add a goal, restart the app, it&#39;s still there</li>
+<li><input disabled="" type="checkbox"> Check in once → <strong>201</strong>. Check in again → <strong>409</strong></li>
+<li><input disabled="" type="checkbox"> See both tables in the H2 console</li>
+<li><input disabled="" type="checkbox"> <code>/data/</code> is in <code>.gitignore</code></li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow we move these same tables to a real cloud database.</p>
+</article>
     </div>
     <nav class="pager"><a href="../7-rest-apis/">← DAY 7</a><a id="next" href="../9-connect-a-real-database/" hidden>DAY 9 →</a></nav>
   </main>
