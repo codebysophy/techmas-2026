@@ -57,7 +57,7 @@ Now if anything goes over $2.50, you'll know.
 
 ## CONSOLE TOUR: WHERE THINGS ARE
 
-- **☰ Menu (top left):** how you get to everything. Click it to see every Oracle Cloud service, grouped by type (Compute, Storage, Oracle Database, and so on)
+- **☰ Menu (top left):** how you get to everything. Click it to see every Oracle Cloud service, grouped by type (Compute, Storage, Oracle AI Database, and so on)
 - **Region (top right):** make sure it's your home region
 - **Compartments:** folders for your cloud stuff.
   - **The root** is the top-level one Oracle made with your account. It has your account name with **(root)** after it, and everything else lives inside it. You can't delete it. Keep it empty and put your work in compartments under it.

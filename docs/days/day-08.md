@@ -66,7 +66,7 @@ From step 3 until the end of step 8 you may see some red squiggles, because the 
 
 ## 1. ADD THE DATABASE LIBRARIES
 
-**Why:** out of the box, our app has no idea what a database is. We need two things: a database, and a library that lets Java talk to it.
+Out of the box, our app has no idea what a database is. We need two things: a database, and a library that lets Java talk to it.
 
 In `pom.xml`, inside `<dependencies>`, add:
 
@@ -109,7 +109,7 @@ So the chain is: our code → JPA → H2. Tomorrow it becomes: our code → JPA 
 
 ## 2. TELL THE APP WHERE THE DATABASE IS
 
-**Why:** the libraries are in, but the app doesn't know which database to use, where it lives, or what to do when it starts. Those are settings, so they go in the settings file.
+The libraries are in, but the app doesn't know which database to use, where it lives, or what to do when it starts. Those are settings, so they go in the settings file.
 
 Open `src/main/resources/application.yaml` and replace everything in it with this (the `name` and `logging` parts are already there from before):
 
@@ -151,7 +151,7 @@ Code belongs in Git. Data doesn't: it's yours, it changes every time you use the
 
 ## 3. TURN GOAL INTO A TABLE
 
-**Why:** JPA turns classes into tables, but only the classes we mark, and it needs a few facts a plain class doesn't say: which field is the primary key, and what rules each column has.
+JPA turns classes into tables, but only the classes we mark, and it needs a few facts a plain class doesn't say: which field is the primary key, and what rules each column has.
 
 So we keep yesterday's `Goal` and add to it. A class that JPA maps to a table is called an **entity**. Open `goal/Goal.java`. There are five changes, from the top of the file to the bottom. The setters at the end stay exactly as they are.
 
@@ -351,7 +351,7 @@ That's on purpose, because the two do different jobs:
 
 ## 4. ADD A REPOSITORY FOR GOALS
 
-**Why:** we have a table, but nothing that puts rows into it or gets them out. Yesterday that job belonged to the `Map` inside the controller. Today it gets its own piece of code, called a **repository**: the one place in the app that saves and loads goals.
+We have a table, but nothing that puts rows into it or gets them out. Yesterday that job belonged to the `Map` inside the controller. Today it gets its own piece of code, called a **repository**: the one place in the app that saves and loads goals.
 
 Right-click `goal` → **New File** → `GoalRepository.java`, and paste:
 
@@ -387,7 +387,7 @@ This is the shortest file of the day, and it does the most:
 
 ## 5. DESCRIBE A CHECK-IN
 
-**Why:** goals are done, but the diagram at the top has a second table, `CHECK_IN`, and there's no code for it yet. A check-in needs the same two files a goal has:
+Goals are done, but the diagram at the top has a second table, `CHECK_IN`, and there's no code for it yet. A check-in needs the same two files a goal has:
 
 - `CheckIn.java`: the check-in we store in the database, like `Goal.java`
 - `NewCheckIn.java`: what someone sends us to create one, like `NewGoal.java`
@@ -534,7 +534,7 @@ These are the same kind of rules as in `NewGoal`, with two new ones:
 
 ## 6. ADD A REPOSITORY FOR CHECK-INS
 
-**Why:** check-ins need saving and loading too, and every table gets its own repository.
+Check-ins need saving and loading too, and every table gets its own repository.
 
 Right-click `checkin` → **New File** → `CheckInRepository.java`, and paste:
 
@@ -568,7 +568,7 @@ Yes, Spring really does read the method *name* and build the query from it. The 
 
 ## 7. UPDATE THE GOAL API
 
-**Why:** `GoalController` still keeps goals in yesterday's `Map`. The API itself doesn't change: same addresses, same methods, same status codes. Only what happens behind it changes. Each method now asks the repository instead of the map.
+`GoalController` still keeps goals in yesterday's `Map`. The API itself doesn't change: same addresses, same methods, same status codes. Only what happens behind it changes. Each method now asks the repository instead of the map.
 
 Open `goal/GoalController.java`. There are seven changes, from the top of the file to the bottom. In each one, the annotations above the method (`@GetMapping`, `@PostMapping` and so on) stay as they are. Only the inside changes.
 
@@ -787,7 +787,7 @@ public class GoalController {
 
 ## 8. BUILD THE CHECK-IN API
 
-**Why:** check-ins have a table and a repository, but no way for anyone to reach them yet. They need their own endpoints:
+Check-ins have a table and a repository, but no way for anyone to reach them yet. They need their own endpoints:
 
 | Method | Address | Means |
 |---|---|---|
@@ -884,7 +884,7 @@ One thing in there is new: **409 Conflict**, a status code we haven't used befor
 
 ## 9. TRY IT
 
-**Why:** same as yesterday. Nothing is finished until we've watched it work, and watched it say no.
+Same as yesterday. Nothing is finished until we've watched it work, and watched it say no.
 
 Stop the app and start it again. Near the end of the startup lines you should still see `Started GoalTrackerApplication`, and a new `data` folder appears in the project.
 
@@ -930,7 +930,7 @@ The two 400s come back in the same shape as yesterday's empty title, with the fi
 
 ## 10. SEE YOUR TABLES
 
-**Why:** so far you've only seen the data as JSON, after our code has shaped it. It's worth seeing it once the way the database sees it: as rows in the two tables from the diagram.
+So far you've only seen the data as JSON, after our code has shaped it. It's worth seeing it once the way the database sees it: as rows in the two tables from the diagram.
 
 Open [http://localhost:8080/h2-console](http://localhost:8080/h2-console). Set **JDBC URL** to `jdbc:h2:file:./data/goals`. **Delete the `sa` from User Name so the box is empty**, and leave Password empty too. Click **Connect**. On the left are `GOAL` and `CHECK_IN`: the tables JPA created from our two classes. Now run:
 

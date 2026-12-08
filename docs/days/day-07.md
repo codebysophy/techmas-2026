@@ -62,7 +62,7 @@ That's the idea. Now we build it for goals, in seven steps:
 
 ## 1. ADD THE VALIDATION LIBRARY
 
-**Why:** once our API is running, anyone can send it anything: an empty title, or a title 10,000 characters long. **Validation** means checking what someone sends us *before* we use it, so bad data gets rejected at the door instead of being saved.
+Once our API is running, anyone can send it anything: an empty title, or a title 10,000 characters long. **Validation** means checking what someone sends us *before* we use it, so bad data gets rejected at the door instead of being saved.
 
 We could write those checks by hand with a pile of `if` statements. Instead we use a library that lets us write each rule as one short note next to the field it protects, like `@NotBlank` for "this can't be empty". You'll see those in step 3.
 
@@ -81,7 +81,7 @@ If you skip this step, the code in steps 3 and 4 will be covered in red squiggle
 
 ## 2. DESCRIBE A GOAL
 
-**Why:** before the app can list, save or delete goals, Java needs to know what a goal *is*: which pieces of data it has.
+Before the app can list, save or delete goals, Java needs to know what a goal *is*: which pieces of data it has.
 
 First we need a place for today's code. In the file explorer, open `src/main/java/com/techmas/goal_tracker`, right-click `goal_tracker` → **New Folder** → `goal`, the same way you made `hello` yesterday. Everything about goals goes in this folder, so it's easy to find later.
 
@@ -135,7 +135,7 @@ The three fields are the same three names you saw in the JSON example above. Tha
 
 ## 3. DESCRIBE WHAT SOMEONE SENDS US
 
-**Why:** when someone creates a goal, they don't send a complete `Goal`. They send a title and a why, but no `id`, because our app picks the id. If we let people choose their own, two goals could end up with the same number. So we need a second, smaller shape for "a goal someone is asking us to create".
+When someone creates a goal, they don't send a complete `Goal`. They send a title and a why, but no `id`, because our app picks the id. If we let people choose their own, two goals could end up with the same number. So we need a second, smaller shape for "a goal someone is asking us to create".
 
 This is also where the validation rules go, because this is the data coming in from outside. Remember the edge cases from the Day 2 spec? Here they are.
 
@@ -184,7 +184,7 @@ On their own these rules do nothing. They are switched on in the next step, by o
 
 ## 4. BUILD THE MENU
 
-**Why:** this is the API itself. So far we've only described data. Now we write the code that runs when a request arrives, with one method for each row of the table at the top of the page.
+This is the API itself. So far we've only described data. Now we write the code that runs when a request arrives, with one method for each row of the table at the top of the page.
 
 A class that answers web requests is called a **controller**, like `HelloController` yesterday. Right-click `goal` → **New File** → `GoalController.java`, and paste:
 
@@ -312,7 +312,7 @@ So after a restart a new goal can get id 1 again. That isn't a clash, because th
 
 ## 5. MAKE ERRORS HELPFUL
 
-**Why:** validation already works at this point, but out of the box, a broken rule gets an answer that only says "Bad Request". It doesn't say *which* field was wrong or *why*. Whoever is calling the API (soon, our own frontend) needs that detail to show a message like "title can't be empty" next to the right box.
+Validation already works at this point, but out of the box, a broken rule gets an answer that only says "Bad Request". It doesn't say *which* field was wrong or *why*. Whoever is calling the API (soon, our own frontend) needs that detail to show a message like "title can't be empty" next to the right box.
 
 This file catches every failed `@Valid` check and builds a better answer, using the `message` texts we wrote in step 3.
 
@@ -377,7 +377,7 @@ What it does:
 
 ## 6. TURN ON REQUEST LOGGING
 
-**Why:** by default, a running Spring Boot app is quiet. After `Started GoalTrackerApplication` it prints almost nothing, even while it's answering requests, because it only reports big events like starting up or crashing. That's sensible for a real app with thousands of visitors, but while we're learning we want to *see* each request arrive and get answered.
+By default, a running Spring Boot app is quiet. After `Started GoalTrackerApplication` it prints almost nothing, even while it's answering requests, because it only reports big events like starting up or crashing. That's sensible for a real app with thousands of visitors, but while we're learning we want to *see* each request arrive and get answered.
 
 Spring already has a **logger** built in, the part that prints those startup lines. We don't need to add anything. We only need to tell it to say more. Open `src/main/resources/application.yaml`, the settings file from yesterday, and add the last three lines:
 
@@ -398,7 +398,7 @@ In YAML the indentation is the structure: use two spaces per level, never tabs.
 
 ## 7. TRY IT
 
-**Why:** a browser's address bar can only send `GET` requests, so it can't add or delete a goal. **curl** is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.
+A browser's address bar can only send `GET` requests, so it can't add or delete a goal. **curl** is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.
 
 Stop the app if it's still running from yesterday, and start it again so it picks up the new code and the new setting. Then open a second terminal, and keep the first one in view:
 
