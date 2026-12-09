@@ -45,7 +45,7 @@ Don't worry if none of that means anything yet. Every piece gets its own day.
 1. **Bookmark this calendar.** A new door opens every day.
 2. **Follow [@codebysophy](https://www.tiktok.com/@codebysophy)** for the daily video.
 3. **Comment TECHMAS** on any video and I'll DM you that day's resource.
-4. **Fall behind?** That's fine. Every day from Day 6 on has a "catch up" link with all the code up to that point.
+4. **Fall behind?** That's fine. Every door stays open, and from Day 6 on all the code we write lives in [one public repo]({{REPO}}) you can compare against or catch up from.
 
 ## YOUR HOMEWORK
 
