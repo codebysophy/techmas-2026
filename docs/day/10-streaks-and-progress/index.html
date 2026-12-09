@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 10: Streaks &amp; progress · Techmas 2026</title>
+  <meta name="description" content="Today the app stops just storing check-ins and starts telling you something about them: how many weeks in a row you've shown up, and how often you were on track.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/10-streaks-and-progress/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 10: Streaks &amp; progress · Techmas 2026">
+  <meta property="og:description" content="Today the app stops just storing check-ins and starts telling you something about them: how many weeks in a row you've shown up, and how often you were on track.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/10-streaks-and-progress/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 10: Streaks & progress","description":"Today the app stops just storing check-ins and starts telling you something about them: how many weeks in a row you've shown up, and how often you were on track.","url":"https://codebysophy.github.io/techmas-2026/day/10-streaks-and-progress/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":10,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 10: Streaks & progress","item":"https://codebysophy.github.io/techmas-2026/day/10-streaks-and-progress/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 10 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Streaks &amp; progress</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today the app stops just <em>storing</em> check-ins and starts <em>telling you something</em> about them: how many weeks in a row you&#39;ve shown up, and how often you were on track.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHAT WE&#39;RE CALCULATING</h2>
+<p>Everything so far has been storing and fetching: save a goal, list the check-ins. Code that works something out from the data, following rules that come from what the app is <em>for</em>, is often called <strong>business logic</strong>. This is the first day we write some.</p>
+<p>From one goal&#39;s check-ins, we work out:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>currentStreak</code></td>
+<td>Weeks in a row you&#39;ve checked in, up to now</td>
+</tr>
+<tr>
+<td><code>longestStreak</code></td>
+<td>Your best run ever</td>
+</tr>
+<tr>
+<td><code>checkedInThisWeek</code></td>
+<td>Have you done this week&#39;s yet?</td>
+</tr>
+<tr>
+<td><code>weeksOnTrack</code> / <code>totalCheckIns</code></td>
+<td>How many check-ins said &quot;on track&quot;</td>
+</tr>
+<tr>
+<td><code>onTrackPercent</code></td>
+<td>That as a percentage</td>
+</tr>
+</tbody></table>
+<p>A <strong>streak</strong> is a run of weeks with no gap. Notice it counts weeks you <em>checked in</em>, not weeks you were on track. Showing up to say &quot;this week went badly&quot; keeps the streak alive. That&#39;s on purpose: the habit we&#39;re building is the weekly check-in.</p>
+<h2>THE RULE THAT MATTERS</h2>
+<p>Write the rule in plain English <strong>before</strong> the code. That&#39;s what you&#39;d put in the spec:</p>
+<blockquote>
+<p>Your streak counts back from this week, one week at a time, until a week is missing.
+<strong>But</strong> if you haven&#39;t checked in <em>yet</em> this week, start from last week. The week isn&#39;t over, so the streak isn&#39;t broken.</p>
+</blockquote>
+<p>Without that second line, everyone&#39;s streak would drop to 0 every Monday morning. </p>
+<p>Here&#39;s the rule on real dates. Say today is Thursday, Dec 10, and a goal has these check-ins (each one stored under its week&#39;s Monday, like always):</p>
+<table>
+<thead>
+<tr>
+<th>Week of</th>
+<th>Checked in?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dec 7 (this week)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Nov 30</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Nov 23</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Nov 16</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Nov 9</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>Nov 2</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<p>Count back from this week: Dec 7, Nov 30, Nov 23, then Nov 16 is missing, so stop. <code>currentStreak</code> is <strong>3</strong>. The check-in on Nov 2 is on the far side of the gap, so it doesn&#39;t count. If the Dec 7 check-in weren&#39;t there yet, we&#39;d start from Nov 30 and get 2, not 0.</p>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<p>Five steps:</p>
+<ol>
+<li><strong>Describe the answer</strong>: the shape of what we send back</li>
+<li><strong>Write the calculator</strong>: the code that follows the rule</li>
+<li><strong>Add the endpoint</strong>, so the answer has an address</li>
+<li><strong>One tidy-up</strong>, so the &quot;which Monday?&quot; rule lives in one place</li>
+<li><strong>Try it</strong> with real check-ins</li>
+</ol>
+<p>Three new files, and a one-line change to an old one.</p>
+<h2>1. DESCRIBE THE ANSWER</h2>
+<p>Before we calculate anything, we decide what the answer looks like. It&#39;s the same move as <code>Goal</code> on Day 7: describe the data first, then write the code that produces it.</p>
+<p>Progress gets its own folder. Right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>progress</code>. Then right-click <code>progress</code> → <strong>New File</strong> → <code>Progress.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.progress;
+
+<span class="hljs-comment">// Everything the app says about how a goal is going.</span>
+<span class="hljs-comment">// A record: we build it once, send it back as JSON, and never change it.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">Progress</span><span class="hljs-params">(
+        <span class="hljs-type">int</span> currentStreak,          // weeks in a row you&#x27;ve checked in, up to now
+        <span class="hljs-type">int</span> longestStreak,          // your best run ever
+        <span class="hljs-type">boolean</span> checkedInThisWeek,  // have you done <span class="hljs-built_in">this</span> week&#x27;s yet?
+        <span class="hljs-type">int</span> totalCheckIns,          // how many check-ins there are
+        <span class="hljs-type">int</span> weeksOnTrack,           // how many of them said &quot;on track&quot;
+        <span class="hljs-type">int</span> onTrackPercent          // weeksOnTrack / totalCheckIns, as 0–100
+)</span> {}</code></pre>
+<p>One field per row in the table above. It&#39;s a <code>record</code>, for the same reason <code>NewGoal</code> is: it&#39;s a snapshot we only read. And there&#39;s no <code>@Entity</code> here, because <code>Progress</code> is not a table. We don&#39;t store it anywhere. We work it out fresh from the check-ins every time someone asks, so it can never be out of date.</p>
+<h2>2. WRITE THE CALCULATOR</h2>
+<p>This is the rule from the top of the page, as code. It gets a class of its own, and that class does nothing but the math: check-ins go in, a <code>Progress</code> comes out. It doesn&#39;t touch the database and doesn&#39;t know the web exists. Code like that is called <strong>pure</strong>, and it&#39;s the easiest kind to test, which is tomorrow&#39;s whole lesson.</p>
+<p>Right-click <code>progress</code> → <strong>New File</strong> → <code>StreakCalculator.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.progress;
+
+<span class="hljs-keyword">import</span> java.time.DayOfWeek;
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.time.temporal.TemporalAdjusters;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.TreeMap;
+
+<span class="hljs-comment">// Pure logic. No database, no web, just data in → answer out.</span>
+<span class="hljs-comment">// That&#x27;s what makes it easy to test on Day 11.</span>
+
+<span class="hljs-comment">// &quot;final&quot; and the private constructor below say: this class is a toolbox.</span>
+<span class="hljs-comment">// Nobody makes one with &quot;new&quot;. We call its methods directly:</span>
+<span class="hljs-comment">// StreakCalculator.calculate(...).</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">final</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">StreakCalculator</span> {
+
+    <span class="hljs-type">private</span> <span class="hljs-title function_">StreakCalculator</span><span class="hljs-params">()</span> {}
+
+    <span class="hljs-comment">/**
+     * <span class="hljs-doctag">@param</span> weeks  each week checked in (its Monday) → whether you were on track
+     * <span class="hljs-doctag">@param</span> today  passed in, not LocalDate.now(), so tests can pick any day
+     */</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Progress</span> <span class="hljs-title function_">calculate</span><span class="hljs-params">(Map&lt;LocalDate, Boolean&gt; weeks, LocalDate today)</span> {
+        <span class="hljs-comment">// A TreeMap is a Map that keeps its keys in order: here, oldest week first.</span>
+        <span class="hljs-type">var</span> <span class="hljs-variable">sorted</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">TreeMap</span>&lt;&gt;(weeks);
+
+        <span class="hljs-comment">// The Monday of the week we&#x27;re in, and whether it has a check-in.</span>
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">thisWeek</span> <span class="hljs-operator">=</span> mondayOf(today);
+        <span class="hljs-type">boolean</span> <span class="hljs-variable">checkedInThisWeek</span> <span class="hljs-operator">=</span> sorted.containsKey(thisWeek);
+
+        <span class="hljs-comment">// CURRENT STREAK</span>
+        <span class="hljs-comment">// A streak isn&#x27;t broken until the week is over: if you haven&#x27;t checked in</span>
+        <span class="hljs-comment">// yet this week, start counting from last week.</span>
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">week</span> <span class="hljs-operator">=</span> checkedInThisWeek ? thisWeek : thisWeek.minusWeeks(<span class="hljs-number">1</span>);
+        <span class="hljs-type">int</span> <span class="hljs-variable">current</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>;
+        <span class="hljs-comment">// Walk backwards one week at a time. Stop at the first week with no check-in.</span>
+        <span class="hljs-keyword">while</span> (sorted.containsKey(week)) {
+            current++;
+            week = week.minusWeeks(<span class="hljs-number">1</span>);
+        }
+
+        <span class="hljs-comment">// LONGEST STREAK</span>
+        <span class="hljs-comment">// Walk forwards through every week, oldest first.</span>
+        <span class="hljs-comment">// &quot;run&quot; is the length of the streak we&#x27;re in the middle of.</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">longest</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>, run = <span class="hljs-number">0</span>;
+        <span class="hljs-type">LocalDate</span> <span class="hljs-variable">previous</span> <span class="hljs-operator">=</span> <span class="hljs-literal">null</span>;
+        <span class="hljs-keyword">for</span> (LocalDate w : sorted.keySet()) {
+            <span class="hljs-comment">// Is this week exactly one week after the previous one?</span>
+            <span class="hljs-comment">// Yes → the run grows by 1. No → there was a gap, so a new run starts at 1.</span>
+            run = (previous != <span class="hljs-literal">null</span> &amp;&amp; previous.plusWeeks(<span class="hljs-number">1</span>).equals(w)) ? run + <span class="hljs-number">1</span> : <span class="hljs-number">1</span>;
+            <span class="hljs-comment">// Remember the best run we&#x27;ve seen so far.</span>
+            longest = Math.max(longest, run);
+            previous = w;
+        }
+
+        <span class="hljs-comment">// ON TRACK</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> sorted.size();
+        <span class="hljs-comment">// Count the weeks whose value is true.</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">onTrack</span> <span class="hljs-operator">=</span> (<span class="hljs-type">int</span>) sorted.values().stream().filter(Boolean::booleanValue).count();
+        <span class="hljs-comment">// No check-ins → 0%, instead of dividing by zero.</span>
+        <span class="hljs-comment">// 100f makes this decimal math. With whole numbers, 2 / 3 would be 0.</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">percent</span> <span class="hljs-operator">=</span> total == <span class="hljs-number">0</span> ? <span class="hljs-number">0</span> : Math.round(<span class="hljs-number">100f</span> * onTrack / total);
+
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Progress</span>(current, longest, checkedInThisWeek, total, onTrack, percent);
+    }
+
+    <span class="hljs-comment">// Any day → the Monday of its week. A Monday stays as it is.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">LocalDate</span> <span class="hljs-title function_">mondayOf</span><span class="hljs-params">(LocalDate day)</span> {
+        <span class="hljs-keyword">return</span> day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    }
+}</code></pre>
+<p>That&#39;s the most logic we&#39;ve written in one place, so here it is piece by piece.</p>
+<p><strong>What goes in.</strong> <code>calculate</code> takes two things:</p>
+<ul>
+<li><code>weeks</code>: a <code>Map</code> from a Monday to <code>true</code> or <code>false</code>. One entry per check-in: which week, and whether it was on track. That&#39;s all the calculator needs to know about a check-in. It never sees a <code>CheckIn</code> object, a goal, or a note.</li>
+<li><code>today</code>: the date to count back from.</li>
+</ul>
+<p><strong>Why is <code>today</code> passed in?</strong> The calculator could call <code>LocalDate.now()</code> itself. But then its answer would depend on the day you ran it, and you could never check it against a known example. With <code>today</code> passed <em>in</em>, the same inputs always give the same answer. That one choice is what lets us test &quot;what if today were a Thursday in March?&quot; tomorrow.</p>
+<p><strong>The current streak.</strong> Find the comment &quot;A streak isn&#39;t broken until the week is over.&quot; The line under it is the second line of the rule: pick the starting week. Then the <code>while</code> loop is the first line of the rule: keep stepping back a week for as long as there&#39;s a check-in, counting as we go. On the example dates above it visits Dec 7, Nov 30, Nov 23, finds nothing at Nov 16, and stops at 3.</p>
+<p>Remember storing every check-in under its week&#39;s <strong>Monday</strong> on Day 8? This is the payoff: &quot;the week before&quot; is just <code>minusWeeks(1)</code>, and it always lands exactly on another Monday.</p>
+<p><strong>The longest streak.</strong> This one walks the other way, oldest week first, which is why we put the weeks in a <code>TreeMap</code> to sort them. It keeps two numbers: <code>run</code>, the streak it&#39;s currently inside, and <code>longest</code>, the best it has seen. Each week either continues the run (it&#39;s exactly one week after the previous one) or starts a new run at 1. On the example dates: Nov 2 starts a run of 1. Nov 23 isn&#39;t one week after Nov 2, so a new run starts at 1. Nov 30 makes it 2, Dec 7 makes it 3. <code>longest</code> ends at 3.</p>
+<p><strong>The percentage.</strong> Count the <code>true</code> values, divide by the total, round. Two small guards are hiding in that one line:</p>
+<ul>
+<li><code>total == 0 ? 0 : ...</code>: a new goal has no check-ins, and dividing by zero is an error. So we answer 0 without doing the division.</li>
+<li><code>100f</code>: the <code>f</code> makes it a decimal number. In Java, dividing one whole number by another throws away the remainder, so <code>2 / 3</code> is <code>0</code>. Starting from <code>100f</code> makes the whole calculation decimal: 66.67, which <code>Math.round</code> turns into 67.</li>
+</ul>
+<p><strong>The toolbox shape.</strong> Both methods are <code>static</code>, which means they belong to the class itself, and you call them as <code>StreakCalculator.calculate(...)</code> without making an object first. That fits, because the class holds no data of its own. The <code>private</code> constructor makes sure nobody writes <code>new StreakCalculator()</code> by mistake.</p>
+<h2>3. ADD THE ENDPOINT</h2>
+<p>The calculator can work out a streak, but nothing calls it yet, and nobody outside the app can ask for one. It needs an endpoint:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Address</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET</code></td>
+<td><code>/api/goals/1/progress</code></td>
+<td>How is goal 1 going?</td>
+</tr>
+</tbody></table>
+<p>Like check-ins, the address sits inside the goal&#39;s address, because progress always belongs to one goal.</p>
+<p>Right-click <code>progress</code> → <strong>New File</strong> → <code>ProgressController.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.progress;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.CheckIn;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.CheckInRepository;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalRepository;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+
+<span class="hljs-comment">//   GET /api/goals/{goalId}/progress → streaks and how often you&#x27;ve been on track</span>
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ProgressController</span> {
+
+    <span class="hljs-comment">// The same two repositories as CheckInController, passed in by Spring.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">ProgressController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+    }
+
+    <span class="hljs-comment">// There&#x27;s only one address in this class, so it&#x27;s written in full here</span>
+    <span class="hljs-comment">// instead of using @RequestMapping on the class.</span>
+    <span class="hljs-meta">@GetMapping(&quot;/api/goals/{goalId}/progress&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Progress</span> <span class="hljs-title function_">progress</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId)</span> {
+        <span class="hljs-comment">// 1. Make sure the goal exists (404 if not).</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> goals.findById(goalId).orElseThrow(() -&gt; GoalController.notFound(goalId));
+
+        <span class="hljs-comment">// 2. Load its check-ins and reshape them into what the calculator wants:</span>
+        <span class="hljs-comment">//    a Map from each week&#x27;s Monday → whether that week was on track.</span>
+        <span class="hljs-type">var</span> <span class="hljs-variable">weeks</span> <span class="hljs-operator">=</span> checkIns.findByGoalOrderByWeekOfDesc(goal).stream()
+                .collect(Collectors.toMap(CheckIn::getWeekOf, CheckIn::isOnTrack));
+
+        <span class="hljs-comment">// 3. Hand them to the calculator, along with today&#x27;s date.</span>
+        <span class="hljs-comment">//    This is the one place the real &quot;today&quot; comes from.</span>
+        <span class="hljs-keyword">return</span> StreakCalculator.calculate(weeks, LocalDate.now());
+    }
+}</code></pre>
+<p>The controller has almost no logic of its own, and that&#39;s the point. It does the three jobs the calculator refuses to do:</p>
+<ol>
+<li><strong>Talk to the database</strong>: find the goal, load its check-ins.</li>
+<li><strong>Reshape the data</strong>: <code>Collectors.toMap(CheckIn::getWeekOf, CheckIn::isOnTrack)</code> reads as &quot;build a Map, using each check-in&#39;s <code>weekOf</code> as the key and its <code>onTrack</code> as the value.&quot; The <code>::</code> is a short way to point at a method: <code>CheckIn::getWeekOf</code> means &quot;call <code>getWeekOf</code> on each one.&quot;</li>
+<li><strong>Know what day it is</strong>: this is where <code>LocalDate.now()</code> lives.</li>
+</ol>
+<p>Then it hands everything over. That split is worth copying in your own projects: the controller deals with the outside world, and the rule lives in a small class that doesn&#39;t.</p>
+<p>Notice we didn&#39;t write a new repository method or a new 404. <code>findByGoalOrderByWeekOfDesc</code> and <code>notFound</code> are both from Day 8.</p>
+<h2>4. ONE TIDY-UP</h2>
+<p>&quot;A week is named by its Monday&quot; is now written in two places. On Day 8, <code>CheckInController</code> worked out the Monday itself, and today <code>StreakCalculator.mondayOf</code> does the same thing. If one of them ever changed (say, weeks starting on Sunday) and the other didn&#39;t, check-ins would be saved under one day and streaks counted from another, and every streak would be 0. A rule that matters should live in exactly one place.</p>
+<p>In <code>checkin/CheckInController.java</code>, change this line:</p>
+<pre><code class="hljs language-java"><span class="hljs-type">LocalDate</span> <span class="hljs-variable">weekOf</span> <span class="hljs-operator">=</span> day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));</code></pre>
+<p>to</p>
+<pre><code class="hljs language-java"><span class="hljs-type">LocalDate</span> <span class="hljs-variable">weekOf</span> <span class="hljs-operator">=</span> StreakCalculator.mondayOf(day);</code></pre>
+<p>and add this with the other imports at the top:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> com.techmas.goal_tracker.progress.StreakCalculator;</code></pre>
+<p>Two old imports (<code>DayOfWeek</code> and <code>TemporalAdjusters</code>) turn grey because nothing uses them now. Delete them or leave them; the app runs either way.</p>
+<h2>5. TRY IT</h2>
+<p>The rule has two halves and a gap case, and we want to see each of them happen with real data.</p>
+<p>Stop the app and start it again, then:</p>
+<pre><code class="hljs language-bash">curl localhost:8080/api/goals/1/progress</code></pre>
+<p>(No goal 1? <code>curl localhost:8080/api/goals</code> shows the ids you have. If you&#39;re running without yesterday&#39;s <code>oracle</code> profile, you&#39;re back on H2 with your Day 8 goals. Either one works.)</p>
+<p>A brand-new goal answers with zeros everywhere. After a few weeks of check-ins it looks like this:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;currentStreak&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;longestStreak&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;checkedInThisWeek&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;totalCheckIns&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">5</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;weeksOnTrack&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;onTrackPercent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<p><strong>Try it with past weeks.</strong> We don&#39;t have a few weeks to wait. But check-ins accept an optional <code>date</code> (that&#39;s what it was for on Day 8), so you can build up a history right now. Any day in a week counts for that week. Run this three times, with a date from last week, the week before, and the week before that:</p>
+<pre><code class="hljs language-bash">curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;date&quot;:&quot;2026-11-30&quot;}&#x27;</span></code></pre>
+<p>Ask for <code>/progress</code> again: <code>currentStreak</code> is 3, or 4 if you&#39;ve also checked in this week. That &quot;3 without this week&quot; is the second line of the rule at work: this week isn&#39;t over, so the streak isn&#39;t broken.</p>
+<p>Then add one more with a date five weeks back, leaving a gap. <code>totalCheckIns</code> goes up, but the streak doesn&#39;t grow, because the chain is broken.</p>
+<p>Want to see the percentage move? Send one of them with <code>&quot;onTrack&quot;:false</code>.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>404</code> on <code>/progress</code>, but the goal exists:</strong> the app is still running the old code. Stop it and start it again.</li>
+<li><strong><code>409</code> when adding a past week:</strong> that goal already has a check-in for that week. Pick a date in a different week.</li>
+<li><strong><code>400</code> when adding a past week:</strong> the date is in the future, or not written as <code>YYYY-MM-DD</code> with the quotes around it.</li>
+<li><strong><code>currentStreak</code> is lower than you expected:</strong> list the check-ins with <code>curl localhost:8080/api/goals/1/check-ins</code> and read the <code>weekOf</code> values. There&#39;s a missing Monday somewhere in the chain.</li>
+<li><strong>Red squiggle under <code>StreakCalculator</code> in <code>CheckInController</code>:</strong> the import from step 4 is missing.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>/progress</code> shows all zeros for a new goal</li>
+<li><input disabled="" type="checkbox"> Add the last 3 weeks in a row → <code>currentStreak</code> is 3 (4 if you checked in this week)</li>
+<li><input disabled="" type="checkbox"> A check-in before a gap doesn&#39;t add to <code>currentStreak</code></li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: making sure it <em>stays</em> right, with tests.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../9-connect-a-real-database/">← DAY 9</a><a id="next" href="../11-testing-with-junit/" hidden>DAY 11 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 10;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
