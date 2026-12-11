@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 11: Testing with JUnit · Techmas 2026</title>
+  <meta name="description" content="A test is code that checks your code, so when you change something next month, you find out in 2 seconds whether you broke it, instead of from a user.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/11-testing-with-junit/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 11: Testing with JUnit · Techmas 2026">
+  <meta property="og:description" content="A test is code that checks your code, so when you change something next month, you find out in 2 seconds whether you broke it, instead of from a user.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/11-testing-with-junit/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 11: Testing with JUnit","description":"A test is code that checks your code, so when you change something next month, you find out in 2 seconds whether you broke it, instead of from a user.","url":"https://codebysophy.github.io/techmas-2026/day/11-testing-with-junit/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":11,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 11: Testing with JUnit","item":"https://codebysophy.github.io/techmas-2026/day/11-testing-with-junit/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 11 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Testing with JUnit</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> a <strong>test</strong> is code that checks your code, so when you change something next month, you find out in 2 seconds whether you broke it, instead of from a user.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHY BOTHER?</h2>
+<p>Yesterday you checked the streak by hand with <code>curl</code>. That works once. But every time you change anything, you&#39;d have to re-check <em>everything</em> by hand. Tests do that for you, every time, in seconds.</p>
+<p>And remember the Day 2 spec line for AI: <em>&quot;🧪 check: done = tests pass.&quot;</em> Tests are how you know AI-written code actually works.</p>
+<p><strong>JUnit</strong> is the tool almost every Java project uses to write and run tests. You write small methods that each check one thing. JUnit runs them all and reports which passed and which failed.</p>
+<h2>THE SHAPE OF EVERY TEST</h2>
+<p><strong>Arrange → Act → Assert.</strong> Set it up, run it, check the answer.</p>
+<pre><code class="hljs language-java"><span class="hljs-meta">@Test</span>
+<span class="hljs-meta">@DisplayName(&quot;haven&#x27;t checked in yet this week → the streak isn&#x27;t broken&quot;)</span>
+<span class="hljs-type">void</span> <span class="hljs-title function_">thisWeekNotDoneYet</span><span class="hljs-params">()</span> {
+    <span class="hljs-comment">// Arrange: checked in last week and the week before, not this week</span>
+    <span class="hljs-type">var</span> <span class="hljs-variable">weeks</span> <span class="hljs-operator">=</span> weeks(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>);
+
+    <span class="hljs-comment">// Act</span>
+    <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(weeks, TODAY);
+
+    <span class="hljs-comment">// Assert</span>
+    assertThat(p.currentStreak()).isEqualTo(<span class="hljs-number">2</span>);
+    assertThat(p.checkedInThisWeek()).isFalse();
+}</code></pre>
+<p>Reading it from the top:</p>
+<ul>
+<li><code>@Test</code> tells JUnit &quot;this method is a test, run it.&quot; Without it, the method is ignored.</li>
+<li><code>@DisplayName</code> is the sentence shown in the results. Write it as the rule being checked, so the list of passing tests reads like the spec.</li>
+<li><strong>Arrange</strong> builds the situation. <code>weeks(1, 2)</code> is a small helper you&#39;ll see below. It means &quot;check-ins 1 week ago and 2 weeks ago.&quot;</li>
+<li><strong>Act</strong> calls the one thing being tested.</li>
+<li><strong>Assert</strong> says what the answer must be. <code>assertThat(...).isEqualTo(2)</code> is an <strong>assertion</strong>: if the streak is 2, nothing happens and the test passes. If it&#39;s anything else, the test fails and tells you what it got.</li>
+</ul>
+<p><strong>Turn the spec into tests.</strong> Each rule and edge case becomes one test:</p>
+<table>
+<thead>
+<tr>
+<th>Spec says</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No check-ins → zeros</td>
+<td><code>noCheckIns</code></td>
+</tr>
+<tr>
+<td>This week not done yet → streak not broken</td>
+<td><code>thisWeekNotDoneYet</code></td>
+</tr>
+<tr>
+<td>Missed last week → streak resets</td>
+<td><code>missedLastWeek</code></td>
+</tr>
+<tr>
+<td>Longest streak survives a gap</td>
+<td><code>longestStreakSurvivesAGap</code></td>
+</tr>
+<tr>
+<td>Empty title → 400 that says why</td>
+<td><code>emptyTitle</code></td>
+</tr>
+<tr>
+<td>Check in twice in a week → 409</td>
+<td><code>doubleCheckIn</code></td>
+</tr>
+</tbody></table>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<p>Four steps:</p>
+<ol>
+<li><strong>Give tests their own database</strong>, so they never touch your real goals</li>
+<li><strong>Write the tests</strong>: one file for the streak rule, one for the API</li>
+<li><strong>Run them</strong> and read the result</li>
+<li><strong>Break the code on purpose</strong>, to watch a test catch it</li>
+</ol>
+<p>There&#39;s nothing to add to <code>pom.xml</code> today. The test libraries came with the project on Day 6, along with one starter test that&#39;s been sitting in <code>src/test</code> ever since.</p>
+<h2>1. GIVE TESTS THEIR OWN DATABASE</h2>
+<p>Some of today&#39;s tests create goals and check-ins. If they ran against the database you&#39;ve been using, you&#39;d find test goals mixed in with your own, and a test that deletes things could delete yours. Tests should never touch real data.</p>
+<p>There&#39;s a second reason: a test has to start from a known state. &quot;Add a goal, expect 1 goal&quot; only works if the database was empty to begin with.</p>
+<p>In the file explorer, right-click <code>src/test</code> → <strong>New Folder</strong> → <code>resources</code>. Then right-click <code>resources</code> → <strong>New File</strong> → <code>application.yaml</code>, and paste:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">datasource:</span>
+    <span class="hljs-attr">url:</span> <span class="hljs-string">jdbc:h2:mem:test;DB_CLOSE_DELAY=-1</span></code></pre>
+<p>This is a second settings file with the same name as the main one. Anything under <code>src/test</code> is only used while tests run, and there this file takes the main one&#39;s place. Your normal app never sees it.</p>
+<p>Compare the URL with Day 8&#39;s <code>jdbc:h2:file:./data/goals</code>. <code>file</code> has become <code>mem</code>, which means <strong>in memory</strong>: a fresh, empty database every time the tests run, gone when they finish. That was the catch on Day 7, when losing everything on restart was a problem. For tests it&#39;s exactly what we want. (<code>DB_CLOSE_DELAY=-1</code> keeps that database alive until the tests are done.)</p>
+<h2>2. WRITE THE TESTS</h2>
+<p>We have two different kinds of things to check, the rule and the API, and each gets the kind of test that suits it.</p>
+<p>Tests live in <code>src/test/java</code>, in the same folders as the code they check. So the test for <code>progress/StreakCalculator.java</code> goes in a <code>progress</code> folder under <code>src/test/java</code>. That keeps tests easy to find, and out of the finished app: nothing under <code>src/test</code> is shipped.</p>
+<h3>Unit tests: the streak rule</h3>
+<p><strong>Unit tests</strong> check one class on its own. No Spring, no database. They run in milliseconds, so you can have hundreds of them.</p>
+<p>Open <code>src/test/java/com/techmas/goal_tracker</code>, right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>progress</code>. Then right-click <code>progress</code> → <strong>New File</strong> → <code>StreakCalculatorTest.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.progress;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+
+<span class="hljs-keyword">import</span> java.time.LocalDate;
+<span class="hljs-keyword">import</span> java.util.HashMap;
+<span class="hljs-keyword">import</span> java.util.Map;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.assertj.core.api.Assertions.assertThat;
+
+<span class="hljs-comment">// Unit tests. No Spring, no database: just call the method and check the answer.</span>
+<span class="hljs-comment">// Each test is Arrange (set up) → Act (call it) → Assert (check it).</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">StreakCalculatorTest</span> {
+
+    <span class="hljs-comment">// A fixed &quot;today&quot; (Thursday Dec 10, 2026), so these tests pass on any day you run them.</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">LocalDate</span> <span class="hljs-variable">TODAY</span> <span class="hljs-operator">=</span> LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">10</span>);
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">LocalDate</span> <span class="hljs-variable">THIS_WEEK</span> <span class="hljs-operator">=</span> LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">7</span>); <span class="hljs-comment">// its Monday</span>
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;no check-ins → everything is zero&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">noCheckIns</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// Map.of() is an empty Map: a goal nobody has checked in on yet.</span>
+        <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(Map.of(), TODAY);
+
+        assertThat(p.currentStreak()).isZero();
+        assertThat(p.longestStreak()).isZero();
+        assertThat(p.onTrackPercent()).isZero();   <span class="hljs-comment">// and no divide-by-zero error</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;3 weeks in a row, including this week → streak of 3&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">threeWeeksInARow</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// weeks(0, 1, 2): this week, last week, and the week before.</span>
+        <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(weeks(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>), TODAY);
+
+        assertThat(p.currentStreak()).isEqualTo(<span class="hljs-number">3</span>);
+        assertThat(p.checkedInThisWeek()).isTrue();
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;haven&#x27;t checked in yet this week → the streak isn&#x27;t broken&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">thisWeekNotDoneYet</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// No 0 in the list: nothing for this week yet.</span>
+        <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(weeks(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>), TODAY);
+
+        assertThat(p.currentStreak()).isEqualTo(<span class="hljs-number">2</span>);
+        assertThat(p.checkedInThisWeek()).isFalse();
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;missed last week → streak resets to 0&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">missedLastWeek</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// Nothing this week (0) or last week (1): the chain is broken.</span>
+        <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(weeks(<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>), TODAY);
+
+        assertThat(p.currentStreak()).isZero();
+        assertThat(p.longestStreak()).isEqualTo(<span class="hljs-number">3</span>);   <span class="hljs-comment">// the old run still counts here</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;a gap splits the streak; longest remembers the best run&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">longestStreakSurvivesAGap</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// Two runs with a gap between them: weeks 0–1 (2 long) and weeks 5–8 (4 long).</span>
+        <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(weeks(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">5</span>, <span class="hljs-number">6</span>, <span class="hljs-number">7</span>, <span class="hljs-number">8</span>), TODAY);
+
+        assertThat(p.currentStreak()).isEqualTo(<span class="hljs-number">2</span>);
+        assertThat(p.longestStreak()).isEqualTo(<span class="hljs-number">4</span>);
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;on-track percent counts only weeks marked on track&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">onTrackPercent</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">// Three weeks, all on track... then change last week to &quot;not on track&quot;.</span>
+        <span class="hljs-type">Map</span>&lt;LocalDate, Boolean&gt; <span class="hljs-variable">weeks</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;(weeks(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>));
+        weeks.put(THIS_WEEK.minusWeeks(<span class="hljs-number">1</span>), <span class="hljs-literal">false</span>);
+
+        <span class="hljs-type">Progress</span> <span class="hljs-variable">p</span> <span class="hljs-operator">=</span> StreakCalculator.calculate(weeks, TODAY);
+
+        assertThat(p.weeksOnTrack()).isEqualTo(<span class="hljs-number">2</span>);
+        assertThat(p.onTrackPercent()).isEqualTo(<span class="hljs-number">67</span>); <span class="hljs-comment">// 2 of 3, rounded</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;any day of the week maps to that week&#x27;s Monday&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">mondayOf</span><span class="hljs-params">()</span> {
+        assertThat(StreakCalculator.mondayOf(LocalDate.of(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">13</span>))).isEqualTo(THIS_WEEK); <span class="hljs-comment">// Sunday</span>
+        assertThat(StreakCalculator.mondayOf(THIS_WEEK)).isEqualTo(THIS_WEEK);                  <span class="hljs-comment">// Monday itself</span>
+    }
+
+    <span class="hljs-comment">/** Check-ins (all on track) for the given number of weeks ago. 0 = this week. */</span>
+    <span class="hljs-comment">// &quot;int...&quot; means: accept any number of ints, like weeks(1, 2) or weeks(0, 1, 5, 6).</span>
+    <span class="hljs-comment">// This is a helper, not a test: it has no @Test, so JUnit doesn&#x27;t run it.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Map</span>&lt;LocalDate, Boolean&gt; <span class="hljs-title function_">weeks</span><span class="hljs-params">(<span class="hljs-type">int</span>... weeksAgo)</span> {
+        <span class="hljs-type">Map</span>&lt;LocalDate, Boolean&gt; <span class="hljs-variable">result</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashMap</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> w : weeksAgo) result.put(THIS_WEEK.minusWeeks(w), <span class="hljs-literal">true</span>);
+        <span class="hljs-keyword">return</span> result;
+    }
+}</code></pre>
+<p>A few things that make this file work:</p>
+<ul>
+<li><strong>The <code>weeks(...)</code> helper</strong> at the bottom. Without it, every test would start with five lines of building a <code>Map</code> of dates, and you&#39;d lose the point of the test in the setup. With it, <code>weeks(2, 3, 4)</code> says everything: check-ins 2, 3 and 4 weeks ago, nothing since. Good tests are easy to <em>read</em>, because the next person needs to see at a glance what situation is being checked.</li>
+<li><strong><code>TODAY</code> and <code>THIS_WEEK</code></strong> are fixed dates. Every test counts from them, so the results never depend on the real calendar.</li>
+<li><strong><code>assertThat</code></strong> comes from a library called <strong>AssertJ</strong>. It&#39;s built so a check reads like a sentence: assert that the current streak is equal to 3.</li>
+<li><strong>One situation per test.</strong> When a test fails, its name alone should tell you which rule broke.</li>
+</ul>
+<p>Look at <code>thisWeekNotDoneYet</code> and <code>missedLastWeek</code> side by side. They are the two lines of yesterday&#39;s rule: one says the streak survives an unfinished week, the other says it doesn&#39;t survive a missed one.</p>
+<h3>API tests: the whole app</h3>
+<p><strong>Why a second kind?</strong> The unit tests prove the calculator is right. They say nothing about whether the address is correct, the JSON has the right names, validation is switched on, or the database accepts what we save. <strong>API tests</strong> start the whole app and send it real requests, so they check that all the pieces work <em>together</em>. They&#39;re slower, since Spring has to start, so we write fewer of them: one for each important path through the app.</p>
+<p>Next to the <code>progress</code> folder you just made, right-click <code>goal_tracker</code> → <strong>New Folder</strong> → <code>goal</code>. Then right-click <code>goal</code> → <strong>New File</strong> → <code>GoalApiTest.java</code>, and paste:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.goal;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.http.MediaType;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.hamcrest.Matchers.containsString;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-comment">// API tests. These start the whole app (with an in-memory database)</span>
+<span class="hljs-comment">// and send real HTTP requests to it, without opening a port.</span>
+
+<span class="hljs-comment">// @SpringBootTest:        start the whole app before running these tests.</span>
+<span class="hljs-comment">// @AutoConfigureMockMvc:  set up MockMvc, the tool that sends the requests.</span>
+<span class="hljs-comment">// @Transactional:         undo each test&#x27;s database changes when it finishes,</span>
+<span class="hljs-comment">//                         so tests can&#x27;t affect each other.</span>
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">GoalApiTest</span> {
+
+    <span class="hljs-comment">// MockMvc plays the part curl played: it sends a request and lets us</span>
+    <span class="hljs-comment">// check the answer. @Autowired asks Spring to hand it to us.</span>
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;POST a goal → 201, and it has an id&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">createGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-comment">// Act: the same request as the first curl on Day 7.</span>
+        <span class="hljs-comment">// The text between the triple quotes is the JSON we send.</span>
+        mvc.perform(post(<span class="hljs-string">&quot;/api/goals&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;title&quot;: &quot;Run a half marathon&quot; }
+                                &quot;&quot;&quot;</span>))
+                <span class="hljs-comment">// Assert: each andExpect checks one thing about the answer.</span>
+                .andExpect(status().isCreated())                                         <span class="hljs-comment">// 201</span>
+                .andExpect(header().string(<span class="hljs-string">&quot;Location&quot;</span>, containsString(<span class="hljs-string">&quot;/api/goals/&quot;</span>)))   <span class="hljs-comment">// where it lives</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.id&quot;</span>).isNumber())                                  <span class="hljs-comment">// it got an id</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.title&quot;</span>).value(<span class="hljs-string">&quot;Run a half marathon&quot;</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;empty title → 400 that says why&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">emptyTitle</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-comment">// A title of only spaces: @NotBlank should refuse it.</span>
+        mvc.perform(post(<span class="hljs-string">&quot;/api/goals&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;title&quot;: &quot;   &quot; }
+                                &quot;&quot;&quot;</span>))
+                .andExpect(status().isBadRequest())                                      <span class="hljs-comment">// 400</span>
+                <span class="hljs-comment">// The message from NewGoal, delivered by ValidationErrors.</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.errors.title&quot;</span>).value(<span class="hljs-string">&quot;title can&#x27;t be empty&quot;</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;a goal that doesn&#x27;t exist → 404&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">missingGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(<span class="hljs-string">&quot;/api/goals/999999&quot;</span>))
+                .andExpect(status().isNotFound());
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;checking in twice in one week → 409&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">doubleCheckIn</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-comment">// Arrange: create a goal, and keep the address it was given</span>
+        <span class="hljs-comment">// (something like /api/goals/1) from the Location header.</span>
+        <span class="hljs-type">String</span> <span class="hljs-variable">location</span> <span class="hljs-operator">=</span> mvc.perform(post(<span class="hljs-string">&quot;/api/goals&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;title&quot;: &quot;Read 12 books&quot; }
+                                &quot;&quot;&quot;</span>))
+                .andReturn().getResponse().getHeader(<span class="hljs-string">&quot;Location&quot;</span>);
+
+        <span class="hljs-type">String</span> <span class="hljs-variable">checkIn</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;
+                { &quot;onTrack&quot;: true }
+                &quot;&quot;&quot;</span>;
+
+        <span class="hljs-comment">// The first check-in this week works: 201.</span>
+        mvc.perform(post(location + <span class="hljs-string">&quot;/check-ins&quot;</span>).contentType(MediaType.APPLICATION_JSON).content(checkIn))
+                .andExpect(status().isCreated());
+
+        <span class="hljs-comment">// The second one, same goal, same week: 409 Conflict.</span>
+        mvc.perform(post(location + <span class="hljs-string">&quot;/check-ins&quot;</span>).contentType(MediaType.APPLICATION_JSON).content(checkIn))
+                .andExpect(status().isConflict());
+
+        <span class="hljs-comment">// And progress counts exactly one check-in, not two.</span>
+        mvc.perform(get(location + <span class="hljs-string">&quot;/progress&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.currentStreak&quot;</span>).value(<span class="hljs-number">1</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.checkedInThisWeek&quot;</span>).value(<span class="hljs-literal">true</span>));
+    }
+}</code></pre>
+<p>It&#39;s the same Arrange → Act → Assert shape, with different tools:</p>
+<ul>
+<li><strong><code>mvc.perform(...)</code></strong> sends a request. <code>post(&quot;/api/goals&quot;)</code> and <code>get(...)</code> pick the method and address, <code>.contentType(...)</code> is the <code>-H &quot;Content-Type: application/json&quot;</code> from our curl commands, and <code>.content(...)</code> is the <code>-d</code>. These tests are your curl commands from Days 7 to 10, written down so the computer can repeat them.</li>
+<li><strong><code>&quot;&quot;&quot;</code></strong> starts and ends a <strong>text block</strong>: a piece of text that can span several lines and contain quote marks without any escaping. It&#39;s ideal for JSON.</li>
+<li><strong><code>.andExpect(...)</code></strong> is the assertion. <code>status().isCreated()</code> checks for 201, <code>isBadRequest()</code> for 400, <code>isNotFound()</code> for 404, <code>isConflict()</code> for 409.</li>
+<li><strong><code>jsonPath(&quot;$.errors.title&quot;)</code></strong> picks one value out of the JSON answer. <code>$</code> is the whole answer, and each <code>.name</code> steps one level in. So this reads &quot;the <code>title</code> inside <code>errors</code>.&quot;</li>
+<li><strong><code>throws Exception</code></strong> on each method is Java asking us to admit that sending a request could go wrong. If it does, the test fails, which is what we&#39;d want.</li>
+</ul>
+<p><strong>What <code>@Transactional</code> does here.</strong> On Day 8 it made two deletes all-or-nothing. In a test, Spring uses the same idea differently: it wraps each test in a transaction and undoes it at the end. So the goal <code>createGoal</code> makes is gone before <code>doubleCheckIn</code> starts. Tests that can&#39;t see each other&#39;s leftovers can run in any order and always give the same result.</p>
+<p><strong><code>doubleCheckIn</code> crosses the whole app.</strong> One test goes through the goal controller, the check-in controller, both repositories, the database&#39;s rules, and the streak calculator. If any link in that chain breaks, this test goes red.</p>
+<h2>3. RUN THEM</h2>
+<p>A test only helps when it&#39;s run. One command runs every test in the project.</p>
+<p>In a terminal inside the project folder:</p>
+<pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
+<p>(Windows: <code>.\mvnw test</code>)</p>
+<p>It takes a little while the first time. You&#39;ll see a few <code>WARNING</code> lines about Mockito and a &quot;Java agent&quot; scroll past. They&#39;re harmless. At the end, look for:</p>
+<pre><code>Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+</code></pre>
+<p>That&#39;s 7 streak tests, 4 API tests, and the starter test that came with the project.</p>
+<p>That line counts what happened to each test:</p>
+<ul>
+<li><strong>Failures:</strong> the test ran, but the answer was wrong. For example, it expected a streak of 2 and got 0.</li>
+<li><strong>Errors:</strong> the test couldn&#39;t finish at all. Something crashed before it got to check the answer.</li>
+<li><strong>Skipped:</strong> tests that were switched off. You&#39;ll have none.</li>
+</ul>
+<p>You want <code>0</code> for failures and errors. If every test passes, Maven prints <code>BUILD SUCCESS</code>; if any fails, it prints <code>BUILD FAILURE</code>.</p>
+<p><strong>Prefer clicking?</strong> In VS Code, open the Testing view (the flask icon 🧪 in the sidebar) and press ▶ <strong>Run Tests</strong>. Each test shows up with a green tick under its <code>@DisplayName</code>, so the list reads like the spec. *(IntelliJ: right-click the <code>test</code> folder → <strong>Run &#39;All Tests&#39;</strong>.)*</p>
+<h2>4. NOW BREAK IT ON PURPOSE</h2>
+<p>Green ticks only mean something if the tests <em>can</em> go red. A test with a mistake in it, or one that checks the wrong thing, passes forever and protects nothing. The only way to know a test works is to watch it fail when the code is wrong.</p>
+<p>In <code>StreakCalculator</code>, change:</p>
+<pre><code class="hljs language-java"><span class="hljs-type">LocalDate</span> <span class="hljs-variable">week</span> <span class="hljs-operator">=</span> checkedInThisWeek ? thisWeek : thisWeek.minusWeeks(<span class="hljs-number">1</span>);</code></pre>
+<p>to</p>
+<pre><code class="hljs language-java"><span class="hljs-type">LocalDate</span> <span class="hljs-variable">week</span> <span class="hljs-operator">=</span> thisWeek;</code></pre>
+<p>That deletes the second line of the rule: now the count always starts from this week, checked in or not. Run the tests. <code>thisWeekNotDoneYet</code> goes <strong>red</strong>:</p>
+<pre><code>StreakCalculatorTest.thisWeekNotDoneYet:47
+expected: 2
+ but was: 0
+</code></pre>
+<p>It tells you which rule broke (the test&#39;s name), what the answer should have been, and what the code gave instead. That&#39;s the Monday-morning bug from yesterday, caught in 2 seconds, without starting the app or opening a terminal for curl.</p>
+<p>Notice the other tests stay green. The bug only shows when this week has no check-in yet, which is exactly the case you&#39;d forget to try by hand.</p>
+<p>Put the line back and run the tests again: green.</p>
+<p><strong>A test you&#39;ve never seen fail might not be testing anything.</strong> Always break it once.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong>Red squiggles in the test files:</strong> check each one is under <code>src/test/java</code>, not <code>src/main/java</code>, in the folder its first line names. Then command palette (<strong>Cmd/Ctrl+Shift+P</strong>) → <strong>Java: Reload Projects</strong>.</li>
+<li><strong><code>Tests run</code> shows fewer than 12:</strong> a test file is missing or in the wrong folder. The output lists each test class it ran.</li>
+<li><strong>The API tests fail with an <code>ORA-</code> error or try to reach Oracle:</strong> the <code>oracle</code> profile from Day 9 is still switched on in this terminal. Open a new terminal and run the tests there.</li>
+<li><strong>The API tests fail while starting the app:</strong> check <code>src/test/resources/application.yaml</code> exists and its indentation matches step 1.</li>
+<li><strong><code>thisWeekNotDoneYet</code> is still red after you put the line back:</strong> compare that line in <code>StreakCalculator</code> to yesterday&#39;s page, character by character.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>./mvnw test</code> → 12 tests, 0 failures</li>
+<li><input disabled="" type="checkbox"> Your real goals are still there afterwards (<code>curl localhost:8080/api/goals</code>)</li>
+<li><input disabled="" type="checkbox"> Break the streak rule → a test goes red</li>
+<li><input disabled="" type="checkbox"> Fix it → green again</li>
+</ul>
+<p><strong>That&#39;s Week 2!</strong> You have a real backend: an API, a cloud database, streak logic, and tests that prove it works. Next week, we add AI. 🎄</p>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../10-streaks-and-progress/">← DAY 10</a><a id="next" href="../12-how-llms-work/" hidden>DAY 12 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 11;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
