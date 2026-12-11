@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 12: How LLMs work · Techmas 2026</title>
+  <meta name="description" content="A large language model (LLM) does one thing, over and over: it guesses the next word. Chat, milestones and coaching are all built on that one trick.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/12-how-llms-work/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 12: How LLMs work · Techmas 2026">
+  <meta property="og:description" content="A large language model (LLM) does one thing, over and over: it guesses the next word. Chat, milestones and coaching are all built on that one trick.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/12-how-llms-work/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 12: How LLMs work","description":"A large language model (LLM) does one thing, over and over: it guesses the next word. Chat, milestones and coaching are all built on that one trick.","url":"https://codebysophy.github.io/techmas-2026/day/12-how-llms-work/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":12,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 12: How LLMs work","item":"https://codebysophy.github.io/techmas-2026/day/12-how-llms-work/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 12 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>How LLMs work</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> a large language model (<strong>LLM</strong>) does one thing, over and over: it guesses the next word. Chat, milestones and coaching are all built on that one trick.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHY LEARN THIS BEFORE WRITING CODE?</h2>
+<p>This week the app gets an AI coach. Once you know what&#39;s happening inside the model, you&#39;ll know why it sometimes makes things up, why the same question gets different answers, and how to write prompts that work.</p>
+<p>No code today. Just the ideas, and one experiment in OCI&#39;s Playground.</p>
+<h2>THE ONE TRICK: GUESS THE NEXT WORD</h2>
+<p>Give a model the start of a sentence and it works out how likely every possible next word is:</p>
+<pre><code>&quot;I want to run a half ___&quot;
+
+   marathon   92%
+   mile        3%
+   hour        1%
+   ...
+</code></pre>
+<p>It picks one, adds it to the end, and guesses again with the longer sentence. A whole answer is hundreds of guesses in a row.</p>
+<p>It learned those percentages by reading an enormous amount of text. <strong>It doesn&#39;t look anything up.</strong> It writes whatever <em>sounds</em> most likely, and most of the time that&#39;s also true. When it isn&#39;t, you get an answer that sounds just as confident and is simply wrong. That&#39;s called a <strong>hallucination</strong>.</p>
+<h2>FOUR WORDS YOU&#39;LL SEE ALL WEEK</h2>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it means</th>
+<th>Where we use it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Token</strong></td>
+<td>A chunk of a word. &quot;Marathon&quot; might be 2 tokens. Models read, write and charge by the token</td>
+<td>Day 13</td>
+</tr>
+<tr>
+<td><strong>Prompt</strong></td>
+<td>Everything you send the model: your instructions plus the user&#39;s text</td>
+<td>Day 14</td>
+</tr>
+<tr>
+<td><strong>Temperature</strong></td>
+<td>How adventurous the guesses are. Low: it almost always picks the most likely word. High: it takes more chances</td>
+<td>Day 14</td>
+</tr>
+<tr>
+<td><strong>Context window</strong></td>
+<td>How much text the model can read at once. Anything outside it, it can&#39;t see</td>
+<td>Day 16</td>
+</tr>
+</tbody></table>
+<p>A prompt usually has two parts:</p>
+<ul>
+<li>The <strong>system prompt</strong> is the rules: <em>&quot;You&#39;re a goal coach. Keep it to two sentences.&quot;</em></li>
+<li>The <strong>user prompt</strong> is the request: <em>&quot;Break &#39;run a half marathon&#39; into monthly steps.&quot;</em></li>
+</ul>
+<h2>THE MODEL HAS NO MEMORY</h2>
+<p>Every request starts from zero. The model doesn&#39;t remember your last question, your goal, or your streak. Text goes in, text comes out, and nothing is kept.</p>
+<p>So how does a chat app remember what you said three messages ago? <strong>The app keeps the conversation and sends all of it again, every time.</strong> When you send your third message, the model actually receives this:</p>
+<pre><code>System:    You&#39;re a helpful running coach.
+User:      I want to run a half marathon.
+Assistant: Great goal! How much do you run now?
+User:      About 5k twice a week.
+Assistant: Nice base. We can build from there.
+User:      So what should I do this month?     ← the only new part
+</code></pre>
+<p>It reads the whole thing from the top, then guesses what comes next. It &quot;remembers&quot; the half marathon only because it&#39;s right there in the text it was just given.</p>
+<p>That explains a few things you&#39;ve probably noticed:</p>
+<ul>
+<li><strong>Long chats cost more.</strong> Every message re-sends the whole history, and you pay per token.</li>
+<li><strong>Very long chats forget the beginning.</strong> Once the history is bigger than the context window, the app has to drop or summarize the oldest messages.</li>
+<li><strong>&quot;Memory&quot; features are the same trick.</strong> When a chat app remembers you&#39;re vegetarian, it saved that fact in a database and quietly adds it to your next prompt. The model itself learned nothing.</li>
+</ul>
+<p>So there <em>are</em> databases that remember things about you: stored chats, memory features, files. They just sit <strong>next to</strong> the model, not inside it. Something always has to fetch the right pieces and put them in the prompt.</p>
+<p>That&#39;s exactly what our app will do. If the coach is going to know you&#39;re on a 3-week streak, our backend has to look it up and put it in the prompt, every time. That&#39;s Day 16.</p>
+<h3>WHEN THE CONTEXT FILLS UP</h3>
+<p>Everything the model reads in one request (the rules, the whole conversation, any saved facts, your new message) is its <strong>context</strong>. The <strong>context window</strong> is the most it can read at once. It&#39;s big, often hundreds of pages of text, but a long enough chat still fills it.</p>
+<p>When that happens, the app has two choices:</p>
+<ul>
+<li><strong>Drop the oldest messages.</strong> The model never sees them again, so it can contradict something you said at the start.</li>
+<li><strong>Summarize them.</strong> The app asks the model to boil the old part down to a short summary, then sends the summary in place of the full history.</li>
+</ul>
+<pre><code>Before:  [rules] [message 1] [message 2] ... [message 300] [new message]   ← too big
+
+After:   [rules] [summary of messages 1–250] [messages 251–300] [new message]
+</code></pre>
+<p>A summary keeps the gist but loses the details. If you mentioned an exact number or file name early on, it only survives if the summary kept it. That&#39;s why a very long chat can suddenly &quot;forget&quot; something specific: it was summarized away.</p>
+<h2>ONE MORE IDEA: MEANING AS NUMBERS</h2>
+<p>There&#39;s a second kind of model we&#39;ll use this week. An <strong>embedding model</strong> doesn&#39;t write anything. It turns a piece of text into a long list of numbers, called an <strong>embedding</strong>.</p>
+<p>The useful part: texts that <em>mean</em> similar things get similar numbers, even when they share no words. &quot;Felt burnt out&quot; and &quot;exhausted, skipped two runs&quot; end up close together. &quot;Ran my fastest 5k&quot; ends up far away.</p>
+<p>If you squash those numbers down to two and plot each sentence as a dot, they group by meaning:</p>
+<svg viewBox="0 0 640 380" role="img" aria-label="Scatter plot: the three tired sentences cluster together on the left, the two good-run sentences cluster together on the right, and 'Bought new running shoes' sits on its own at the bottom" style="width:100%;max-width:640px;height:auto;display:block;margin:1.5em auto;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif">
+<rect x="50" y="20" width="570" height="300" fill="#fbf7f2" stroke="#e7d6cf"/>
+<g stroke="#e7d6cf" stroke-width="1"><line x1="164" y1="20" x2="164" y2="320"/><line x1="278" y1="20" x2="278" y2="320"/><line x1="392" y1="20" x2="392" y2="320"/><line x1="506" y1="20" x2="506" y2="320"/><line x1="50" y1="95" x2="620" y2="95"/><line x1="50" y1="170" x2="620" y2="170"/><line x1="50" y1="245" x2="620" y2="245"/></g>
+<ellipse cx="188" cy="120" rx="134" ry="64" fill="#6e0e1e" fill-opacity="0.06" stroke="#6e0e1e" stroke-dasharray="5 4"/>
+<text x="60" y="44" font-size="12" font-weight="700" fill="#6e0e1e" letter-spacing="1">TIRED WEEKS</text>
+<ellipse cx="484" cy="110" rx="132" ry="54" fill="#c2577a" fill-opacity="0.08" stroke="#c2577a" stroke-dasharray="5 4"/>
+<text x="608" y="44" text-anchor="end" font-size="12" font-weight="700" fill="#c2577a" letter-spacing="1">GOOD RUNS</text>
+<g font-size="13" fill="#4a0a14">
+<circle cx="96" cy="92" r="7" fill="#6e0e1e"/><text x="108" y="96">Felt burnt out this week</text>
+<circle cx="118" cy="124" r="7" fill="#6e0e1e"/><text x="130" y="128">Exhausted, skipped two runs</text>
+<circle cx="102" cy="152" r="7" fill="#6e0e1e"/><text x="114" y="156">Too tired to train</text>
+<circle cx="404" cy="94" r="7" fill="#c2577a"/><text x="416" y="98">Ran my fastest 5k ever</text>
+<circle cx="372" cy="126" r="7" fill="#c2577a"/><text x="384" y="130">New personal best on the long run</text>
+<circle cx="350" cy="272" r="7" fill="#8a5a64"/><text x="362" y="276">Bought new running shoes</text>
+</g>
+<text x="335" y="345" font-size="12" fill="#8a5a64" text-anchor="middle">Each dot is one sentence. Closer together = more similar meaning.</text>
+<text x="335" y="365" font-size="11" fill="#8a5a64" text-anchor="middle" font-style="italic">An illustration: real embeddings have hundreds of numbers, squashed down to two here.</text>
+</svg>
+
+<p>Nobody tells the model which sentences go together. It works that out from what they mean. That&#39;s how the app will search check-ins by meaning on Day 15.</p>
+<h2>TRY IT: THE CHAT PLAYGROUND</h2>
+<p>The <strong>Playground</strong> is a page in the OCI Console where you can talk to the models directly, without writing code.</p>
+<ol>
+<li><p>Sign in to OCI. Check the region at the top right is your home region from Day 5.</p>
+</li>
+<li><p>Open the ☰ menu → <strong>Analytics &amp; AI</strong> → under <strong>AI Services</strong>, <strong>Generative AI</strong>.</p>
+</li>
+<li><p>Click <strong>Go to playground</strong>, then <strong>Chat</strong>.</p>
+</li>
+<li><p>Set <strong>Compartment</strong> to <code>goal_tracker_2027</code>, and in the <strong>Model</strong> list pick <code>cohere.command-a-03-2025</code> (not the <code>vision</code> one, which is for images).</p>
+</li>
+<li><p>Type this and click <strong>Submit</strong>:</p>
+<pre><code>Give my 2027 goal &quot;run a half marathon&quot; a fun one-line motto
+</code></pre>
+</li>
+<li><p>Click <strong>Clear chat</strong> and submit the same prompt again. Do it once more. Three tries, probably three different mottos. The model isn&#39;t looking up one right answer, it&#39;s picking from likely words, and at the default <strong>Temperature</strong> of <code>1</code> it takes chances.</p>
+</li>
+<li><p>Click the ⚙️ gear (top right) to open the parameters and set <strong>Temperature</strong> to <code>0</code>. Clear the chat and submit three more times. Now you get the same motto (or very nearly) every time.</p>
+</li>
+</ol>
+<p>Which one is better depends on the job. For a motto or a pep talk, variety is nice. For milestones the app has to save, we want steady answers, so on Day 14 we&#39;ll turn the temperature down.</p>
+<p>Before you leave, click <strong>View code</strong>. That&#39;s the same request written as a program. Tomorrow our Spring Boot app sends it.</p>
+<p><strong>About cost:</strong> the Playground isn&#39;t free, it&#39;s pay-per-use like the rest of Generative AI (Day 5&#39;s honest part). A few tries like these cost a fraction of a cent, and your budget alert is watching.</p>
+<h2>INTERVIEW BONUS</h2>
+<p><strong>&quot;What&#39;s a hallucination, and how would you reduce it?&quot;</strong> A hallucination is the model confidently saying something false, because it writes what sounds likely, not what it has checked. To reduce it: put the facts it needs in the prompt, ask for a fixed format, and check the answer in code before you use it. We do all three this week.</p>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> You can explain &quot;it guesses the next word&quot; to a friend</li>
+<li><input disabled="" type="checkbox"> You ran the motto prompt in the Chat playground and got different mottos</li>
+<li><input disabled="" type="checkbox"> At temperature 0, the answers settled down</li>
+<li><input disabled="" type="checkbox"> You can explain why &quot;felt burnt out&quot; and &quot;exhausted, skipped two runs&quot; would get similar numbers</li>
+</ul>
+<p>Tomorrow: the same request, sent from Java.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../11-testing-with-junit/">← DAY 11</a><a id="next" href="../13-java-oci-generative-ai/" hidden>DAY 13 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 12;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
