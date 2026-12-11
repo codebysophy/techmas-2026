@@ -28,7 +28,7 @@
 </article>
       <aside class="video" id="video"><div class="player"><iframe src="https://www.youtube.com/embed/_EdBXelBYTg" title="Day 9 video: Connect a real database" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><a href="https://youtube.com/shorts/_EdBXelBYTg" target="_blank" rel="noopener">▶ WATCH TODAY'S VIDEO</a></aside>
       <article id="content"><h2>WHY MOVE?</h2>
-<p>H2 lives in a file next to your app. That&#39;s great for building and terrible for real life: when the app moves to a server on Day 21, that file doesn&#39;t come with it, and nobody backs it up.</p>
+<p>H2 lives in a file next to your app. That&#39;s great for building and terrible for real life: when the app moves to a server on Day 20, that file doesn&#39;t come with it, and nobody backs it up.</p>
 <p>A <strong>cloud database</strong> runs on its own computer in a data center, separate from the app. It gets backed up, it keeps running when your laptop is closed, and any copy of your app can reach it over the internet. <strong>Autonomous</strong> means Oracle handles the boring parts (patching, tuning, backups) for you.</p>
 <h2>THE TRICK: PROFILES</h2>
 <p>We&#39;re not deleting H2. We keep it for quick local work and for tests, and add a second set of settings called a <strong>profile</strong>. A profile is a named group of settings that Spring only uses when you ask for it by name:</p>
@@ -45,7 +45,7 @@
 <li><strong>Download the wallet</strong>: the files that let the app find the database and prove it&#39;s allowed in</li>
 <li><strong>Make a user for the app</strong>, so it doesn&#39;t log in as the administrator</li>
 <li><strong>Add the Oracle driver</strong>, so Java can speak to an Oracle database</li>
-<li><strong>Add the profile</strong>: the settings file that points at Oracle</li>
+<li><strong>Add the profile</strong>: the settings file that points at Oracle, with your password in a separate file that Git ignores</li>
 <li><strong>Run it against Oracle</strong> and see your goal in the cloud</li>
 </ol>
 <h2>1. CREATE THE DATABASE</h2>
@@ -98,7 +98,7 @@
 <li><strong>The quota</strong> lets it use storage space. Without it, <code>local_dev</code> could create a table but not put a single row in it.</li>
 </ul>
 <p>A <strong>role</strong> is a named bundle of permissions, so we tick two boxes instead of handing them out one at a time. Everything <code>local_dev</code> creates belongs to <code>local_dev</code>. It can&#39;t see other users&#39; data, create other users, or change the database&#39;s settings.</p>
-<p>Save this password in your password manager too. You&#39;ll need it in step 6.</p>
+<p>Save this password in your password manager too. You&#39;ll need it in step 5.</p>
 <h2>4. ADD THE ORACLE DRIVER</h2>
 <p>Every database speaks to programs in its own way. A <strong>driver</strong> is the translator between Java and one particular database. H2&#39;s driver came along with H2 yesterday. Oracle&#39;s is a separate library, so we add it.</p>
 <p>In <code>pom.xml</code>, inside <code>&lt;dependencies&gt;</code>:</p>
@@ -121,24 +121,31 @@
 <p><strong>Don&#39;t remove anything.</strong> The H2 dependencies stay exactly as they are, <code>runtime</code> and all. Both databases&#39; libraries sit in the project side by side, and the profile decides which one the app connects to.</p>
 <h2>5. ADD THE PROFILE</h2>
 <p>This is the second set of settings from the top of the page. It lives in its own file, and Spring finds it by its name: a file called <code>application-oracle.yaml</code> <em>is</em> the <code>oracle</code> profile.</p>
-<p><strong>First, tell Git to skip the file.</strong> It&#39;s going to hold your database password, so it must never reach GitHub. Do this before the file exists. Open <code>.gitignore</code> and add this at the bottom:</p>
-<pre><code>application-oracle.yaml
+<p>The profile needs your database password, and the password must never reach GitHub. So it goes in a small file of its own that Git ignores, and the profile only refers to it by name.</p>
+<p><strong>First, tell Git to skip the password file.</strong> Do this before the file exists. Open <code>.gitignore</code> and add this at the bottom:</p>
+<pre><code>### Local settings: passwords and IDs, never commit them ###
+local.properties
 </code></pre>
-<p><strong>Then make the file.</strong> Right-click <code>src/main/resources</code> → <strong>New File</strong> → <code>application-oracle.yaml</code>, so it sits next to <code>application.yaml</code>, and paste:</p>
+<p><strong>Then save your password in it.</strong> In the <code>goal-tracker</code> folder (next to <code>pom.xml</code>), create a file called <code>local.properties</code> with one line, using the password you gave <code>local_dev</code> in step 3:</p>
+<pre><code>DB_PASSWORD=the local_dev password
+</code></pre>
+<p>No quotes around it. In VS Code&#39;s file explorer, the file&#39;s name should now be greyed out. That&#39;s how you can tell Git is ignoring it.</p>
+<p><strong>Then make the profile.</strong> Right-click <code>src/main/resources</code> → <strong>New File</strong> → <code>application-oracle.yaml</code>, so it sits next to <code>application.yaml</code>, and paste:</p>
 <pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">import:</span> <span class="hljs-string">optional:file:local.properties</span>
   <span class="hljs-attr">datasource:</span>
     <span class="hljs-attr">url:</span> <span class="hljs-string">jdbc:oracle:thin:@goals_low?TNS_ADMIN=${user.home}/wallets/goals</span>
     <span class="hljs-attr">username:</span> <span class="hljs-string">LOCAL_DEV</span>
-    <span class="hljs-attr">password:</span> <span class="hljs-string">&#x27;the local_dev password&#x27;</span>
+    <span class="hljs-attr">password:</span> <span class="hljs-string">${DB_PASSWORD}</span>
   <span class="hljs-attr">h2:</span>
     <span class="hljs-attr">console:</span>
       <span class="hljs-attr">enabled:</span> <span class="hljs-literal">false</span></code></pre>
-<p>Two lines to make your own:</p>
 <ul>
-<li><strong><code>password</code></strong>: the one you gave <code>local_dev</code> in step 3, inside the single quotes.</li>
+<li><strong><code>import: optional:file:local.properties</code></strong> reads your <code>local.properties</code> when the <code>oracle</code> profile is on. <code>optional:</code> means the app still starts if the file isn&#39;t there.</li>
+<li><strong><code>password: ${DB_PASSWORD}</code></strong> means &quot;fill this in from <code>DB_PASSWORD</code>&quot;, which comes from <code>local.properties</code>. The password itself is never in this file, so this file is safe to commit. Later, when the app runs on a server, <code>DB_PASSWORD</code> will come from the server&#39;s settings instead, and this file won&#39;t change.</li>
 <li><strong><code>url</code></strong>: the part after <code>TNS_ADMIN=</code> is the folder you unzipped the wallet into. <code>${user.home}</code> means your home folder, so on Mac and Linux this already points at <code>~/wallets/goals</code>. On Windows, replace it with the full path, written with forward slashes: <code>TNS_ADMIN=C:/wallets/goals</code>.</li>
 </ul>
-<p>In VS Code&#39;s file explorer the file&#39;s name should now be greyed out. That&#39;s how you can tell Git is ignoring it. It&#39;s also why this is the one file from today that isn&#39;t in the series repo.</p>
 <p><strong>How the two files work together.</strong> When the <code>oracle</code> profile is on, Spring reads <code>application.yaml</code> first and then this file on top of it. Anything this file sets replaces the setting with the same name. Everything else stays as it was. So we only list what&#39;s different:</p>
 <ul>
 <li><code>datasource</code> → <code>url</code> now points at Oracle instead of the H2 file.</li>
@@ -181,7 +188,7 @@
 <h2>IF IT DOESN&#39;T WORK</h2>
 <ul>
 <li><strong><code>ORA-12263 … tnsnames.ora</code>:</strong> the folder after <code>TNS_ADMIN=</code> in <code>application-oracle.yaml</code> is wrong. It should be the folder that <em>contains</em> <code>tnsnames.ora</code>.</li>
-<li><strong><code>ORA-01017 invalid username/password</code>:</strong> check the <code>password</code> in <code>application-oracle.yaml</code>, and that you created the <code>local_dev</code> user in step 3.</li>
+<li><strong><code>ORA-01017 invalid credential or not authorized</code>:</strong> check <code>DB_PASSWORD</code> in <code>local.properties</code>, and that you created the <code>local_dev</code> user in step 3. You get the same error when the app doesn&#39;t find the password at all: <code>local.properties</code> has to be in the <code>goal-tracker</code> folder, next to <code>pom.xml</code>, with the line spelled exactly <code>DB_PASSWORD=...</code>.</li>
 <li><strong>It works, but your goal isn&#39;t in Oracle:</strong> the profile isn&#39;t on, so the app saved it to H2. Look for the <code>profile is active</code> line in the startup output.</li>
 <li><strong>It hangs, then times out:</strong> your network may block port 1522. Try another network, or check <strong>Network access</strong> on the database.</li>
 <li><strong>Database shows &quot;Stopped&quot;:</strong> Always Free databases stop after 7 days without use. Click <strong>Start</strong>.</li>
@@ -191,7 +198,7 @@
 <li><input disabled="" type="checkbox"> An Always Free Autonomous Database called <code>goals</code></li>
 <li><input disabled="" type="checkbox"> Wallet unzipped <strong>outside</strong> your project</li>
 <li><input disabled="" type="checkbox"> A <code>local_dev</code> user</li>
-<li><input disabled="" type="checkbox"> <code>application-oracle.yaml</code> is in <code>.gitignore</code></li>
+<li><input disabled="" type="checkbox"> Your password in <code>local.properties</code>, and <code>local.properties</code> in <code>.gitignore</code></li>
 <li><input disabled="" type="checkbox"> The app runs with the <code>oracle</code> profile and your goal shows up in Database Actions</li>
 </ul>
 <p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
