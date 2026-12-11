@@ -42,7 +42,7 @@ Create a folder called `.oci` in your **home folder** (`~/.oci` on Mac/Linux, `C
 
 **Why there?** The app looks in `~/.oci` by default, and because it's outside the project it can never be committed by accident. **Never put this key in your project folder.**
 
-**This is for local/dev only.** The key lets the app run on your own machine. When we deploy on Day 21, the server gets access to AI without a key file.
+**This is for local/dev only.** The key lets the app run on your own machine. When we deploy on Day 20, the server gets access to AI without a key file.
 
 ### Find your compartment's OCID
 
@@ -52,20 +52,16 @@ APIs don't use the name, they use the **OCID** (Oracle Cloud ID), a long unique 
 
 ☰ Menu → **Identity & Security** → **Compartments** → `goal_tracker_2027` → **Copy** next to OCID.
 
-Now save it in your project. In the `goal-tracker` folder (next to `pom.xml`), create a file called `local.properties` with one line, pasting your OCID in place of `<your-ocid>`:
+Now save it in your project, in the same `local.properties` file as your database password from Day 9. Open it (it's in the `goal-tracker` folder, next to `pom.xml`) and add a second line, pasting your OCID in place of `<your-ocid>`:
 
 ```
+DB_PASSWORD=the local_dev password
 OCI_COMPARTMENT_ID=<your-ocid>
 ```
 
-Then add `local.properties` to `.gitignore`, so it never gets committed:
+It's already in `.gitignore`, so the OCID never gets committed either. (Skipped Oracle on Day 9? Then create `local.properties` with just the `OCI_COMPARTMENT_ID` line, and add `local.properties` to `.gitignore`.)
 
-```
-### Local settings ###
-local.properties
-```
-
-In step 3 we'll tell the app to read this file when it starts.
+In step 3 we'll tell the `ai` profile to read this file when it starts.
 
 ## 2. ADD THE DEPENDENCIES
 
@@ -148,7 +144,7 @@ spring:
 
 Two lines to know:
 
-- **`import: optional:file:local.properties`** also reads the `local.properties` file from step 1. `optional:` means the app still starts if the file isn't there.
+- **`import: optional:file:local.properties`** reads the `local.properties` file from step 1, the same way the `oracle` profile does. `optional:` means the app still starts if the file isn't there.
 - **`${OCI_COMPARTMENT_ID}`** means "fill this in from `OCI_COMPARTMENT_ID`", which now comes from your `local.properties`. Your OCID stays out of this file, so it's safe to commit.
 
 - **`max-tokens: 1000`** is the longest answer the model may give. Leave it out and OCI's default is about 20 tokens, so answers stop mid-sentence. 1000 is plenty, including tomorrow's 12 milestones.
@@ -323,7 +319,7 @@ The same curl now gets:
 ## ✅ CHECKPOINT
 
 - [ ] `~/.oci/config` and your key, outside the project
-- [ ] Your compartment OCID in `local.properties`, and `local.properties` in `.gitignore`
+- [ ] Your compartment OCID in `local.properties`, next to your database password
 - [ ] `./mvnw test` still green with AI off
 - [ ] `/api/ai/ask` answers with the `ai` profile on, and says 503 without it
 

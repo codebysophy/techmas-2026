@@ -4,7 +4,7 @@
 
 ## WHY MOVE?
 
-H2 lives in a file next to your app. That's great for building and terrible for real life: when the app moves to a server on Day 21, that file doesn't come with it, and nobody backs it up.
+H2 lives in a file next to your app. That's great for building and terrible for real life: when the app moves to a server on Day 20, that file doesn't come with it, and nobody backs it up.
 
 A **cloud database** runs on its own computer in a data center, separate from the app. It gets backed up, it keeps running when your laptop is closed, and any copy of your app can reach it over the internet. **Autonomous** means Oracle handles the boring parts (patching, tuning, backups) for you.
 
@@ -27,7 +27,7 @@ Most of today happens in the OCI Console, not in the editor. Six steps:
 2. **Download the wallet**: the files that let the app find the database and prove it's allowed in
 3. **Make a user for the app**, so it doesn't log in as the administrator
 4. **Add the Oracle driver**, so Java can speak to an Oracle database
-5. **Add the profile**: the settings file that points at Oracle
+5. **Add the profile**: the settings file that points at Oracle, with your password in a separate file that Git ignores
 6. **Run it against Oracle** and see your goal in the cloud
 
 ## 1. CREATE THE DATABASE
@@ -88,7 +88,7 @@ What we just gave it:
 
 A **role** is a named bundle of permissions, so we tick two boxes instead of handing them out one at a time. Everything `local_dev` creates belongs to `local_dev`. It can't see other users' data, create other users, or change the database's settings.
 
-Save this password in your password manager too. You'll need it in step 6.
+Save this password in your password manager too. You'll need it in step 5.
 
 ## 4. ADD THE ORACLE DRIVER
 
@@ -122,31 +122,41 @@ Both are `runtime`, like H2 yesterday, and for the same reason: the app needs th
 
 This is the second set of settings from the top of the page. It lives in its own file, and Spring finds it by its name: a file called `application-oracle.yaml` *is* the `oracle` profile.
 
-**First, tell Git to skip the file.** It's going to hold your database password, so it must never reach GitHub. Do this before the file exists. Open `.gitignore` and add this at the bottom:
+The profile needs your database password, and the password must never reach GitHub. So it goes in a small file of its own that Git ignores, and the profile only refers to it by name.
+
+**First, tell Git to skip the password file.** Do this before the file exists. Open `.gitignore` and add this at the bottom:
 
 ```
-application-oracle.yaml
+### Local settings: passwords and IDs, never commit them ###
+local.properties
 ```
 
-**Then make the file.** Right-click `src/main/resources` → **New File** → `application-oracle.yaml`, so it sits next to `application.yaml`, and paste:
+**Then save your password in it.** In the `goal-tracker` folder (next to `pom.xml`), create a file called `local.properties` with one line, using the password you gave `local_dev` in step 3:
+
+```
+DB_PASSWORD=the local_dev password
+```
+
+No quotes around it. In VS Code's file explorer, the file's name should now be greyed out. That's how you can tell Git is ignoring it.
+
+**Then make the profile.** Right-click `src/main/resources` → **New File** → `application-oracle.yaml`, so it sits next to `application.yaml`, and paste:
 
 ```yaml
 spring:
+  config:
+    import: optional:file:local.properties
   datasource:
     url: jdbc:oracle:thin:@goals_low?TNS_ADMIN=${user.home}/wallets/goals
     username: LOCAL_DEV
-    password: 'the local_dev password'
+    password: ${DB_PASSWORD}
   h2:
     console:
       enabled: false
 ```
 
-Two lines to make your own:
-
-- **`password`**: the one you gave `local_dev` in step 3, inside the single quotes.
+- **`import: optional:file:local.properties`** reads your `local.properties` when the `oracle` profile is on. `optional:` means the app still starts if the file isn't there.
+- **`password: ${DB_PASSWORD}`** means "fill this in from `DB_PASSWORD`", which comes from `local.properties`. The password itself is never in this file, so this file is safe to commit. Later, when the app runs on a server, `DB_PASSWORD` will come from the server's settings instead, and this file won't change.
 - **`url`**: the part after `TNS_ADMIN=` is the folder you unzipped the wallet into. `${user.home}` means your home folder, so on Mac and Linux this already points at `~/wallets/goals`. On Windows, replace it with the full path, written with forward slashes: `TNS_ADMIN=C:/wallets/goals`.
-
-In VS Code's file explorer the file's name should now be greyed out. That's how you can tell Git is ignoring it. It's also why this is the one file from today that isn't in the series repo.
 
 **How the two files work together.** When the `oracle` profile is on, Spring reads `application.yaml` first and then this file on top of it. Anything this file sets replaces the setting with the same name. Everything else stays as it was. So we only list what's different:
 
@@ -221,7 +231,7 @@ And the claim from the top of the page held: the same curl, the same API, the sa
 ## IF IT DOESN'T WORK
 
 - **`ORA-12263 … tnsnames.ora`:** the folder after `TNS_ADMIN=` in `application-oracle.yaml` is wrong. It should be the folder that *contains* `tnsnames.ora`.
-- **`ORA-01017 invalid username/password`:** check the `password` in `application-oracle.yaml`, and that you created the `local_dev` user in step 3.
+- **`ORA-01017 invalid credential or not authorized`:** check `DB_PASSWORD` in `local.properties`, and that you created the `local_dev` user in step 3. You get the same error when the app doesn't find the password at all: `local.properties` has to be in the `goal-tracker` folder, next to `pom.xml`, with the line spelled exactly `DB_PASSWORD=...`.
 - **It works, but your goal isn't in Oracle:** the profile isn't on, so the app saved it to H2. Look for the `profile is active` line in the startup output.
 - **It hangs, then times out:** your network may block port 1522. Try another network, or check **Network access** on the database.
 - **Database shows "Stopped":** Always Free databases stop after 7 days without use. Click **Start**.
@@ -231,7 +241,7 @@ And the claim from the top of the page held: the same curl, the same API, the sa
 - [ ] An Always Free Autonomous Database called `goals`
 - [ ] Wallet unzipped **outside** your project
 - [ ] A `local_dev` user
-- [ ] `application-oracle.yaml` is in `.gitignore`
+- [ ] Your password in `local.properties`, and `local.properties` in `.gitignore`
 - [ ] The app runs with the `oracle` profile and your goal shows up in Database Actions
 
 **Stuck?** Compare yours with the code in [the repo]({{REPO}}).
