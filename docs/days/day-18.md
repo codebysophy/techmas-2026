@@ -766,4 +766,4 @@ This only works at home, on your own Wi-Fi, and only while your laptop is runnin
 
 **Stuck?** Compare yours with the code in [the repo]({{REPO}}).
 
-Tomorrow: secrets, and how we'll keep the app private.
+Tomorrow: Docker, packing the app so it runs the same anywhere.
