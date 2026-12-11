@@ -2,4 +2,6 @@
 .DS_Store
 # private: video scripts
 scripts/
+# private: carousel slides
+carousels/
 .github/node_modules/

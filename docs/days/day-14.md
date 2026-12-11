@@ -674,7 +674,7 @@ Now try two goals that make it harder. Create each one, then plan it:
 
 When we tried them, "Be better" got 12 sensible but generic self-help steps: a gratitude journal, a fitness challenge, an online course. And the cat? A confident, perfectly formatted year of cat tax training. Both passed every check, because our checks only look at the **shape** of the answer, not whether it makes sense. The model never said "that goal is too vague" or "cats can't do taxes".
 
-That's a real limit of AI features, and the reason for Day 16: **guardrails**.
+That's a real limit of AI features, and the reason for Day 17: **guardrails**.
 
 ## IF IT DOESN'T WORK
 

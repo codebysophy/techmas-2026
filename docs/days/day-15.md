@@ -860,4 +860,4 @@ curl -X DELETE localhost:8080/api/goals/5
 
 **Stuck?** Compare yours with the code in [the repo]({{REPO}}).
 
-Tomorrow: the AI coach, and the guardrails that keep it honest.
+Tomorrow: the AI coach.

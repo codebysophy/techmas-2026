@@ -55,5 +55,4 @@ docs/
 3. Post the YouTube Short with "This is Day N of Techmas" in its description. A GitHub Action (`.github/workflows/update-videos.yml`) checks the channel once a day (2am Pacific) and puts it on the day's page. To add it sooner, go to **Actions → Update videos and pages → Run workflow**. A `v:` set by hand in `days.js` overrides it.
 
 **The app's code lives in its own repo:** [codebysophy/goal-tracker](https://github.com/codebysophy/goal-tracker)
-- `day-XX` branches: code checkpoints, so you can catch up from any day
-- `main`: the finished template
+- `main`: the code so far. New code is added as the days go, so people can compare against it or catch up.

@@ -30,13 +30,12 @@ On Day 25, I'll show you how to swap "goals" for something else (recipes, workou
 | AI | **OCI Generative AI** | Large language models you can call from Java |
 | Hosting | **Oracle Cloud (OCI) Always Free** | A real server, at no cost |
 | Web pages | **Thymeleaf** | HTML pages built right into our Java app |
-| No-code lane | **Select AI** | Ask your data questions in plain English, no code |
 
 Don't worry if none of that means anything yet. Every piece gets its own day.
 
 ## WHO THIS IS FOR
 
-- **Never coded before?** Watch every day. Each one starts with the idea in plain English, and Day 17 is a full no-code day.
+- **Never coded before?** Watch every day. Each one starts with the idea in plain English.
 - **CS student?** Build along. This is the stuff classes usually skip: shipping something real.
 - **Early-career dev?** Build along and pay attention to the "why." Day 24 covers what changes at scale, which is system design interview material.
 

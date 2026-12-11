@@ -24,7 +24,6 @@ The Always Free pieces we'll use:
 | **Compute (Ampere A1 VM)** | The server that runs our Java app |
 | **Autonomous Database** | Where our goals and check-ins live |
 | **Object Storage** | Storing files |
-| **Select AI** (comes with Autonomous DB) | Asking your data questions in plain English on Day 17 |
 
 Check the [current Always Free list](https://www.oracle.com/cloud/free/) for exact limits. They change from time to time.
 
