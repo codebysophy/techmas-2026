@@ -5,3 +5,5 @@ scripts/
 # private: carousel slides
 carousels/
 .github/node_modules/
+# private: video work files
+video/
