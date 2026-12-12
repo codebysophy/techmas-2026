@@ -24,9 +24,9 @@ Here are the stories for our goal tracker. Everything we build this month maps b
 | 2 | As a user, I want **AI to break my goal into milestones** so that it feels less overwhelming | Day 13–14 |
 | 3 | As a user, I want to **check in weekly** so that I stay accountable | Day 8–9 |
 | 4 | As a user, I want to **see my streak and progress** so that I stay motivated | Day 10 |
-| 5 | As a user, I want **a weekly nudge from an AI coach** so that I know what to do next | Day 14–16 |
+| 5 | As a user, I want **a weekly nudge from an AI coach** so that I know what to do next | Day 16–17 |
 | 6 | As a user, I want to **search my past check-ins** so that I can spot patterns | Day 15 |
-| 7 | As a user, I want **my goals to be private** so that only I can see them | Days 19 and 21 |
+| 7 | As a user, I want **my goals to be private** so that only I can see them | Day 21 |
 | 8 | As a user, I want to **use it from any device** so that I can check in anywhere | Day 18–21 |
 
 **MVP (Minimum Viable Product)** = the smallest version that's still useful. For us that's stories **1, 3 and 4**. Spec those first.

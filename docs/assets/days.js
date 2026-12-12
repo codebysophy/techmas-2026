@@ -28,7 +28,7 @@ const TECHMAS = {
     { t: "Web pages with Thymeleaf", w: 4 },
     { t: "Docker", w: 4 },
     { t: "Deploy to OCI", w: 4 },
-    { t: "Online with Cloudflare", w: 4 },
+    { t: "Online with Tailscale", w: 4 },
     { t: "CI/CD", w: 4 },
     { t: "Logging & monitoring", w: 4 },
     { t: "What changes at scale", w: 4 },

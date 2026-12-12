@@ -12,13 +12,13 @@ A goal tracker for 2027. You'll be able to:
 - **Track streaks and progress**, to see how far along you are
 - **Get a weekly nudge from your AI coach**: "You're behind on X. Here's one small step for this week."
 
-And on Day 25, it'll be **live on a real URL** that you can send to anyone.
+And by Day 21, it'll be **running in the cloud**, on your phone, from anywhere, and private to you.
 
 ## THE SECRET
 
-The goal tracker is just our example. Underneath it is a **skeleton**: login, a database, an API, an AI connection, and a deploy pipeline. Almost every app you'll ever build needs those same pieces.
+The goal tracker is just our example. Underneath it is a **skeleton**: a database, an API, an AI connection, a server in the cloud, and a deploy pipeline. Almost every app you'll ever build needs those same pieces.
 
-On Day 25, I'll show you how to swap "goals" for something else (recipes, workouts, books, clients) and turn it into **your** app in a few minutes.
+On Day 25, I'll show you how to swap "goals" for something else (recipes, workouts, books, clients) and turn it into **your** app.
 
 ## WHAT WE'RE USING
 
