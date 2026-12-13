@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 13: Java + OCI Generative AI · Techmas 2026</title>
+  <meta name="description" content="Today our Spring Boot app sends its first prompt to OCI Generative AI and gets an answer back, using Spring AI, the AI toolkit built for Spring.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/13-java-oci-generative-ai/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 13: Java + OCI Generative AI · Techmas 2026">
+  <meta property="og:description" content="Today our Spring Boot app sends its first prompt to OCI Generative AI and gets an answer back, using Spring AI, the AI toolkit built for Spring.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/13-java-oci-generative-ai/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 13: Java + OCI Generative AI","description":"Today our Spring Boot app sends its first prompt to OCI Generative AI and gets an answer back, using Spring AI, the AI toolkit built for Spring.","url":"https://codebysophy.github.io/techmas-2026/day/13-java-oci-generative-ai/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":13,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 13: Java + OCI Generative AI","item":"https://codebysophy.github.io/techmas-2026/day/13-java-oci-generative-ai/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 13 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Java + OCI Generative AI</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today our Spring Boot app sends its first prompt to OCI Generative AI and gets an answer back, using <strong>Spring AI</strong>, the AI toolkit built for Spring.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>HOW WE&#39;LL TALK TO THE MODEL</h2>
+<p>We use two libraries that work as a pair: <strong>one is the common language, the other is the translator for one cloud.</strong></p>
+<p><strong>Spring AI</strong> is the common language. It gives us the Java types we&#39;ll use all week, and none of them know anything about OCI:</p>
+<ul>
+<li><code>ChatModel</code>: send a prompt, get text back</li>
+<li><code>ChatClient</code>: a friendlier way to build that prompt</li>
+<li><code>EmbeddingModel</code>: text → numbers (Day 15)</li>
+</ul>
+<p><strong>Spring AI Oracle</strong> is Oracle&#39;s translator. It does the OCI-specific work behind those types: it reads your key from <code>~/.oci/config</code>, signs every request, and sends the prompt to OCI Generative AI in the region and with the model you choose.</p>
+<p><strong>What&#39;s the benefit?</strong></p>
+<ul>
+<li>Switching AI provider later means changing a dependency and some settings, not our Java code.</li>
+<li>Tests can swap in a fake <code>ChatModel</code> that never calls OCI (Day 14).</li>
+</ul>
+<p>We switch AI on with a <strong>profile</strong>, like the <code>oracle</code> profile on Day 9. No profile → no AI, and the app works exactly like before.</p>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li><strong>Make an API key</strong> so the app can prove who it is to OCI</li>
+<li><strong>Add three dependencies</strong></li>
+<li><strong>Keep AI off by default</strong>, on in an <code>ai</code> profile</li>
+<li><strong>Ask the model something</strong> from a tiny endpoint</li>
+</ol>
+<h2>1. MAKE AN API KEY</h2>
+<p>In the OCI Console:</p>
+<ol>
+<li>Top right → your profile → <strong>My profile</strong> → <strong>Tokens and keys</strong> (or <strong>API keys</strong>) → <strong>Add API key</strong>.</li>
+<li><strong>Generate API key pair</strong> → <strong>Download private key</strong>.</li>
+<li>Click <strong>Add</strong>. OCI shows a <strong>Configuration file preview</strong>. Copy it.</li>
+</ol>
+<h3>Where the key goes</h3>
+<p>Create a folder called <code>.oci</code> in your <strong>home folder</strong> (<code>~/.oci</code> on Mac/Linux, <code>C:\Users\&lt;you&gt;\.oci</code> on Windows). Put the preview you copied in a file called <code>config</code> inside it, move the downloaded <code>.pem</code> file in too, and point the <code>key_file=</code> line at it.</p>
+<p><strong>Why there?</strong> The app looks in <code>~/.oci</code> by default, and because it&#39;s outside the project it can never be committed by accident. <strong>Never put this key in your project folder.</strong></p>
+<p><strong>This is for local/dev only.</strong> The key lets the app run on your own machine. When we deploy on Day 20, the server gets access to AI without a key file.</p>
+<h3>Find your compartment&#39;s OCID</h3>
+<p>The key says <strong>who</strong> is asking. The app also has to say <strong>where</strong> the request runs: your <code>goal_tracker_2027</code> compartment from Day 5. OCI uses it to check you&#39;re allowed and to track what it costs.</p>
+<p>APIs don&#39;t use the name, they use the <strong>OCID</strong> (Oracle Cloud ID), a long unique ID that starts with <code>ocid1.compartment.</code>.</p>
+<p>☰ Menu → <strong>Identity &amp; Security</strong> → <strong>Compartments</strong> → <code>goal_tracker_2027</code> → <strong>Copy</strong> next to OCID.</p>
+<p>Now save it in your project, in the same <code>local.properties</code> file as your database password from Day 9. Open it (it&#39;s in the <code>goal-tracker</code> folder, next to <code>pom.xml</code>) and add a second line, pasting your OCID in place of <code>&lt;your-ocid&gt;</code>:</p>
+<pre><code>DB_PASSWORD=the local_dev password
+OCI_COMPARTMENT_ID=&lt;your-ocid&gt;
+</code></pre>
+<p>It&#39;s already in <code>.gitignore</code>, so the OCID never gets committed either. (Skipped Oracle on Day 9? Then create <code>local.properties</code> with just the <code>OCI_COMPARTMENT_ID</code> line, and add <code>local.properties</code> to <code>.gitignore</code>.)</p>
+<p>In step 3 we&#39;ll tell the <code>ai</code> profile to read this file when it starts.</p>
+<h2>2. ADD THE DEPENDENCIES</h2>
+<p>Add these to <code>pom.xml</code>, inside <code>&lt;dependencies&gt;</code>:</p>
+<pre><code class="hljs language-xml"><span class="hljs-comment">&lt;!-- Spring AI for OCI Generative AI --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.oracle.spring.ai<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-ai-starter-model-oracle<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>2.0.1<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+<span class="hljs-comment">&lt;!-- ChatClient: the friendly way to send prompts --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.ai<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-ai-client-chat<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>2.0.1<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span>
+<span class="hljs-comment">&lt;!-- How the OCI library sends requests over the internet --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>com.oracle.oci.sdk<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>oci-java-sdk-common-httpclient-jersey3<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>3.89.1<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
+<p>What each one does:</p>
+<ol>
+<li><strong><code>spring-ai-starter-model-oracle</code>:</strong> Spring AI Oracle, the translator from the top of the page. It brings in Spring AI&#39;s <code>ChatModel</code> and <code>EmbeddingModel</code> and connects them to OCI Generative AI.</li>
+<li><strong><code>spring-ai-client-chat</code>:</strong> adds <code>ChatClient</code>, the friendlier way to write prompts. The starter doesn&#39;t include it, so we add it ourselves.</li>
+<li><strong><code>oci-java-sdk-common-httpclient-jersey3</code>:</strong> the part that actually sends requests over the internet. This one&#39;s the surprise: the OCI library needs it but doesn&#39;t bring it in, so without it the app won&#39;t start and says <em>&quot;No http provider available&quot;</em>.</li>
+</ol>
+<p><strong>These versions go together.</strong> <code>2.0.1</code> is the Spring AI Oracle version, and the other two match what it was built with. If you ever upgrade one, upgrade all three.</p>
+<h2>3. AI OFF BY DEFAULT, ON WITH A PROFILE</h2>
+<p>The moment the starter is added, it tries to connect to OCI on every startup, even for tests. So we switch it off in the main settings:</p>
+<p><code>src/main/resources/application.yaml</code>, under <code>spring:</code>:</p>
+<pre><code class="hljs language-yaml">  <span class="hljs-attr">ai:</span>
+    <span class="hljs-attr">model:</span>
+      <span class="hljs-attr">chat:</span> <span class="hljs-string">none</span>
+      <span class="hljs-attr">embedding:</span> <span class="hljs-string">none</span></code></pre>
+<p>And in <code>src/test/resources/application.yaml</code> too (remember: on Day 11 the test file <em>replaces</em> the main one):</p>
+<pre><code class="hljs language-yaml">  <span class="hljs-attr">ai:</span>
+    <span class="hljs-attr">model:</span>
+      <span class="hljs-attr">chat:</span> <span class="hljs-string">none</span>
+      <span class="hljs-attr">embedding:</span> <span class="hljs-string">none</span></code></pre>
+<p>Then a new file, <code>src/main/resources/application-ai.yaml</code>, that switches it on:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">import:</span> <span class="hljs-string">optional:file:local.properties</span>
+  <span class="hljs-attr">ai:</span>
+    <span class="hljs-attr">model:</span>
+      <span class="hljs-attr">chat:</span> <span class="hljs-string">oci-genai</span>
+      <span class="hljs-attr">embedding:</span> <span class="hljs-string">oci-genai</span>
+    <span class="hljs-attr">oci:</span>
+      <span class="hljs-attr">genai:</span>
+        <span class="hljs-attr">authentication-type:</span> <span class="hljs-string">FILE</span>
+        <span class="hljs-attr">profile:</span> <span class="hljs-string">DEFAULT</span>
+        <span class="hljs-attr">region:</span> <span class="hljs-string">us-chicago-1</span>
+        <span class="hljs-attr">chat:</span>
+          <span class="hljs-attr">compartment-id:</span> <span class="hljs-string">${OCI_COMPARTMENT_ID}</span>
+          <span class="hljs-attr">model:</span> <span class="hljs-string">cohere.command-a-03-2025</span>
+          <span class="hljs-attr">max-tokens:</span> <span class="hljs-number">1000</span>
+        <span class="hljs-attr">embedding:</span>
+          <span class="hljs-attr">compartment-id:</span> <span class="hljs-string">${OCI_COMPARTMENT_ID}</span>
+          <span class="hljs-attr">model:</span> <span class="hljs-string">cohere.embed-v4.0</span></code></pre>
+<p>Two lines to know:</p>
+<ul>
+<li><p><strong><code>import: optional:file:local.properties</code></strong> reads the <code>local.properties</code> file from step 1, the same way the <code>oracle</code> profile does. <code>optional:</code> means the app still starts if the file isn&#39;t there.</p>
+</li>
+<li><p><strong><code>${OCI_COMPARTMENT_ID}</code></strong> means &quot;fill this in from <code>OCI_COMPARTMENT_ID</code>&quot;, which now comes from your <code>local.properties</code>. Your OCID stays out of this file, so it&#39;s safe to commit.</p>
+</li>
+<li><p><strong><code>max-tokens: 1000</code></strong> is the longest answer the model may give. Leave it out and OCI&#39;s default is about 20 tokens, so answers stop mid-sentence. 1000 is plenty, including tomorrow&#39;s 12 milestones.</p>
+</li>
+</ul>
+<p>Set <code>region</code> to your home region from Day 5.</p>
+<h2>4. ASK IT SOMETHING</h2>
+<p>A tiny endpoint: <code>GET /api/ai/ask?q=...</code> sends your question to the model and gives back its answer.</p>
+<p>Create <code>src/main/java/com/techmas/goal_tracker/ai/AskController.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.ai;
+
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.client.ChatClient;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.model.ChatModel;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.ObjectProvider;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RequestParam;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+
+<span class="hljs-comment">//   GET /api/ai/ask?q=... → sends your question to the AI model and returns its answer</span>
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">AskController</span> {
+
+    <span class="hljs-comment">// What we send back: the question, and the model&#x27;s answer.</span>
+    <span class="hljs-keyword">record</span> <span class="hljs-title class_">Answer</span><span class="hljs-params">(String question, String answer)</span> {}
+
+    <span class="hljs-comment">// ObjectProvider&lt;ChatModel&gt; means &quot;a ChatModel, IF there is one&quot;.</span>
+    <span class="hljs-comment">// Without the ai profile there&#x27;s no ChatModel, and asking for a plain</span>
+    <span class="hljs-comment">// ChatModel here would stop the whole app from starting.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ObjectProvider&lt;ChatModel&gt; chatModel;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">AskController</span><span class="hljs-params">(ObjectProvider&lt;ChatModel&gt; chatModel)</span> {
+        <span class="hljs-built_in">this</span>.chatModel = chatModel;
+    }
+
+    <span class="hljs-meta">@GetMapping(&quot;/api/ai/ask&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Answer</span> <span class="hljs-title function_">ask</span><span class="hljs-params">(<span class="hljs-meta">@RequestParam</span> String q)</span> {
+        <span class="hljs-comment">// 1. An empty question is our mistake to catch, not the model&#x27;s: 400.</span>
+        <span class="hljs-keyword">if</span> (q.isBlank()) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.BAD_REQUEST, <span class="hljs-string">&quot;q can&#x27;t be empty&quot;</span>);
+        }
+
+        <span class="hljs-comment">// 2. No ChatModel → AI is switched off: 503 Service Unavailable.</span>
+        <span class="hljs-type">ChatModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> chatModel.getIfAvailable();
+        <span class="hljs-keyword">if</span> (model == <span class="hljs-literal">null</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.SERVICE_UNAVAILABLE,
+                    <span class="hljs-string">&quot;AI is switched off: run with the ai profile&quot;</span>);
+        }
+
+        <span class="hljs-comment">// 3. Wrap the model in a ChatClient, send the question, and take the text that comes back.</span>
+        <span class="hljs-type">String</span> <span class="hljs-variable">answer</span> <span class="hljs-operator">=</span> ChatClient.create(model)
+                .prompt()
+                .user(q)
+                .call()
+                .content();
+
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Answer</span>(q, answer);
+    }
+}</code></pre>
+<p><strong>Why <code>ObjectProvider&lt;ChatModel&gt;</code>?</strong> With AI off there is no <code>ChatModel</code>. If the constructor asked for a plain <code>ChatModel</code>, the whole app would refuse to start. <code>ObjectProvider</code> means &quot;one, if there is one&quot;, and <code>getIfAvailable()</code> gives back <code>null</code> when there isn&#39;t, so we can answer <code>503</code> instead.</p>
+<p><strong>What the <code>ChatClient</code> chain does,</strong> one line at a time:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ChatClient.create(model)</code></td>
+<td>Wraps the OCI model in Spring AI&#39;s friendlier API</td>
+</tr>
+<tr>
+<td><code>.prompt()</code></td>
+<td>Starts a new, empty request</td>
+</tr>
+<tr>
+<td><code>.user(q)</code></td>
+<td>Adds your question as the <strong>user message</strong>. Tomorrow we add a <code>.system(...)</code> message with the rules</td>
+</tr>
+<tr>
+<td><code>.call()</code></td>
+<td>Sends it to OCI and waits for the whole answer. The only line that goes over the internet</td>
+</tr>
+<tr>
+<td><code>.content()</code></td>
+<td>Keeps just the answer&#39;s text. Tomorrow we swap this for <code>.entity(...)</code> to get Java records back</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>AI off</th>
+<th>AI on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>?q=Give+me+a+tip</code></td>
+<td><code>503</code> &quot;AI is switched off: run with the ai profile&quot;</td>
+<td><code>200</code> <code>{&quot;question&quot;: ..., &quot;answer&quot;: ...}</code></td>
+</tr>
+<tr>
+<td><code>?q=</code> (empty)</td>
+<td><code>400</code></td>
+<td><code>400</code></td>
+</tr>
+</tbody></table>
+<h3>Test the AI-off case</h3>
+<p>Tests run with AI off, so we can check the <code>503</code> without ever calling OCI. Create <code>src/test/java/com/techmas/goal_tracker/ai/AskApiTest.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.ai;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-comment">// Tests run without the ai profile (AI is off in src/test/resources/application.yaml),</span>
+<span class="hljs-comment">// so these check what happens when there&#x27;s no model. They never call OCI.</span>
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">AskApiTest</span> {
+
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;AI switched off → 503 that says how to turn it on&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">aiOff</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(<span class="hljs-string">&quot;/api/ai/ask&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;Give me one tip&quot;</span>))
+                .andExpect(status().isServiceUnavailable())                                       <span class="hljs-comment">// 503</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.detail&quot;</span>).value(<span class="hljs-string">&quot;AI is switched off: run with the ai profile&quot;</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;empty question → 400&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">emptyQuestion</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(<span class="hljs-string">&quot;/api/ai/ask&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;  &quot;</span>))
+                .andExpect(status().isBadRequest());                                              <span class="hljs-comment">// 400</span>
+    }
+}</code></pre>
+<pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
+<h3>Let&#39;s call it</h3>
+<p>Run it with both profiles (Oracle database + AI):</p>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle,ai</code></pre>
+<pre><code class="hljs language-bash">curl <span class="hljs-string">&quot;localhost:8080/api/ai/ask?q=Give+me+one+tip+for+keeping+a+new+year+goal&quot;</span></code></pre>
+<p>After a few seconds, the model answers:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;question&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Give me one tip for keeping a new year goal&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;answer&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">}</span></code></pre>
+<p>The wording is up to the model, and it picks its words with some randomness: ask twice and you get two different answers.</p>
+<p>Now stop the app and start it <strong>without</strong> <code>ai</code>:</p>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle</code></pre>
+<p>The same curl now gets:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;detail&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;AI is switched off: run with the ai profile&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">503</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Service Unavailable&quot;</span><span class="hljs-punctuation">}</span></code></pre>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>Can&#39;t load the default config from ~/.oci/config</code>:</strong> the <code>ai</code> profile is on but the config file isn&#39;t where step 1 put it.</li>
+<li><strong><code>No http provider available</code>:</strong> the third dependency is missing.</li>
+<li><strong><code>401 INVALID_AUTHENTICATION_INFO</code>:</strong> the key in <code>~/.oci/config</code> doesn&#39;t match the one you uploaded, or the <code>fingerprint</code> line is wrong.</li>
+<li><strong>The answer stops mid-sentence:</strong> <code>max-tokens</code> is missing from <code>application-ai.yaml</code>.</li>
+<li><strong><code>404</code> / model not found:</strong> your region doesn&#39;t run that model on demand. Check Day 5&#39;s region table.</li>
+<li><strong>Tests fail with an OCI error:</strong> the <code>none</code> lines are missing from <code>src/test/resources/application.yaml</code>.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>~/.oci/config</code> and your key, outside the project</li>
+<li><input disabled="" type="checkbox"> Your compartment OCID in <code>local.properties</code>, next to your database password</li>
+<li><input disabled="" type="checkbox"> <code>./mvnw test</code> still green with AI off</li>
+<li><input disabled="" type="checkbox"> <code>/api/ai/ask</code> answers with the <code>ai</code> profile on, and says 503 without it</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: a prompt that turns a goal into 12 milestones the app can actually save.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../12-how-llms-work/">← DAY 12</a><a id="next" href="../14-prompting-goal-milestones/" hidden>DAY 14 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 13;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>

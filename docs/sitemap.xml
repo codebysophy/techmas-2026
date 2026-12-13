@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://codebysophy.github.io/techmas-2026/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://codebysophy.github.io/techmas-2026/</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/1-what-were-building/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/</loc></url>
@@ -13,4 +13,5 @@
   <url><loc>https://codebysophy.github.io/techmas-2026/day/10-streaks-and-progress/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/11-testing-with-junit/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/12-how-llms-work/</loc></url>
+  <url><loc>https://codebysophy.github.io/techmas-2026/day/13-java-oci-generative-ai/</loc></url>
 </urlset>
