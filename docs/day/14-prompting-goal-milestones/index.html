@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 14: Prompting: goal → milestones · Techmas 2026</title>
+  <meta name="description" content="Today the app turns &quot;run a half marathon&quot; into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 14: Prompting: goal → milestones · Techmas 2026">
+  <meta property="og:description" content="Today the app turns &quot;run a half marathon&quot; into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 14: Prompting: goal → milestones","description":"Today the app turns \"run a half marathon\" into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.","url":"https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":14,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 14: Prompting: goal → milestones","item":"https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 14 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Prompting: goal → milestones</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today the app turns &quot;run a half marathon&quot; into 12 monthly milestones, and saves them, because we ask the model for <strong>data our code can read</strong>, not a paragraph.</p>
+</blockquote>
+<p>This is user story 2 from Day 2: <em>&quot;I want AI to break my goal into milestones so that it feels less overwhelming.&quot;</em></p>
+</article>
+      
+      <article id="content"><h2>A GOOD PROMPT IS A SPEC</h2>
+<p>On Day 2 we learned that a good spec leaves nothing to guess. A prompt is the same: it&#39;s a spec for the model. Compare:</p>
+<p><strong>Bad:</strong></p>
+<blockquote>
+<p>Make milestones for my goal.</p>
+</blockquote>
+<p><strong>Good:</strong></p>
+<blockquote>
+<p>You are a goal-setting coach. Break this goal into 12 monthly milestones, one for each month of 2027, January to December. Each milestone is one short, concrete thing that can be finished that month.</p>
+<p>Goal: Run a half marathon.</p>
+<p>Why it matters: I want to prove to myself I can stick with something hard.</p>
+<p>Answer in JSON: a list of milestones, each with a <code>month</code> (1–12) and a <code>title</code>.</p>
+</blockquote>
+<p>The bad one makes the model guess everything: which goal, how many milestones, how big, and in what shape. The good one leaves nothing to guess. It gives the model a role, the goal <em>and why it matters</em>, exactly how many milestones, how big each one is, and the exact shape of the answer.</p>
+<p>We have three levers to shape the answer:</p>
+<ul>
+<li><strong>System prompt:</strong> the rules that never change, like &quot;you are a goal-setting coach, milestones are short and concrete&quot;.</li>
+<li><strong>User prompt:</strong> this particular request: this goal, and why it matters.</li>
+<li><strong>Temperature:</strong> how much randomness the model uses when picking words. Low means steadier, more predictable plans.</li>
+</ul>
+<h2>ASK FOR DATA, NOT TEXT</h2>
+<p>Yesterday, <code>.content()</code> gave us a paragraph of text. That&#39;s fine for reading, but our code can&#39;t save &quot;a paragraph&quot; as 12 milestones.</p>
+<p>So today we ask for <strong>structured output</strong>. We describe the answer we want as Java records. Spring AI tells the model to answer in JSON with exactly that shape, then turns the JSON back into those records for us.</p>
+<p>Two new records describe the answer:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">MilestonePlan</span><span class="hljs-params">(List&lt;PlannedMilestone&gt; milestones)</span> {
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">PlannedMilestone</span><span class="hljs-params">(<span class="hljs-type">int</span> month, String title)</span> {}
+}</code></pre>
+<ul>
+<li><strong><code>PlannedMilestone</code></strong> is one milestone: its month (1–12) and what to do.</li>
+<li><strong><code>MilestonePlan</code></strong> is the whole answer: the list of 12 milestones. The model answers with one JSON object, <code>{&quot;milestones&quot;: [...]}</code>, and this is the record that matches it.</li>
+</ul>
+<p>Why not just call it <code>Milestone</code>? Because in a minute we&#39;ll make a <code>Milestone</code> table too. A <code>PlannedMilestone</code> is what the AI <em>suggests</em>; a <code>Milestone</code> is what we <em>save</em>.</p>
+<p>Now let&#39;s put the good prompt from the top of the page into code. It splits across our three levers: the coach&#39;s rules go in the <strong>system</strong> message, this particular goal goes in the <strong>user</strong> message, and a low <strong>temperature</strong> keeps the plans steady. The &quot;Answer in JSON&quot; part we don&#39;t write ourselves: the last line, <code>.entity(MilestonePlan.class)</code>, adds it for us.</p>
+<pre><code class="hljs language-java"><span class="hljs-type">MilestonePlan</span> <span class="hljs-variable">plan</span> <span class="hljs-operator">=</span> ChatClient.create(model).prompt()
+        .system(RULES)
+        .user(u -&gt; u.text(<span class="hljs-string">&quot;Goal: {goal}\nWhy it matters: {why}&quot;</span>)
+                .param(<span class="hljs-string">&quot;goal&quot;</span>, goal.getTitle())
+                .param(<span class="hljs-string">&quot;why&quot;</span>, goal.getWhy() != <span class="hljs-literal">null</span> ? goal.getWhy() : <span class="hljs-string">&quot;not given&quot;</span>))
+        .options(ChatOptions.builder().temperature(<span class="hljs-number">0.2</span>))
+        .call()
+        .entity(MilestonePlan.class);</code></pre>
+<p>It&#39;s yesterday&#39;s chain with four changes:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What&#39;s new</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.system(RULES)</code></td>
+<td>The coach&#39;s rules, as a <strong>system message</strong>. Yesterday we only sent a user message</td>
+</tr>
+<tr>
+<td><code>.user(u -&gt; u.text(...).param(...))</code></td>
+<td>The user message has blanks, <code>{goal}</code> and <code>{why}</code>, filled in from the goal by the two <code>.param(...)</code> lines. A goal&#39;s why is optional, so we send &quot;not given&quot; when it&#39;s empty</td>
+</tr>
+<tr>
+<td><code>.options(...temperature(0.2))</code></td>
+<td>Low temperature, for this prompt only</td>
+</tr>
+<tr>
+<td><code>.entity(MilestonePlan.class)</code></td>
+<td>Instead of <code>.content()</code>: ask for JSON and turn it into a <code>MilestonePlan</code></td>
+</tr>
+</tbody></table>
+<h3>Under the hood</h3>
+<p>So what does <code>.entity(MilestonePlan.class)</code> actually add? Spring AI looks at the records and adds this to the end of our prompt:</p>
+<pre><code>Your response should be in JSON format.
+Do not include any explanations, only provide a RFC8259 compliant JSON response following this format without deviation.
+Do not include markdown code blocks in your response.
+Remove the ```json markdown from the output.
+Here is the JSON Schema instance your output must adhere to:
+```{
+  &quot;$schema&quot; : &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;type&quot; : &quot;object&quot;,
+  &quot;properties&quot; : {
+    &quot;milestones&quot; : {
+      &quot;type&quot; : &quot;array&quot;,
+      &quot;items&quot; : {
+        &quot;type&quot; : &quot;object&quot;,
+        &quot;properties&quot; : {
+          &quot;month&quot; : {
+            &quot;type&quot; : &quot;integer&quot;,
+            &quot;format&quot; : &quot;int32&quot;
+          },
+          &quot;title&quot; : {
+            &quot;type&quot; : &quot;string&quot;
+          }
+        },
+        &quot;required&quot; : [ &quot;month&quot;, &quot;title&quot; ],
+        &quot;additionalProperties&quot; : false
+      }
+    }
+  },
+  &quot;required&quot; : [ &quot;milestones&quot; ],
+  &quot;additionalProperties&quot; : false
+}```
+</code></pre>
+<p>The middle part is a <strong>JSON Schema</strong>: a description of our two records, written in JSON. <code>&quot;type&quot;: &quot;integer&quot;</code> is our <code>int month</code>, <code>&quot;type&quot;: &quot;string&quot;</code> is our <code>String title</code>. Spring AI wrote all of that from the records, so we never have to.</p>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li>A <strong><code>Milestone</code></strong> table: which goal, which month, the title, done or not</li>
+<li>A <strong><code>MilestonePlanner</code></strong> that asks the model and checks the answer</li>
+<li><strong><code>POST /api/goals/{id}/milestones</code></strong> → plan and save, <code>201</code></li>
+<li><strong><code>GET /api/goals/{id}/milestones</code></strong> → list them</li>
+<li>A <strong>test</strong> with a fake model, so tests never call OCI</li>
+</ol>
+<p>Everything for milestones goes in a new <code>milestone</code> package, next to <code>goal</code> and <code>checkin</code>.</p>
+<h2>1. THE MILESTONE TABLE</h2>
+<p>Until today the app stored two things: goals and check-ins. Milestones are a third, so it&#39;s Day 8 again: we model new data. What is a milestone, and how does it connect to a goal?</p>
+<p>A milestone has:</p>
+<ul>
+<li><strong><code>goal</code>:</strong> the goal it belongs to. Many milestones belong to one goal, just like check-ins</li>
+<li><strong><code>month</code>:</strong> 1 to 12</li>
+<li><strong><code>title</code>:</strong> what to do that month, up to 200 characters</li>
+<li><strong><code>done</code>:</strong> ticked off or not. Every milestone starts as not done</li>
+</ul>
+<p>And one rule: <strong>one milestone per goal per month.</strong> The database enforces it, the same way check-ins allow one per week.</p>
+<p>Create <code>src/main/java/com/techmas/goal_tracker/milestone/Milestone.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.milestone;
+
+<span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonIgnore;
+<span class="hljs-keyword">import</span> com.fasterxml.jackson.annotation.JsonPropertyOrder;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> jakarta.persistence.*;
+
+<span class="hljs-comment">// A milestone: one step towards a goal, for one month of 2027.</span>
+<span class="hljs-comment">// Many milestones belong to one goal, the same way check-ins do.</span>
+
+<span class="hljs-comment">// The unique rule: no two rows with the same goal_id AND the same month_number.</span>
+<span class="hljs-comment">// In other words: one milestone per goal per month.</span>
+<span class="hljs-meta">@Entity</span>
+<span class="hljs-meta">@JsonPropertyOrder({&quot;id&quot;, &quot;goalId&quot;, &quot;month&quot;, &quot;title&quot;, &quot;done&quot;})</span>
+<span class="hljs-meta">@Table(uniqueConstraints = @UniqueConstraint(columnNames = {&quot;goal_id&quot;, &quot;month_number&quot;}))</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Milestone</span> {
+
+    <span class="hljs-meta">@Id</span>
+    <span class="hljs-meta">@GeneratedValue(strategy = GenerationType.IDENTITY)</span>
+    <span class="hljs-keyword">private</span> Long id;
+
+    <span class="hljs-comment">// The goal it belongs to. Same as in CheckIn: many milestones, one goal,</span>
+    <span class="hljs-comment">// and left out of the JSON so each milestone doesn&#x27;t carry a copy of its goal.</span>
+    <span class="hljs-meta">@JsonIgnore</span>
+    <span class="hljs-meta">@ManyToOne(fetch = FetchType.LAZY, optional = false)</span>
+    <span class="hljs-meta">@JoinColumn(name = &quot;goal_id&quot;)</span>
+    <span class="hljs-keyword">private</span> Goal goal;
+
+    <span class="hljs-comment">// 1 = January ... 12 = December.</span>
+    <span class="hljs-comment">// In Java it&#x27;s &quot;month&quot;, but the column is called month_number:</span>
+    <span class="hljs-comment">// MONTH is a reserved word in the H2 database, so it can&#x27;t be a column name.</span>
+    <span class="hljs-meta">@Column(name = &quot;month_number&quot;, nullable = false)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">int</span> month;
+
+    <span class="hljs-comment">// What to do that month, in one short line.</span>
+    <span class="hljs-meta">@Column(nullable = false, length = 200)</span>
+    <span class="hljs-keyword">private</span> String title;
+
+    <span class="hljs-comment">// Ticked off or not. Every milestone starts as not done.</span>
+    <span class="hljs-meta">@Column(nullable = false)</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">boolean</span> done;
+
+    <span class="hljs-comment">// The empty constructor JPA needs, same as in Goal and CheckIn.</span>
+    <span class="hljs-type">protected</span> <span class="hljs-title function_">Milestone</span><span class="hljs-params">()</span> {}
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">Milestone</span><span class="hljs-params">(Goal goal, <span class="hljs-type">int</span> month, String title)</span> {
+        <span class="hljs-built_in">this</span>.goal = goal;
+        <span class="hljs-built_in">this</span>.month = month;
+        <span class="hljs-built_in">this</span>.title = title;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">getId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> id; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Goal</span> <span class="hljs-title function_">getGoal</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> goal; }
+
+    <span class="hljs-comment">// The JSON shows just the goal&#x27;s id (&quot;goalId&quot;: 1) instead of the whole goal.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">getGoalId</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> goal.getId(); }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">getMonth</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> month; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">getTitle</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> title; }
+    <span class="hljs-keyword">public</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isDone</span><span class="hljs-params">()</span> { <span class="hljs-keyword">return</span> done; }
+}</code></pre>
+<p>It&#39;s built just like <code>CheckIn</code>. One new thing: the column is called <code>month_number</code>, not <code>month</code>. <code>MONTH</code> is a reserved word in H2, and the app won&#39;t start if you use it as a column name.</p>
+<p>Then <code>src/main/java/com/techmas/goal_tracker/milestone/MilestoneRepository.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.milestone;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// How the app saves and loads milestones.</span>
+<span class="hljs-comment">// Like CheckInRepository, Spring reads each method name and writes the query.</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">MilestoneRepository</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">JpaRepository</span>&lt;Milestone, Long&gt; {
+
+    <span class="hljs-comment">// &quot;find by goal, order by month, ascending&quot;:</span>
+    <span class="hljs-comment">// one goal&#x27;s milestones, January first.</span>
+    <span class="hljs-type">List</span>&lt;Milestone&gt; <span class="hljs-title function_">findByGoalOrderByMonthAsc</span><span class="hljs-params">(Goal goal)</span>;
+
+    <span class="hljs-comment">// &quot;exists by goal&quot;: true if this goal already has milestones.</span>
+    <span class="hljs-type">boolean</span> <span class="hljs-title function_">existsByGoal</span><span class="hljs-params">(Goal goal)</span>;
+
+    <span class="hljs-comment">// &quot;delete by goal&quot;: remove every milestone that belongs to this goal.</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">deleteByGoal</span><span class="hljs-params">(Goal goal)</span>;
+}</code></pre>
+<p>Last, deleting a goal has to delete its milestones too, or the database refuses: they point at the goal. In <code>src/main/java/com/techmas/goal_tracker/goal/GoalController.java</code>, add the repository and one line to <code>delete</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> com.techmas.goal_tracker.milestone.MilestoneRepository;</code></pre>
+<pre><code class="hljs language-java">    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MilestoneRepository milestones;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">GoalController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns, MilestoneRepository milestones)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+        <span class="hljs-built_in">this</span>.milestones = milestones;
+    }</code></pre>
+<pre><code class="hljs language-java">    <span class="hljs-meta">@DeleteMapping(&quot;/{id}&quot;)</span>
+    <span class="hljs-meta">@ResponseStatus(HttpStatus.NO_CONTENT)</span>
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">delete</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id)</span> {
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> get(id);            <span class="hljs-comment">// reuses the method above, 404 included</span>
+        checkIns.deleteByGoal(goal);    <span class="hljs-comment">// first the check-ins that point at the goal</span>
+        milestones.deleteByGoal(goal);  <span class="hljs-comment">// and the milestones that point at it</span>
+        goals.delete(goal);             <span class="hljs-comment">// then the goal itself</span>
+    }</code></pre>
+<h2>2. THE PLANNER</h2>
+<p>First the two records from earlier, in <code>src/main/java/com/techmas/goal_tracker/milestone/MilestonePlan.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.milestone;
+
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// The shape of the answer we want from the model:</span>
+<span class="hljs-comment">//   { &quot;milestones&quot;: [ { &quot;month&quot;: 1, &quot;title&quot;: &quot;...&quot; }, ... ] }</span>
+<span class="hljs-comment">//</span>
+<span class="hljs-comment">// MilestonePlan is the whole answer: the list of 12 milestones.</span>
+<span class="hljs-comment">// PlannedMilestone is one of them: a month and what to do.</span>
+<span class="hljs-comment">// (It&#x27;s not called Milestone because that name is taken by the table.)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">MilestonePlan</span><span class="hljs-params">(List&lt;PlannedMilestone&gt; milestones)</span> {
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">record</span> <span class="hljs-title class_">PlannedMilestone</span><span class="hljs-params">(<span class="hljs-type">int</span> month, String title)</span> {}
+}</code></pre>
+<p>Then the planner itself, <code>src/main/java/com/techmas/goal_tracker/milestone/MilestonePlanner.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.milestone;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.milestone.MilestonePlan.PlannedMilestone;
+<span class="hljs-keyword">import</span> org.slf4j.Logger;
+<span class="hljs-keyword">import</span> org.slf4j.LoggerFactory;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.client.ChatClient;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.model.ChatModel;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.prompt.ChatOptions;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.ObjectProvider;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+<span class="hljs-keyword">import</span> tools.jackson.core.JacksonException;
+
+<span class="hljs-keyword">import</span> java.util.HashSet;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Set;
+
+<span class="hljs-comment">// Asks the model to break a goal into 12 monthly milestones, and checks the answer.</span>
+<span class="hljs-comment">// @Service: a class Spring creates once and passes to whoever needs it,</span>
+<span class="hljs-comment">// like it does with the repositories.</span>
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">MilestonePlanner</span> {
+
+    <span class="hljs-comment">// A logger writes lines to the app&#x27;s output. We use it to record answers we couldn&#x27;t use.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Logger</span> <span class="hljs-variable">log</span> <span class="hljs-operator">=</span> LoggerFactory.getLogger(MilestonePlanner.class);
+
+    <span class="hljs-comment">// The rules for the model. They&#x27;re the same for every goal, so they&#x27;re the system message.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">String</span> <span class="hljs-variable">RULES</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;
+            You are a goal-setting coach.
+            Break the goal into exactly 12 milestones, one for each month of 2027, January (1) to December (12).
+            Each milestone is one short, concrete thing that can be finished in that month.
+            Each title is one line, under 100 characters.
+            &quot;&quot;&quot;</span>;
+
+    <span class="hljs-comment">// Same as AskController: &quot;a ChatModel, if there is one&quot;.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ObjectProvider&lt;ChatModel&gt; chatModel;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">MilestonePlanner</span><span class="hljs-params">(ObjectProvider&lt;ChatModel&gt; chatModel)</span> {
+        <span class="hljs-built_in">this</span>.chatModel = chatModel;
+    }
+
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;PlannedMilestone&gt; <span class="hljs-title function_">plan</span><span class="hljs-params">(Goal goal)</span> {
+        <span class="hljs-comment">// 1. No model → AI is switched off: 503.</span>
+        <span class="hljs-type">ChatModel</span> <span class="hljs-variable">model</span> <span class="hljs-operator">=</span> chatModel.getIfAvailable();
+        <span class="hljs-keyword">if</span> (model == <span class="hljs-literal">null</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.SERVICE_UNAVAILABLE,
+                    <span class="hljs-string">&quot;AI is switched off: run with the ai profile&quot;</span>);
+        }
+
+        <span class="hljs-comment">// 2. Ask. The user message has two blanks, {goal} and {why},</span>
+        <span class="hljs-comment">//    filled in from this goal by the two param(...) lines.</span>
+        <span class="hljs-comment">//    A goal&#x27;s &quot;why&quot; is optional, so we send &quot;not given&quot; when it&#x27;s empty.</span>
+        <span class="hljs-comment">//    Low temperature: steadier, more predictable plans.</span>
+        <span class="hljs-comment">//    entity(...) asks for JSON shaped like MilestonePlan and turns it into one.</span>
+        MilestonePlan plan;
+        <span class="hljs-keyword">try</span> {
+            plan = ChatClient.create(model).prompt()
+                    .system(RULES)
+                    .user(u -&gt; u.text(<span class="hljs-string">&quot;Goal: {goal}\nWhy it matters: {why}&quot;</span>)
+                            .param(<span class="hljs-string">&quot;goal&quot;</span>, goal.getTitle())
+                            .param(<span class="hljs-string">&quot;why&quot;</span>, goal.getWhy() != <span class="hljs-literal">null</span> ? goal.getWhy() : <span class="hljs-string">&quot;not given&quot;</span>))
+                    .options(ChatOptions.builder().temperature(<span class="hljs-number">0.2</span>))
+                    .call()
+                    .entity(MilestonePlan.class);
+        } <span class="hljs-keyword">catch</span> (JacksonException e) {
+            <span class="hljs-comment">// JacksonException: the answer couldn&#x27;t be read as JSON in our shape.</span>
+            <span class="hljs-comment">// (Other errors, like a bad key, are NOT caught here, so you see the real problem.)</span>
+            log.warn(<span class="hljs-string">&quot;Milestone answer for goal {} wasn&#x27;t valid JSON: {}&quot;</span>, goal.getId(), e.getMessage());
+            <span class="hljs-keyword">throw</span> unusable();
+        }
+
+        <span class="hljs-comment">// 3. Never trust the answer blindly: check it before anything gets saved.</span>
+        <span class="hljs-keyword">if</span> (!isUsable(plan)) {
+            log.warn(<span class="hljs-string">&quot;Milestone answer for goal {} failed our checks: {}&quot;</span>, goal.getId(), plan);
+            <span class="hljs-keyword">throw</span> unusable();
+        }
+        <span class="hljs-keyword">return</span> plan.milestones();
+    }
+
+    <span class="hljs-comment">// Exactly 12 milestones, months 1 to 12 with no repeats, and every title</span>
+    <span class="hljs-comment">// filled in and short enough for the table (200 characters).</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-type">boolean</span> <span class="hljs-title function_">isUsable</span><span class="hljs-params">(MilestonePlan plan)</span> {
+        <span class="hljs-keyword">if</span> (plan == <span class="hljs-literal">null</span> || plan.milestones() == <span class="hljs-literal">null</span> || plan.milestones().size() != <span class="hljs-number">12</span>) {
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+        }
+        <span class="hljs-type">Set</span>&lt;Integer&gt; <span class="hljs-variable">months</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">HashSet</span>&lt;&gt;();
+        <span class="hljs-keyword">for</span> (PlannedMilestone m : plan.milestones()) {
+            <span class="hljs-type">boolean</span> <span class="hljs-variable">okMonth</span> <span class="hljs-operator">=</span> m.month() &gt;= <span class="hljs-number">1</span> &amp;&amp; m.month() &lt;= <span class="hljs-number">12</span> &amp;&amp; months.add(m.month());
+            <span class="hljs-type">boolean</span> <span class="hljs-variable">okTitle</span> <span class="hljs-operator">=</span> m.title() != <span class="hljs-literal">null</span> &amp;&amp; !m.title().isBlank() &amp;&amp; m.title().strip().length() &lt;= <span class="hljs-number">200</span>;
+            <span class="hljs-keyword">if</span> (!okMonth || !okTitle) {
+                <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+            }
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    }
+
+    <span class="hljs-comment">// 502 Bad Gateway: &quot;the service we depend on gave us a bad answer&quot;.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">ResponseStatusException</span> <span class="hljs-title function_">unusable</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.BAD_GATEWAY,
+                <span class="hljs-string">&quot;The AI gave an answer we couldn&#x27;t use. Try again.&quot;</span>);
+    }
+}</code></pre>
+<p><strong>Never trust the answer blindly.</strong> The model <em>usually</em> follows the format, but not always. So the planner checks the answer in code before anything gets saved:</p>
+<ul>
+<li>exactly 12 milestones</li>
+<li>months 1 to 12, no repeats</li>
+<li>every title filled in, and short enough for the table</li>
+</ul>
+<p>Two things can go wrong, and both end the same way, with a <code>502 Bad Gateway</code> (&quot;the service we depend on gave us a bad answer&quot;) and nothing saved:</p>
+<table>
+<thead>
+<tr>
+<th>What went wrong</th>
+<th>Where it&#39;s caught</th>
+<th>What the log says</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The answer isn&#39;t JSON in our shape</td>
+<td><code>catch (JacksonException e)</code></td>
+<td><code>...wasn&#39;t valid JSON: ...</code></td>
+</tr>
+<tr>
+<td>It&#39;s JSON, but fails our checks</td>
+<td><code>isUsable(plan)</code></td>
+<td><code>...failed our checks: ...</code> and the whole answer</td>
+</tr>
+</tbody></table>
+<p>Only those two are caught. If something else breaks, like a wrong key, you see the real error instead of a misleading &quot;try again&quot;.</p>
+<h2>3. THE ENDPOINTS</h2>
+<p><code>src/main/java/com/techmas/goal_tracker/milestone/MilestoneController.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.milestone;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalRepository;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.milestone.MilestonePlan.PlannedMilestone;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.*;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-comment">// The API for milestones.</span>
+<span class="hljs-comment">//   GET  /api/goals/{goalId}/milestones  → this goal&#x27;s milestones, January first</span>
+<span class="hljs-comment">//   POST /api/goals/{goalId}/milestones  → ask the AI for 12 milestones and save them</span>
+<span class="hljs-meta">@RestController</span>
+<span class="hljs-meta">@RequestMapping(&quot;/api/goals/{goalId}/milestones&quot;)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">MilestoneController</span> {
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MilestoneRepository milestones;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MilestonePlanner planner;
+
+    <span class="hljs-comment">// Spring passes in the two repositories and the planner.</span>
+    <span class="hljs-type">public</span> <span class="hljs-title function_">MilestoneController</span><span class="hljs-params">(GoalRepository goals, MilestoneRepository milestones, MilestonePlanner planner)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.milestones = milestones;
+        <span class="hljs-built_in">this</span>.planner = planner;
+    }
+
+    <span class="hljs-comment">// GET → one goal&#x27;s milestones, January first. 404 if there&#x27;s no such goal.</span>
+    <span class="hljs-meta">@GetMapping</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Milestone&gt; <span class="hljs-title function_">list</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId)</span> {
+        <span class="hljs-keyword">return</span> milestones.findByGoalOrderByMonthAsc(findGoal(goalId));
+    }
+
+    <span class="hljs-comment">// POST → plan and save. 201, or 404 / 409 / 503 / 502 if something is wrong.</span>
+    <span class="hljs-comment">// @Transactional: the 12 saves count as one action. All 12 are saved, or none.</span>
+    <span class="hljs-meta">@PostMapping</span>
+    <span class="hljs-meta">@ResponseStatus(HttpStatus.CREATED)</span>
+    <span class="hljs-meta">@Transactional</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Milestone&gt; <span class="hljs-title function_">create</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId)</span> {
+        <span class="hljs-comment">// 1. Make sure the goal exists (404 if not).</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> findGoal(goalId);
+
+        <span class="hljs-comment">// 2. Already planned? 409 Conflict. We check this BEFORE asking the AI,</span>
+        <span class="hljs-comment">//    so we don&#x27;t pay for an answer we&#x27;d throw away.</span>
+        <span class="hljs-keyword">if</span> (milestones.existsByGoal(goal)) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.CONFLICT, <span class="hljs-string">&quot;This goal already has milestones&quot;</span>);
+        }
+
+        <span class="hljs-comment">// 3. Ask the planner (503 if AI is off, 502 if the answer is no good).</span>
+        <span class="hljs-type">List</span>&lt;PlannedMilestone&gt; <span class="hljs-variable">plan</span> <span class="hljs-operator">=</span> planner.plan(goal);
+
+        <span class="hljs-comment">// 4. Turn each planned milestone into a row, and save all 12.</span>
+        <span class="hljs-type">List</span>&lt;Milestone&gt; <span class="hljs-variable">rows</span> <span class="hljs-operator">=</span> plan.stream()
+                .map(p -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Milestone</span>(goal, p.month(), p.title().strip()))
+                .toList();
+        milestones.saveAll(rows);
+
+        <span class="hljs-comment">// 5. Send them back in month order, the same as GET.</span>
+        <span class="hljs-keyword">return</span> milestones.findByGoalOrderByMonthAsc(goal);
+    }
+
+    <span class="hljs-comment">// Load the goal, or answer 404 with the same message GoalController uses.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">Goal</span> <span class="hljs-title function_">findGoal</span><span class="hljs-params">(Long goalId)</span> {
+        <span class="hljs-keyword">return</span> goals.findById(goalId).orElseThrow(() -&gt; GoalController.notFound(goalId));
+    }
+}</code></pre>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>POST</code> for a goal that doesn&#39;t exist</td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td><code>POST</code> when the goal already has milestones</td>
+<td><code>409</code>, before the AI is even asked</td>
+</tr>
+<tr>
+<td><code>POST</code> with AI switched off</td>
+<td><code>503</code></td>
+</tr>
+<tr>
+<td><code>POST</code> and the AI&#39;s answer is no good</td>
+<td><code>502</code>, nothing saved</td>
+</tr>
+<tr>
+<td><code>POST</code> and all&#39;s well</td>
+<td><code>201</code> + the 12 milestones</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td>the goal&#39;s milestones, January first (an empty list if it has none yet)</td>
+</tr>
+</tbody></table>
+<p><code>@Transactional</code> on <code>create</code> matters: the 12 saves count as one action, so you can never end up with half a plan.</p>
+<h2>4. TEST IT WITHOUT CALLING OCI</h2>
+<p>On Day 11 our tests started the whole app. Today&#39;s tests do too, but with a <strong>fake model</strong> in place of the real one. It implements <code>ChatModel</code>, so <code>MilestonePlanner</code> can&#39;t tell the difference, and it answers with whatever JSON the test gives it. That makes the tests fast, free, and the same every time.</p>
+<p><code>src/test/java/com/techmas/goal_tracker/milestone/MilestoneApiTest.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.milestone;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.messages.AssistantMessage;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.model.ChatModel;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.model.ChatResponse;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.model.Generation;
+<span class="hljs-keyword">import</span> org.springframework.ai.chat.prompt.Prompt;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.TestConfiguration;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.http.MediaType;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;
+<span class="hljs-keyword">import</span> java.util.stream.IntStream;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-comment">// Milestone API tests with a FAKE model: it never calls OCI, it just answers</span>
+<span class="hljs-comment">// with whatever JSON the test gives it. Fast, free, and the same every time.</span>
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">MilestoneApiTest</span> {
+
+    <span class="hljs-comment">// The fake model. It implements ChatModel, the same type the real one has,</span>
+    <span class="hljs-comment">// so MilestonePlanner can&#x27;t tell the difference.</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FakeChatModel</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">ChatModel</span> {
+        String answer;   <span class="hljs-comment">// what the next call answers with</span>
+
+        <span class="hljs-meta">@Override</span>
+        <span class="hljs-keyword">public</span> <span class="hljs-type">ChatResponse</span> <span class="hljs-title function_">call</span><span class="hljs-params">(Prompt prompt)</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ChatResponse</span>(List.of(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Generation</span>(<span class="hljs-keyword">new</span> <span class="hljs-title class_">AssistantMessage</span>(answer))));
+        }
+    }
+
+    <span class="hljs-comment">// @TestConfiguration: extra beans for these tests only.</span>
+    <span class="hljs-comment">// This one puts our fake model in the app, where the real one would be.</span>
+    <span class="hljs-meta">@TestConfiguration</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FakeAi</span> {
+        <span class="hljs-meta">@Bean</span>
+        <span class="hljs-type">FakeChatModel</span> <span class="hljs-title function_">chatModel</span><span class="hljs-params">()</span> {
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">FakeChatModel</span>();
+        }
+    }
+
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Autowired</span>
+    FakeChatModel fakeModel;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;a good answer → 201, and 12 milestones saved in month order&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">goodAnswer</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        fakeModel.answer = milestonesJson(<span class="hljs-number">12</span>);
+
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/milestones&quot;</span>))
+                .andExpect(status().isCreated())                          <span class="hljs-comment">// 201</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.length()&quot;</span>).value(<span class="hljs-number">12</span>))              <span class="hljs-comment">// 12 of them</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[0].month&quot;</span>).value(<span class="hljs-number">1</span>))               <span class="hljs-comment">// January first</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[0].title&quot;</span>).value(<span class="hljs-string">&quot;Step 1&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[0].done&quot;</span>).value(<span class="hljs-literal">false</span>))            <span class="hljs-comment">// not done yet</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[11].month&quot;</span>).value(<span class="hljs-number">12</span>));            <span class="hljs-comment">// December last</span>
+
+        <span class="hljs-comment">// And they&#x27;re really saved: GET finds the same 12.</span>
+        mvc.perform(get(goal + <span class="hljs-string">&quot;/milestones&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.length()&quot;</span>).value(<span class="hljs-number">12</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;only 11 milestones → 502, and nothing saved&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">elevenMilestones</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        fakeModel.answer = milestonesJson(<span class="hljs-number">11</span>);
+
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/milestones&quot;</span>))
+                .andExpect(status().isBadGateway());                      <span class="hljs-comment">// 502</span>
+
+        mvc.perform(get(goal + <span class="hljs-string">&quot;/milestones&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.length()&quot;</span>).value(<span class="hljs-number">0</span>));              <span class="hljs-comment">// nothing saved</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;an answer that isn&#x27;t JSON → 502&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">notJson</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        fakeModel.answer = <span class="hljs-string">&quot;Sure! Here are some milestones for you...&quot;</span>;
+
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/milestones&quot;</span>))
+                .andExpect(status().isBadGateway());                      <span class="hljs-comment">// 502</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;planning the same goal twice → 409&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">planTwice</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        fakeModel.answer = milestonesJson(<span class="hljs-number">12</span>);
+
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/milestones&quot;</span>)).andExpect(status().isCreated());   <span class="hljs-comment">// 201</span>
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/milestones&quot;</span>)).andExpect(status().isConflict());  <span class="hljs-comment">// 409</span>
+    }
+
+    <span class="hljs-comment">// Creates a goal and returns its address, like /api/goals/1.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-title function_">createGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">return</span> mvc.perform(post(<span class="hljs-string">&quot;/api/goals&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;title&quot;: &quot;Run a half marathon&quot;, &quot;why&quot;: &quot;To prove I can stick with something hard&quot; }
+                                &quot;&quot;&quot;</span>))
+                .andReturn().getResponse().getHeader(<span class="hljs-string">&quot;Location&quot;</span>);
+    }
+
+    <span class="hljs-comment">// The JSON a model would send for this many milestones:</span>
+    <span class="hljs-comment">// {&quot;milestones&quot;:[{&quot;month&quot;:1,&quot;title&quot;:&quot;Step 1&quot;}, ... ]}</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">milestonesJson</span><span class="hljs-params">(<span class="hljs-type">int</span> count)</span> {
+        <span class="hljs-type">String</span> <span class="hljs-variable">items</span> <span class="hljs-operator">=</span> IntStream.rangeClosed(<span class="hljs-number">1</span>, count)
+                .mapToObj(m -&gt; <span class="hljs-string">&quot;{\&quot;month\&quot;:&quot;</span> + m + <span class="hljs-string">&quot;,\&quot;title\&quot;:\&quot;Step &quot;</span> + m + <span class="hljs-string">&quot;\&quot;}&quot;</span>)
+                .collect(Collectors.joining(<span class="hljs-string">&quot;,&quot;</span>));
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;{\&quot;milestones\&quot;:[&quot;</span> + items + <span class="hljs-string">&quot;]}&quot;</span>;
+    }
+}</code></pre>
+<pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
+<p>You&#39;ll see two <code>WARN</code> lines from <code>MilestonePlanner</code> while the tests run. That&#39;s expected: two of the tests feed it bad answers on purpose.</p>
+<h2>5. TRY IT</h2>
+<p>Start the app with AI on:</p>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle,ai</code></pre>
+<p>Plan milestones for one of your goals. Use its id from <code>GET /api/goals</code>; here it&#39;s <code>1</code>:</p>
+<pre><code class="hljs language-bash">curl -X POST localhost:8080/api/goals/1/milestones</code></pre>
+<p>Give it time. Planning a whole year usually took us 10–20 seconds, but a few times it took over a minute: on-demand models are sometimes busy. Leave <code>curl</code> waiting. You get back <code>201</code> and 12 milestones:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;month&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;month&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">2</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  ...
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">12</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;month&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">12</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">]</span></code></pre>
+<p>The titles are the model&#39;s, so yours will be different. Run the same <code>curl</code> again and you get <code>409</code>: the goal already has its plan. <code>GET</code> shows it any time:</p>
+<pre><code class="hljs language-bash">curl localhost:8080/api/goals/1/milestones</code></pre>
+<p>Now try two goals that make it harder. Create each one, then plan it:</p>
+<ul>
+<li>something <strong>vague</strong>, like <code>&quot;Be better&quot;</code></li>
+<li>something <strong>silly</strong>, like <code>&quot;Teach my cat to file my taxes&quot;</code></li>
+</ul>
+<p>When we tried them, &quot;Be better&quot; got 12 sensible but generic self-help steps: a gratitude journal, a fitness challenge, an online course. And the cat? A confident, perfectly formatted year of cat tax training. Both passed every check, because our checks only look at the <strong>shape</strong> of the answer, not whether it makes sense. The model never said &quot;that goal is too vague&quot; or &quot;cats can&#39;t do taxes&quot;.</p>
+<p>That&#39;s a real limit of AI features, and the reason for Day 17: <strong>guardrails</strong>.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>503</code>:</strong> the <code>ai</code> profile isn&#39;t on.</li>
+<li><strong><code>502</code>:</strong> the model&#39;s answer didn&#39;t pass our checks. Run it again. The <code>WARN</code> line from <code>MilestonePlanner</code> in the app&#39;s output shows what came back.</li>
+<li><strong>It takes a long time:</strong> that&#39;s normal. 10–20 seconds is typical, and we saw over two minutes once. The model is writing a whole year, and on-demand models are sometimes busy. If it ends in a <code>201</code>, it worked.</li>
+<li><strong>The app won&#39;t start: <code>Syntax error ... expected &quot;identifier&quot;</code> on <code>create table milestone</code>:</strong> the column is called <code>month</code>. It has to be <code>month_number</code> (see step 1).</li>
+<li><strong><code>500</code> when you delete a goal, with <code>Referential integrity constraint violation</code> in the output:</strong> the goal still has milestones pointing at it. Add <code>milestones.deleteByGoal(goal)</code> to <code>GoalController.delete</code> (see step 1).</li>
+<li><strong><code>500</code> from <code>POST /milestones</code>:</strong> OCI itself failed, for example a key problem. The error in the app&#39;s output says why, and Day 13&#39;s &quot;If it doesn&#39;t work&quot; list covers the usual ones.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>./mvnw test</code> green, without calling OCI</li>
+<li><input disabled="" type="checkbox"> <code>POST /milestones</code> → 12 milestones saved for your goal</li>
+<li><input disabled="" type="checkbox"> Second <code>POST</code> → <code>409</code></li>
+<li><input disabled="" type="checkbox"> <code>GET /milestones</code> → the same 12, January first</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: searching your check-ins by what they <em>mean</em>.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../13-java-oci-generative-ai/">← DAY 13</a><a id="next" href="../15-embeddings-and-vector-search/" hidden>DAY 15 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 14;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
