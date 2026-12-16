@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 15: Embeddings &amp; vector search · Techmas 2026</title>
+  <meta name="description" content="Today you can search your check-ins for &quot;tired&quot; and find &quot;Exhausted after work, skipped two runs&quot;, because we search by meaning, not by matching words.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/15-embeddings-and-vector-search/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 15: Embeddings &amp; vector search · Techmas 2026">
+  <meta property="og:description" content="Today you can search your check-ins for &quot;tired&quot; and find &quot;Exhausted after work, skipped two runs&quot;, because we search by meaning, not by matching words.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/15-embeddings-and-vector-search/">
+  <meta property="og:image" content="https://i.ytimg.com/vi/5nS9iWJeuZ0/hqdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 15: Embeddings & vector search","description":"Today you can search your check-ins for \"tired\" and find \"Exhausted after work, skipped two runs\", because we search by meaning, not by matching words.","url":"https://codebysophy.github.io/techmas-2026/day/15-embeddings-and-vector-search/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":15,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}},"video":{"@type":"VideoObject","name":"What is vector search and how do embeddings work","description":"Today you can search your check-ins for \"tired\" and find \"Exhausted after work, skipped two runs\", because we search by meaning, not by matching words.","thumbnailUrl":"https://i.ytimg.com/vi/5nS9iWJeuZ0/hqdefault.jpg","embedUrl":"https://www.youtube.com/embed/5nS9iWJeuZ0","contentUrl":"https://youtube.com/shorts/5nS9iWJeuZ0","uploadDate":"2026-12-15T15:50:49+00:00"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 15: Embeddings & vector search","item":"https://codebysophy.github.io/techmas-2026/day/15-embeddings-and-vector-search/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 15 / 25</span></div>
+    <div class="daybody has-video" id="daybody">
+      <article id="intro"><h1>Embeddings &amp; vector search</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today you can search your check-ins for &quot;tired&quot; and find &quot;Exhausted after work, skipped two runs&quot;, because we search by <strong>meaning</strong>, not by matching words.</p>
+</blockquote>
+<p>This is user story 6 from Day 2: <em>&quot;I want to search my past check-ins so that I can spot patterns.&quot;</em></p>
+</article>
+      <aside class="video" id="video"><div class="player"><iframe src="https://www.youtube.com/embed/5nS9iWJeuZ0" title="Day 15 video: Embeddings &amp; vector search" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><a href="https://youtube.com/shorts/5nS9iWJeuZ0" target="_blank" rel="noopener">▶ WATCH TODAY'S VIDEO</a></aside>
+      <article id="content"><h2>WHY NORMAL SEARCH ISN&#39;T ENOUGH</h2>
+<p>Say a goal has these check-in notes:</p>
+<ul>
+<li><em>Ran three times, felt strong and fast</em></li>
+<li><em>Exhausted after work, skipped two runs</em></li>
+<li><em>Knee hurt so I rested all week</em></li>
+<li><em>Couldn&#39;t get out of bed, everything felt like too much</em></li>
+</ul>
+<p>You want the weeks you were tired. The search we know from SQL looks for the exact letters:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> note <span class="hljs-keyword">FROM</span> check_in <span class="hljs-keyword">WHERE</span> note <span class="hljs-keyword">LIKE</span> <span class="hljs-string">&#x27;%tired%&#x27;</span>;</code></pre>
+<p>Nothing comes back, because no note contains the word &quot;tired&quot;. But two of them are obviously about being tired.</p>
+<p>Searching by meaning puts <em>Exhausted after work...</em> and <em>Couldn&#39;t get out of bed...</em> at the top, even though neither one uses the word.</p>
+<h2>HOW IT WORKS</h2>
+<h3>Text in, numbers out</h3>
+<p>On Day 12 we met the <strong>embedding model</strong>. You send it some text and it sends back a list of numbers, always the same length:</p>
+<pre><code>&quot;Knee hurt so I rested all week&quot;  →  embedding model  →  [0.049, -0.028, 0.113, ...]
+</code></pre>
+<p>That list is called a <strong>vector</strong> (or an <strong>embedding</strong>: the two words mean the same thing). Turning text into its vector is called <strong>embedding</strong> it, like setting a stone into concrete: each piece of text gets set into its own spot. So when this page says &quot;embed the note&quot;, it means &quot;send the note to the model and keep the numbers it sends back&quot;.</p>
+<p>The numbers mean nothing to us one by one. What matters is the rule the model follows: <strong>texts that mean similar things get similar lists.</strong></p>
+<h3>Picture it with only 2 numbers</h3>
+<p>Pretend the model gave back just 2 numbers per note. The first number is the <strong>x</strong> (how far right) and the second is the <strong>y</strong> (how far up):</p>
+<pre><code>&quot;Knee hurt so I rested all week&quot;  →  [0.7, 0.2]  →  x = 0.7, y = 0.2
+&quot;Exhausted after work...&quot;         →  [0.8, 0.6]  →  x = 0.8, y = 0.6
+</code></pre>
+<p>The x and y don&#39;t mean anything you could name. There&#39;s no &quot;tiredness axis&quot; or &quot;injury axis&quot;. The model just places the dots so that similar meanings end up near each other, and only the closeness counts. Every note becomes a dot on a map:</p>
+<pre><code>          ▲
+          │   • &quot;Ran three times, felt strong and fast&quot;
+          │
+          │
+          │                 • &quot;Exhausted after work, skipped two runs&quot;
+          │                    • &quot;Couldn&#39;t get out of bed...&quot;
+          │        • &quot;Knee hurt so I rested all week&quot;
+          └──────────────────────────────────────────▶
+</code></pre>
+<p>The two tired notes end up close together, and the strong run sits far away from them. Nobody wrote rules like &quot;exhausted means tired, put them together&quot;. The model learned it during training, long before we used it. It was shown billions of pairs of text that belong together (a question and its answer, two sentences that say the same thing in different words), and pairs that don&#39;t. Each time, its numbers were nudged a tiny bit so the matching pairs landed closer and the unrelated ones further apart. After enough of that, &quot;exhausted&quot;, &quot;worn out&quot; and &quot;couldn&#39;t get out of bed&quot; end up near each other without anyone labeling them as tiredness.</p>
+<h3>Searching means &quot;find the nearest dots&quot;</h3>
+<p>Now you search for &quot;tired&quot;. The search words go through <strong>the same model</strong> and become a dot too:</p>
+<pre><code>          │                 • &quot;Exhausted after work, skipped two runs&quot;
+          │              ★ &quot;tired&quot;
+          │                    • &quot;Couldn&#39;t get out of bed...&quot;
+</code></pre>
+<p>We return the notes closest to the ★ first. Neither one contains the word &quot;tired&quot;, and they still come out on top. That&#39;s what <code>LIKE</code> could never do.</p>
+<p>So the whole feature is two steps:</p>
+<pre><code>save a check-in  →  embed the note   →  store its vector next to it
+search &quot;tired&quot;   →  embed &quot;tired&quot;    →  return the notes whose vectors are closest
+</code></pre>
+<h3>The three words you&#39;ll see in the code</h3>
+<ul>
+<li><strong>Vector:</strong> the list of numbers for one piece of text. On the map it&#39;s 2 numbers. Our model, Cohere Embed 4, gives <strong>1024</strong>. That&#39;s like a dot with 1024 coordinates instead of an x and a y. You can&#39;t draw it, but measuring how close two dots are works the same way: more numbers give the model more room to tell meanings apart.</li>
+<li><strong>Distance:</strong> how far apart two vectors are. Small distance means similar meaning. We measure it with <strong>cosine</strong> distance, which imagines an arrow from the corner of the map to each dot and compares which way the arrows point.</li>
+<li><strong>Score:</strong> distance is &quot;smaller is better&quot;, which reads backwards. So the API sends back <code>1 − distance</code>, where <strong>bigger is better</strong>. A note with 0.6 is a closer match than one with 0.4.</li>
+</ul>
+<p>One rule to remember for step 1: we tell the <strong>model</strong> &quot;give me 1024 numbers&quot; and we tell the <strong>database table</strong> &quot;each row holds 1024 numbers&quot;. Those two settings live in different places and <strong>must match</strong>, or saving fails.</p>
+<p>Oracle Database 23ai stores vectors in a <code>VECTOR</code> column and sorts by distance with <code>VECTOR_DISTANCE</code>. H2 can&#39;t do either, so <strong>search only works with the <code>oracle</code> profile</strong>. Without it, the app works exactly as before, and only search is switched off.</p>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li>A <strong>vector store</strong> in your Oracle database</li>
+<li><strong><code>CheckInSearch</code></strong>, one class with all the search code</li>
+<li><strong><code>CheckInController</code></strong> changes: embed each note when it&#39;s saved, <strong><code>GET .../check-ins/search?q=...</code></strong>, and <strong><code>POST .../check-ins/reindex</code></strong> for notes saved before today</li>
+<li><strong><code>GoalController</code></strong> change: deleting a goal deletes its notes&#39; vectors too</li>
+<li><strong>Tests</strong> with a fake model and an in-memory store, so tests never call OCI</li>
+</ol>
+<p>We don&#39;t write the vector table ourselves. <strong>Spring AI&#39;s Oracle vector store</strong> creates it, embeds the text for us and runs the search SQL. Each note is stored as a <strong>document</strong>: the note&#39;s text, its vector, and a few labels (called <strong>metadata</strong>) saying which goal and check-in it belongs to. The <code>CheckIn</code> table doesn&#39;t change at all.</p>
+<h2>1. ADD THE VECTOR STORE</h2>
+<p>Add this to <code>pom.xml</code>, inside <code>&lt;dependencies&gt;</code>, under the three AI ones from Day 13:</p>
+<pre><code class="hljs language-xml"><span class="hljs-comment">&lt;!-- Stores and searches vectors in Oracle Database --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.ai<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-ai-starter-vector-store-oracle<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">version</span>&gt;</span>2.0.1<span class="hljs-tag">&lt;/<span class="hljs-name">version</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
+<p>It&#39;s <code>org.springframework.ai</code>, not <code>com.oracle.spring.ai</code>: the vector store is part of Spring AI itself. <code>2.0.1</code> matches the <code>spring-ai-client-chat</code> we added on Day 13.</p>
+<h3>Keep it off by default</h3>
+<p>Like the models on Day 13, the vector store switches itself <strong>on</strong> as soon as the dependency is there. Without the <code>ai</code> profile there&#39;s no embedding model for it to use, so the app won&#39;t start:</p>
+<pre><code>Parameter 1 of method vectorStore in ...OracleVectorStoreAutoConfiguration required a bean of type
+&#39;org.springframework.ai.embedding.EmbeddingModel&#39; that could not be found.
+</code></pre>
+<p>So we switch it off by default. In <code>src/main/resources/application.yaml</code>, add <code>vectorstore</code> under <code>ai</code>:</p>
+<pre><code class="hljs language-yaml">  <span class="hljs-attr">ai:</span>
+    <span class="hljs-attr">model:</span>
+      <span class="hljs-attr">chat:</span> <span class="hljs-string">none</span>
+      <span class="hljs-attr">embedding:</span> <span class="hljs-string">none</span>
+    <span class="hljs-attr">vectorstore:</span>
+      <span class="hljs-attr">type:</span> <span class="hljs-string">none</span></code></pre>
+<p>Make the <strong>same change</strong> in <code>src/test/resources/application.yaml</code>. Remember from Day 13: the test yaml replaces the main one, it doesn&#39;t add to it.</p>
+<h3>Turn it on with both profiles</h3>
+<p>Search needs <strong>both</strong> profiles: <code>ai</code> to make the vectors, <code>oracle</code> to store them. Open <code>src/main/resources/application-ai.yaml</code>, add <code>dimensions: 1024</code> under <code>embedding</code>, then add a <code>---</code> line at the bottom and the second part below it. The whole file should look like this:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">import:</span> <span class="hljs-string">optional:file:local.properties</span>
+  <span class="hljs-attr">ai:</span>
+    <span class="hljs-attr">model:</span>
+      <span class="hljs-attr">chat:</span> <span class="hljs-string">oci-genai</span>
+      <span class="hljs-attr">embedding:</span> <span class="hljs-string">oci-genai</span>
+    <span class="hljs-attr">oci:</span>
+      <span class="hljs-attr">genai:</span>
+        <span class="hljs-attr">authentication-type:</span> <span class="hljs-string">FILE</span>
+        <span class="hljs-attr">profile:</span> <span class="hljs-string">DEFAULT</span>
+        <span class="hljs-attr">region:</span> <span class="hljs-string">us-chicago-1</span>
+        <span class="hljs-attr">chat:</span>
+          <span class="hljs-attr">compartment-id:</span> <span class="hljs-string">${OCI_COMPARTMENT_ID}</span>
+          <span class="hljs-attr">model:</span> <span class="hljs-string">cohere.command-a-03-2025</span>
+          <span class="hljs-attr">max-tokens:</span> <span class="hljs-number">1000</span>
+        <span class="hljs-attr">embedding:</span>
+          <span class="hljs-attr">compartment-id:</span> <span class="hljs-string">${OCI_COMPARTMENT_ID}</span>
+          <span class="hljs-attr">model:</span> <span class="hljs-string">cohere.embed-v4.0</span>
+          <span class="hljs-attr">dimensions:</span> <span class="hljs-number">1024</span>
+
+<span class="hljs-meta">---</span>
+<span class="hljs-comment"># Search needs BOTH profiles: ai for the embeddings, oracle to store them.</span>
+<span class="hljs-comment"># This part only applies when the oracle profile is on too.</span>
+<span class="hljs-attr">spring:</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">activate:</span>
+      <span class="hljs-attr">on-profile:</span> <span class="hljs-string">oracle</span>
+  <span class="hljs-attr">ai:</span>
+    <span class="hljs-attr">vectorstore:</span>
+      <span class="hljs-attr">type:</span> <span class="hljs-string">oracle</span>
+      <span class="hljs-attr">oracle:</span>
+        <span class="hljs-attr">table-name:</span> <span class="hljs-string">CHECK_IN_VECTORS</span>
+        <span class="hljs-attr">dimensions:</span> <span class="hljs-number">1024</span>
+        <span class="hljs-attr">distance-type:</span> <span class="hljs-string">COSINE</span>
+        <span class="hljs-attr">index-type:</span> <span class="hljs-string">NONE</span>
+        <span class="hljs-attr">initialize-schema:</span> <span class="hljs-literal">true</span></code></pre>
+<p><code>---</code> starts a second part in the same file. <code>on-profile: oracle</code> means &quot;only use this part if the <code>oracle</code> profile is on too&quot;. Since it&#39;s in the <code>ai</code> file, it only applies when <strong>both</strong> are on.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>embedding.dimensions: 1024</code></td>
+<td>Ask Cohere for 1024 numbers per text</td>
+</tr>
+<tr>
+<td><code>table-name: CHECK_IN_VECTORS</code></td>
+<td>The table the store creates and uses</td>
+</tr>
+<tr>
+<td><code>oracle.dimensions: 1024</code></td>
+<td>The size of the <code>VECTOR</code> column. <strong>Must match</strong> <code>embedding.dimensions</code></td>
+</tr>
+<tr>
+<td><code>distance-type: COSINE</code></td>
+<td>How &quot;close&quot; is measured</td>
+</tr>
+<tr>
+<td><code>index-type: NONE</code></td>
+<td>No vector index. With a few dozen notes per goal, checking every one is instant. An index only pays off with many thousands of rows</td>
+</tr>
+<tr>
+<td><code>initialize-schema: true</code></td>
+<td>Create the table on startup if it doesn&#39;t exist yet</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Profiles</th>
+<th>Search</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>none</td>
+<td>off (<code>503</code>)</td>
+</tr>
+<tr>
+<td><code>ai</code></td>
+<td>off: H2 can&#39;t store vectors</td>
+</tr>
+<tr>
+<td><code>oracle</code></td>
+<td>off: nothing to make vectors</td>
+</tr>
+<tr>
+<td><code>oracle,ai</code></td>
+<td><strong>on</strong></td>
+</tr>
+</tbody></table>
+<h3>Under the hood</h3>
+<p>On the first start with both profiles, the store runs this in your database:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">create table</span> if <span class="hljs-keyword">not</span> <span class="hljs-keyword">exists</span> CHECK_IN_VECTORS (
+    id        varchar2(<span class="hljs-number">36</span>) <span class="hljs-keyword">default</span> sys_guid() <span class="hljs-keyword">primary key</span>,
+    content   <span class="hljs-type">clob</span> <span class="hljs-keyword">not null</span>,
+    metadata  json <span class="hljs-keyword">not null</span>,
+    embedding vector(<span class="hljs-number">1024</span>, FLOAT64) annotations(Distance <span class="hljs-string">&#x27;COSINE&#x27;</span>, IndexType <span class="hljs-string">&#x27;NONE&#x27;</span>)
+)</code></pre>
+<p><code>content</code> is the note, <code>metadata</code> holds the labels, and <code>embedding</code> is the vector: a column type that only exists since Oracle 23ai.</p>
+<h2>2. THE SEARCH CLASS</h2>
+<p>All the search code goes in one class. Create <code>src/main/java/com/techmas/goal_tracker/checkin/CheckInSearch.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> org.slf4j.Logger;
+<span class="hljs-keyword">import</span> org.slf4j.LoggerFactory;
+<span class="hljs-keyword">import</span> org.springframework.ai.document.Document;
+<span class="hljs-keyword">import</span> org.springframework.ai.vectorstore.SearchRequest;
+<span class="hljs-keyword">import</span> org.springframework.ai.vectorstore.VectorStore;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.ObjectProvider;
+<span class="hljs-keyword">import</span> org.springframework.http.HttpStatus;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Service;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+
+<span class="hljs-keyword">import</span> java.nio.charset.StandardCharsets;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.UUID;
+
+<span class="hljs-comment">// Search check-in notes by meaning.</span>
+<span class="hljs-comment">// Every note is stored in the vector store as a Document: the note&#x27;s text,</span>
+<span class="hljs-comment">// its embedding (the numbers), and a few labels (metadata) saying which check-in it is.</span>
+<span class="hljs-meta">@Service</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckInSearch</span> {
+
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Logger</span> <span class="hljs-variable">log</span> <span class="hljs-operator">=</span> LoggerFactory.getLogger(CheckInSearch.class);
+
+    <span class="hljs-comment">// How many results a search sends back, at most.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">TOP_K</span> <span class="hljs-operator">=</span> <span class="hljs-number">5</span>;
+
+    <span class="hljs-comment">// Same idea as the ChatModel in AskController: &quot;a VectorStore, IF there is one&quot;.</span>
+    <span class="hljs-comment">// There&#x27;s only one when BOTH the oracle and ai profiles are on.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ObjectProvider&lt;VectorStore&gt; vectorStore;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">CheckInSearch</span><span class="hljs-params">(ObjectProvider&lt;VectorStore&gt; vectorStore)</span> {
+        <span class="hljs-built_in">this</span>.vectorStore = vectorStore;
+    }
+
+    <span class="hljs-comment">// Embed one check-in&#x27;s note and store it. Does nothing if search is off</span>
+    <span class="hljs-comment">// or the check-in has no note.</span>
+    <span class="hljs-comment">// If OCI fails, we log it and carry on: the check-in itself is already saved.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">add</span><span class="hljs-params">(CheckIn checkIn)</span> {
+        <span class="hljs-type">VectorStore</span> <span class="hljs-variable">store</span> <span class="hljs-operator">=</span> vectorStore.getIfAvailable();
+        <span class="hljs-keyword">if</span> (store == <span class="hljs-literal">null</span> || checkIn.getNote() == <span class="hljs-literal">null</span> || checkIn.getNote().isBlank()) {
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-keyword">try</span> {
+            store.add(List.of(toDocument(checkIn)));
+        } <span class="hljs-keyword">catch</span> (RuntimeException e) {
+            log.warn(<span class="hljs-string">&quot;Couldn&#x27;t embed check-in {}: {}&quot;</span>, checkIn.getId(), e.getMessage());
+        }
+    }
+
+    <span class="hljs-comment">// Embed many check-ins at once (for the backfill). Returns how many were stored.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">int</span> <span class="hljs-title function_">addAll</span><span class="hljs-params">(List&lt;CheckIn&gt; checkIns)</span> {
+        <span class="hljs-type">List</span>&lt;Document&gt; <span class="hljs-variable">documents</span> <span class="hljs-operator">=</span> checkIns.stream()
+                .filter(c -&gt; c.getNote() != <span class="hljs-literal">null</span> &amp;&amp; !c.getNote().isBlank())
+                .map(CheckInSearch::toDocument)
+                .toList();
+        <span class="hljs-keyword">if</span> (!documents.isEmpty()) {
+            store().add(documents);
+        }
+        <span class="hljs-keyword">return</span> documents.size();
+    }
+
+    <span class="hljs-comment">// The notes closest in meaning to the query, closest first, for ONE goal only.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Document&gt; <span class="hljs-title function_">search</span><span class="hljs-params">(Goal goal, String query)</span> {
+        <span class="hljs-keyword">return</span> store().similaritySearch(SearchRequest.builder()
+                .query(query)
+                .topK(TOP_K)
+                <span class="hljs-comment">// Only this goal&#x27;s notes. Spring AI turns this into a WHERE on the metadata.</span>
+                .filterExpression(<span class="hljs-string">&quot;goalId == &quot;</span> + goal.getId())
+                .build());
+    }
+
+    <span class="hljs-comment">// Forget every note of a goal (when the goal is deleted).</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">removeGoal</span><span class="hljs-params">(Goal goal)</span> {
+        <span class="hljs-type">VectorStore</span> <span class="hljs-variable">store</span> <span class="hljs-operator">=</span> vectorStore.getIfAvailable();
+        <span class="hljs-keyword">if</span> (store != <span class="hljs-literal">null</span>) {
+            store.delete(<span class="hljs-string">&quot;goalId == &quot;</span> + goal.getId());
+        }
+    }
+
+    <span class="hljs-comment">// Which check-in a search result is about, read back from its labels.</span>
+    <span class="hljs-comment">// Oracle hands the label back as its own JSON type, not a Java number,</span>
+    <span class="hljs-comment">// so we read it as text (&quot;7&quot;) and turn that into a number.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Long</span> <span class="hljs-title function_">checkInId</span><span class="hljs-params">(Document document)</span> {
+        <span class="hljs-keyword">return</span> Long.parseLong(document.getMetadata().get(<span class="hljs-string">&quot;checkInId&quot;</span>).toString());
+    }
+
+    <span class="hljs-comment">// The vector store, or 503 if search is switched off.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">VectorStore</span> <span class="hljs-title function_">store</span><span class="hljs-params">()</span> {
+        <span class="hljs-type">VectorStore</span> <span class="hljs-variable">store</span> <span class="hljs-operator">=</span> vectorStore.getIfAvailable();
+        <span class="hljs-keyword">if</span> (store == <span class="hljs-literal">null</span>) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.SERVICE_UNAVAILABLE,
+                    <span class="hljs-string">&quot;Search is switched off: run with the oracle and ai profiles&quot;</span>);
+        }
+        <span class="hljs-keyword">return</span> store;
+    }
+
+    <span class="hljs-comment">// One check-in → one Document: the note, plus labels saying which goal and check-in it is.</span>
+    <span class="hljs-comment">// The ids are stored as int, not Long: Oracle&#x27;s vector store only keeps text, int,</span>
+    <span class="hljs-comment">// decimals and true/false in its labels, and silently drops anything else.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">Document</span> <span class="hljs-title function_">toDocument</span><span class="hljs-params">(CheckIn checkIn)</span> {
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Document</span>(documentId(checkIn), checkIn.getNote(), Map.of(
+                <span class="hljs-string">&quot;goalId&quot;</span>, Math.toIntExact(checkIn.getGoalId()),
+                <span class="hljs-string">&quot;checkInId&quot;</span>, Math.toIntExact(checkIn.getId()),
+                <span class="hljs-string">&quot;weekOf&quot;</span>, checkIn.getWeekOf().toString()));
+    }
+
+    <span class="hljs-comment">// The same check-in always gets the same document id. So embedding it twice</span>
+    <span class="hljs-comment">// (say, running the backfill again) replaces the old row instead of adding a copy.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">String</span> <span class="hljs-title function_">documentId</span><span class="hljs-params">(CheckIn checkIn)</span> {
+        <span class="hljs-keyword">return</span> UUID.nameUUIDFromBytes((<span class="hljs-string">&quot;check-in-&quot;</span> + checkIn.getId()).getBytes(StandardCharsets.UTF_8)).toString();
+    }
+}</code></pre>
+<p>What each part does:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>add</code></td>
+<td>Embeds one note and stores it. If search is off or there&#39;s no note, it skips. If OCI fails, it logs a <code>WARN</code> and carries on</td>
+</tr>
+<tr>
+<td><code>addAll</code></td>
+<td>The same for many check-ins at once, for the reindex endpoint in step 3</td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td>Embeds the query and asks for the 5 closest notes <strong>of this goal</strong></td>
+</tr>
+<tr>
+<td><code>removeGoal</code></td>
+<td>Deletes a goal&#39;s notes from the vector store</td>
+</tr>
+<tr>
+<td><code>checkInId</code></td>
+<td>Reads back which check-in a result is about</td>
+</tr>
+</tbody></table>
+<h2>3. UPDATE CHECKINCONTROLLER</h2>
+<p>Everything in this step is in <code>src/main/java/com/techmas/goal_tracker/checkin/CheckInController.java</code>. It uses <code>CheckInSearch</code> in three places: when a check-in is saved, for the new search endpoint, and for a reindex endpoint.</p>
+<h3>A. Imports, field and constructor</h3>
+<p>Add these imports with the others at the top:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> org.springframework.ai.document.Document;</code></pre>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> java.util.Map;
+<span class="hljs-keyword">import</span> java.util.function.Function;
+<span class="hljs-keyword">import</span> java.util.stream.Collectors;</code></pre>
+<p>Give the controller a <code>CheckInSearch</code>: add the <code>search</code> field and add it to the constructor (the lines with <code>search</code> are new):</p>
+<pre><code class="hljs language-java">    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInSearch search;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">CheckInController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns, CheckInSearch search)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+        <span class="hljs-built_in">this</span>.search = search;
+    }</code></pre>
+<p>Each search result is a score plus its check-in. Add a small record for that, below the constructor:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// One search result: how close it is (1 = same meaning), and the check-in.</span>
+    <span class="hljs-keyword">record</span> <span class="hljs-title class_">Match</span><span class="hljs-params">(<span class="hljs-type">double</span> score, CheckIn checkIn)</span> {}</code></pre>
+<h3>B. Embed the note when a check-in is saved</h3>
+<p>In the <code>create</code> method, find the last line. It saves the check-in and sends it straight back:</p>
+<pre><code class="hljs language-java">        <span class="hljs-comment">// 5. Save it, and send back the stored check-in.</span>
+        <span class="hljs-keyword">return</span> checkIns.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">CheckIn</span>(goal, weekOf, request.onTrack(), request.note()));
+    }</code></pre>
+<p>Replace it with this. It still saves and sends back the check-in, but embeds the note in between:</p>
+<pre><code class="hljs language-java">        <span class="hljs-comment">// 5. Save it.</span>
+        <span class="hljs-type">CheckIn</span> <span class="hljs-variable">saved</span> <span class="hljs-operator">=</span> checkIns.save(<span class="hljs-keyword">new</span> <span class="hljs-title class_">CheckIn</span>(goal, weekOf, request.onTrack(), request.note()));
+
+        <span class="hljs-comment">// 6. Embed the note so search can find it. If that fails, the check-in is still saved.</span>
+        search.add(saved);
+
+        <span class="hljs-comment">// 7. Send back the stored check-in.</span>
+        <span class="hljs-keyword">return</span> saved;
+    }</code></pre>
+<p>The order matters: <strong>save first, then embed.</strong> If OCI is down, you still get your <code>201</code> and the check-in is safe. Only search misses it, and the reindex endpoint (part D) can fix that later.</p>
+<h3>C. The search endpoint</h3>
+<p>Add this below <code>create</code>:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// GET .../search?q=burnt out → up to 5 check-ins, closest in meaning first.</span>
+    <span class="hljs-comment">// 400 if q is empty, 404 if no such goal, 503 if search is switched off.</span>
+    <span class="hljs-meta">@GetMapping(&quot;/search&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">List</span>&lt;Match&gt; <span class="hljs-title function_">search</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId, <span class="hljs-meta">@RequestParam</span> String q)</span> {
+        <span class="hljs-comment">// 1. An empty query is our mistake to catch: 400.</span>
+        <span class="hljs-keyword">if</span> (q.isBlank()) {
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ResponseStatusException</span>(HttpStatus.BAD_REQUEST, <span class="hljs-string">&quot;q can&#x27;t be empty&quot;</span>);
+        }
+
+        <span class="hljs-comment">// 2. Make sure the goal exists (404 if not).</span>
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> findGoal(goalId);
+
+        <span class="hljs-comment">// 3. Ask the vector store for the closest notes. Each one carries its check-in&#x27;s id.</span>
+        <span class="hljs-type">List</span>&lt;Document&gt; <span class="hljs-variable">documents</span> <span class="hljs-operator">=</span> search.search(goal, q);
+
+        <span class="hljs-comment">// 4. Load those check-ins from the database, in one go, by id.</span>
+        <span class="hljs-type">List</span>&lt;Long&gt; <span class="hljs-variable">ids</span> <span class="hljs-operator">=</span> documents.stream().map(CheckInSearch::checkInId).toList();
+        <span class="hljs-type">Map</span>&lt;Long, CheckIn&gt; <span class="hljs-variable">byId</span> <span class="hljs-operator">=</span> checkIns.findAllById(ids).stream()
+                .collect(Collectors.toMap(CheckIn::getId, Function.identity()));
+
+        <span class="hljs-comment">// 5. Pair each check-in with its score, keeping the closest-first order.</span>
+        <span class="hljs-comment">//    Skip any check-in that no longer exists.</span>
+        <span class="hljs-keyword">return</span> documents.stream()
+                .filter(d -&gt; byId.containsKey(CheckInSearch.checkInId(d)))
+                .map(d -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">Match</span>(
+                        Math.round(d.getScore() * <span class="hljs-number">100</span>) / <span class="hljs-number">100.0</span>,     <span class="hljs-comment">// 0.7134... → 0.71</span>
+                        byId.get(CheckInSearch.checkInId(d))))
+                .toList();
+    }</code></pre>
+<p>Why load the check-ins from the database (comment 4), when the vector store already has the note? Because the <strong>check-in table is the source of truth</strong>. The vector store only holds what we need for searching. This way the answer has every field of the check-in, <code>onTrack</code> and <code>createdAt</code> included, exactly as <code>GET /check-ins</code> shows them.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>q</code> is empty</td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td>goal doesn&#39;t exist</td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>search switched off (not <code>oracle,ai</code>)</td>
+<td><code>503</code></td>
+</tr>
+<tr>
+<td>all&#39;s well</td>
+<td><code>200</code> + up to 5 matches, closest first</td>
+</tr>
+</tbody></table>
+<h3>D. The reindex endpoint</h3>
+<p>Check-ins you saved before today were never embedded, so search can&#39;t find them. This endpoint fixes that. Add it below <code>search</code>:</p>
+<pre><code class="hljs language-java">    <span class="hljs-comment">// POST .../reindex → embed every note this goal already has. Safe to run twice.</span>
+    <span class="hljs-meta">@PostMapping(&quot;/reindex&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">Map</span>&lt;String, Integer&gt; <span class="hljs-title function_">reindex</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long goalId)</span> {
+        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> findGoal(goalId);
+        <span class="hljs-type">int</span> <span class="hljs-variable">count</span> <span class="hljs-operator">=</span> search.addAll(checkIns.findByGoalOrderByWeekOfDesc(goal));
+        <span class="hljs-keyword">return</span> Map.of(<span class="hljs-string">&quot;indexed&quot;</span>, count);
+    }</code></pre>
+<p><strong>What it does:</strong> it takes every check-in this goal already has and embeds its note, the same as <code>create</code> now does for new ones.</p>
+<p><strong>What you get back:</strong> the number of notes it embedded, like <code>{&quot;indexed&quot;:5}</code>. Check-ins with no note are skipped, since there&#39;s nothing to search, so the number can be smaller than your check-in count.</p>
+<p><strong>Running it twice is safe.</strong> Each check-in always gets the same row id in the vector table (that&#39;s what <code>documentId</code> in <code>CheckInSearch</code> is for). So the second run overwrites the rows from the first run instead of adding copies. You still have one row per note.</p>
+<p><strong>Why you call it yourself instead of it running automatically:</strong> you only need it once per goal, for the notes saved before today. After that, <code>create</code> embeds every new note as it&#39;s saved. If we ran it every time the app starts, it would send every note to OCI again on every restart, which is slow and costs money, just to get the same numbers back.</p>
+<h3>E. Update the comments</h3>
+<p>Update the comment at the top of the class:</p>
+<pre><code class="hljs language-java"><span class="hljs-comment">// The API for check-ins.</span>
+<span class="hljs-comment">//   GET  /api/goals/{goalId}/check-ins  → this goal&#x27;s check-ins, newest first</span>
+<span class="hljs-comment">//   POST /api/goals/{goalId}/check-ins  → check in for this week (409 if you already did)</span>
+<span class="hljs-comment">//   GET  /api/goals/{goalId}/check-ins/search?q=...  → check-ins whose notes are closest in meaning</span>
+<span class="hljs-comment">//   POST /api/goals/{goalId}/check-ins/reindex       → embed every note this goal already has</span></code></pre>
+<p>And the one above <code>findGoal</code>, since more than two methods use it now: <code>// Used by every method: load the goal, ...</code></p>
+<h2>4. UPDATE GOALCONTROLLER</h2>
+<p>A goal&#39;s notes in the vector store should go when the goal goes. All three changes are in <code>src/main/java/com/techmas/goal_tracker/goal/GoalController.java</code>.</p>
+<p><strong>1. Add this import</strong> with the others at the top:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.CheckInSearch;</code></pre>
+<p><strong>2. Give the controller a <code>CheckInSearch</code>.</strong> Add the <code>search</code> field, and add it to the constructor too (the lines with <code>search</code> are new):</p>
+<pre><code class="hljs language-java">    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalRepository goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInRepository checkIns;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MilestoneRepository milestones;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInSearch search;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">GoalController</span><span class="hljs-params">(GoalRepository goals, CheckInRepository checkIns, MilestoneRepository milestones,
+                          CheckInSearch search)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+        <span class="hljs-built_in">this</span>.milestones = milestones;
+        <span class="hljs-built_in">this</span>.search = search;
+    }</code></pre>
+<p><strong>3. In the <code>delete</code> method, add the <code>search.removeGoal(goal)</code> line</strong> before <code>goals.delete(goal)</code>:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">Goal</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> get(id);            <span class="hljs-comment">// reuses the method above, 404 included</span>
+        checkIns.deleteByGoal(goal);    <span class="hljs-comment">// first the check-ins that point at the goal</span>
+        milestones.deleteByGoal(goal);  <span class="hljs-comment">// and the milestones that point at it</span>
+        search.removeGoal(goal);        <span class="hljs-comment">// and its notes in the vector store</span>
+        goals.delete(goal);             <span class="hljs-comment">// then the goal itself</span></code></pre>
+<p>Without the profiles on, <code>removeGoal</code> does nothing, so deleting a goal works the same as before.</p>
+<h2>5. TEST IT WITHOUT CALLING OCI</h2>
+<p>Like Day 14, the tests swap in fakes. This time we need two:</p>
+<ul>
+<li>A <strong>fake embedding model.</strong> Instead of 1024 numbers, it gives 2: <em>how tired does this sound</em> and <em>how good does this sound</em>. It only knows three words, but that&#39;s enough to test our plumbing.</li>
+<li><strong><code>SimpleVectorStore</code></strong> in place of Oracle. It comes with Spring AI and keeps vectors in memory. It&#39;s a <code>VectorStore</code> too, so <code>CheckInSearch</code> can&#39;t tell the difference.</li>
+</ul>
+<p>There&#39;s no <code>checkin</code> folder in the tests yet, so create one: <code>src/test/java/com/techmas/goal_tracker/checkin/</code>. Then add <code>CheckInSearchApiTest.java</code> in it:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.ai.document.Document;
+<span class="hljs-keyword">import</span> org.springframework.ai.embedding.Embedding;
+<span class="hljs-keyword">import</span> org.springframework.ai.embedding.EmbeddingModel;
+<span class="hljs-keyword">import</span> org.springframework.ai.embedding.EmbeddingRequest;
+<span class="hljs-keyword">import</span> org.springframework.ai.embedding.EmbeddingResponse;
+<span class="hljs-keyword">import</span> org.springframework.ai.vectorstore.SimpleVectorStore;
+<span class="hljs-keyword">import</span> org.springframework.ai.vectorstore.VectorStore;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.TestConfiguration;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.context.annotation.Bean;
+<span class="hljs-keyword">import</span> org.springframework.http.MediaType;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="hljs-keyword">import</span> java.util.ArrayList;
+<span class="hljs-keyword">import</span> java.util.List;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-comment">// Search tests with a FAKE embedding model and an in-memory vector store.</span>
+<span class="hljs-comment">// Nothing here calls OCI or needs Oracle: fast, free, and the same every time.</span>
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckInSearchApiTest</span> {
+
+    <span class="hljs-comment">// The fake model turns text into 2 numbers instead of 1024:</span>
+    <span class="hljs-comment">//   [how tired it sounds, how good it sounds]</span>
+    <span class="hljs-comment">// It only knows a few words, but that&#x27;s enough to test the plumbing.</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FakeEmbeddingModel</span> <span class="hljs-keyword">implements</span> <span class="hljs-title class_">EmbeddingModel</span> {
+
+        <span class="hljs-meta">@Override</span>
+        <span class="hljs-keyword">public</span> <span class="hljs-type">EmbeddingResponse</span> <span class="hljs-title function_">call</span><span class="hljs-params">(EmbeddingRequest request)</span> {
+            <span class="hljs-type">List</span>&lt;Embedding&gt; <span class="hljs-variable">embeddings</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">ArrayList</span>&lt;&gt;();
+            <span class="hljs-keyword">for</span> (String text : request.getInstructions()) {
+                embeddings.add(<span class="hljs-keyword">new</span> <span class="hljs-title class_">Embedding</span>(vector(text), embeddings.size()));
+            }
+            <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">EmbeddingResponse</span>(embeddings);
+        }
+
+        <span class="hljs-meta">@Override</span>
+        <span class="hljs-keyword">public</span> <span class="hljs-type">float</span>[] <span class="hljs-title function_">embed</span><span class="hljs-params">(Document document)</span> {
+            <span class="hljs-keyword">return</span> vector(document.getText());
+        }
+
+        <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">float</span>[] <span class="hljs-title function_">vector</span><span class="hljs-params">(String text)</span> {
+            <span class="hljs-type">String</span> <span class="hljs-variable">t</span> <span class="hljs-operator">=</span> text.toLowerCase();
+            <span class="hljs-type">boolean</span> <span class="hljs-variable">tired</span> <span class="hljs-operator">=</span> t.contains(<span class="hljs-string">&quot;tired&quot;</span>) || t.contains(<span class="hljs-string">&quot;exhausted&quot;</span>) || t.contains(<span class="hljs-string">&quot;burnt&quot;</span>);
+            <span class="hljs-keyword">return</span> tired ? <span class="hljs-keyword">new</span> <span class="hljs-title class_">float</span>[] {<span class="hljs-number">1f</span>, <span class="hljs-number">0.1f</span>} : <span class="hljs-keyword">new</span> <span class="hljs-title class_">float</span>[] {<span class="hljs-number">0.1f</span>, <span class="hljs-number">1f</span>};
+        }
+    }
+
+    <span class="hljs-comment">// In place of Oracle: Spring AI&#x27;s SimpleVectorStore, which keeps vectors in memory.</span>
+    <span class="hljs-comment">// It&#x27;s a VectorStore too, so CheckInSearch can&#x27;t tell the difference.</span>
+    <span class="hljs-meta">@TestConfiguration</span>
+    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">FakeSearch</span> {
+        <span class="hljs-meta">@Bean</span>
+        <span class="hljs-type">VectorStore</span> <span class="hljs-title function_">vectorStore</span><span class="hljs-params">()</span> {
+            <span class="hljs-keyword">return</span> SimpleVectorStore.builder(<span class="hljs-keyword">new</span> <span class="hljs-title class_">FakeEmbeddingModel</span>()).build();
+        }
+    }
+
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;a feeling finds the note that matches it, closest first&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">closestFirst</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        checkIn(goal, <span class="hljs-string">&quot;2026-11-02&quot;</span>, <span class="hljs-string">&quot;Great week, ran three times&quot;</span>);
+        checkIn(goal, <span class="hljs-string">&quot;2026-11-09&quot;</span>, <span class="hljs-string">&quot;Exhausted, skipped two runs&quot;</span>);
+
+        <span class="hljs-comment">// &quot;burnt out&quot; isn&#x27;t in either note, but the tired one is closest.</span>
+        mvc.perform(get(goal + <span class="hljs-string">&quot;/check-ins/search&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;burnt out&quot;</span>))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.length()&quot;</span>).value(<span class="hljs-number">2</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[0].checkIn.note&quot;</span>).value(<span class="hljs-string">&quot;Exhausted, skipped two runs&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[0].score&quot;</span>).value(<span class="hljs-number">1.0</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;search only returns check-ins from the goal you asked about&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">onlyThisGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">running</span> <span class="hljs-operator">=</span> createGoal();
+        <span class="hljs-type">String</span> <span class="hljs-variable">reading</span> <span class="hljs-operator">=</span> createGoal();
+        checkIn(running, <span class="hljs-string">&quot;2026-11-02&quot;</span>, <span class="hljs-string">&quot;So tired this week&quot;</span>);
+        checkIn(reading, <span class="hljs-string">&quot;2026-11-02&quot;</span>, <span class="hljs-string">&quot;Too tired to read&quot;</span>);
+
+        mvc.perform(get(running + <span class="hljs-string">&quot;/check-ins/search&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;tired&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.length()&quot;</span>).value(<span class="hljs-number">1</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$[0].checkIn.note&quot;</span>).value(<span class="hljs-string">&quot;So tired this week&quot;</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;reindex twice → no copies&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">reindexTwice</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        checkIn(goal, <span class="hljs-string">&quot;2026-11-02&quot;</span>, <span class="hljs-string">&quot;Exhausted&quot;</span>);
+        checkIn(goal, <span class="hljs-string">&quot;2026-11-09&quot;</span>, <span class="hljs-literal">null</span>);                                   <span class="hljs-comment">// no note: nothing to embed</span>
+
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/check-ins/reindex&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.indexed&quot;</span>).value(<span class="hljs-number">1</span>));
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/check-ins/reindex&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.indexed&quot;</span>).value(<span class="hljs-number">1</span>));
+
+        <span class="hljs-comment">// Embedded on save, then reindexed twice, and still only one result.</span>
+        mvc.perform(get(goal + <span class="hljs-string">&quot;/check-ins/search&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;tired&quot;</span>))
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.length()&quot;</span>).value(<span class="hljs-number">1</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;empty query → 400&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">emptyQuery</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> createGoal();
+        mvc.perform(get(goal + <span class="hljs-string">&quot;/check-ins/search&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;  &quot;</span>))
+                .andExpect(status().isBadRequest());                         <span class="hljs-comment">// 400</span>
+    }
+
+    <span class="hljs-comment">// Creates a goal and returns its address, like /api/goals/1.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-title function_">createGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-keyword">return</span> mvc.perform(post(<span class="hljs-string">&quot;/api/goals&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;title&quot;: &quot;Run a half marathon&quot; }
+                                &quot;&quot;&quot;</span>))
+                .andReturn().getResponse().getHeader(<span class="hljs-string">&quot;Location&quot;</span>);
+    }
+
+    <span class="hljs-comment">// Checks in for the week of that date, with that note (or none).</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">void</span> <span class="hljs-title function_">checkIn</span><span class="hljs-params">(String goal, String date, String note)</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">noteJson</span> <span class="hljs-operator">=</span> note == <span class="hljs-literal">null</span> ? <span class="hljs-string">&quot;null&quot;</span> : <span class="hljs-string">&quot;\&quot;&quot;</span> + note + <span class="hljs-string">&quot;\&quot;&quot;</span>;
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/check-ins&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;onTrack&quot;: true, &quot;note&quot;: %s, &quot;date&quot;: &quot;%s&quot; }
+                                &quot;&quot;&quot;</span>.formatted(noteJson, date)))
+                .andExpect(status().isCreated());
+    }
+}</code></pre>
+<p>And one more test file for when search is <strong>off</strong>, which is how the app runs without both profiles. <code>src/test/java/com/techmas/goal_tracker/checkin/CheckInSearchOffTest.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.checkin;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.http.MediaType;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-comment">// Without a vector store (the normal test setup), search is off.</span>
+<span class="hljs-comment">// Check-ins still work; only search answers 503.</span>
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">CheckInSearchOffTest</span> {
+
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;search switched off → check-ins still save, search answers 503&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">searchOff</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">goal</span> <span class="hljs-operator">=</span> mvc.perform(post(<span class="hljs-string">&quot;/api/goals&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;title&quot;: &quot;Run a half marathon&quot; }
+                                &quot;&quot;&quot;</span>))
+                .andReturn().getResponse().getHeader(<span class="hljs-string">&quot;Location&quot;</span>);
+
+        mvc.perform(post(goal + <span class="hljs-string">&quot;/check-ins&quot;</span>)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(<span class="hljs-string">&quot;&quot;&quot;
+                                { &quot;onTrack&quot;: false, &quot;note&quot;: &quot;Exhausted&quot; }
+                                &quot;&quot;&quot;</span>))
+                .andExpect(status().isCreated());                                <span class="hljs-comment">// 201, as before</span>
+
+        mvc.perform(get(goal + <span class="hljs-string">&quot;/check-ins/search&quot;</span>).param(<span class="hljs-string">&quot;q&quot;</span>, <span class="hljs-string">&quot;tired&quot;</span>))
+                .andExpect(status().isServiceUnavailable())                      <span class="hljs-comment">// 503</span>
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.detail&quot;</span>).value(<span class="hljs-string">&quot;Search is switched off: run with the oracle and ai profiles&quot;</span>));
+    }
+}</code></pre>
+<pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
+<p>All green, 23 tests, and nothing called OCI.</p>
+<h2>6. TRY IT</h2>
+<p>Start the app with <strong>both</strong> profiles:</p>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=oracle,ai</code></pre>
+<p>On this first start, the store creates the <code>CHECK_IN_VECTORS</code> table.</p>
+<h3>Embed the notes you already have</h3>
+<p>For each goal that has check-ins with notes (ids from <code>GET /api/goals</code>; here it&#39;s <code>1</code>):</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/check-ins/reindex</code></pre>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;indexed&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">3</span><span class="hljs-punctuation">}</span></code></pre>
+<p>The number is how many notes that goal has, so yours will be different. A goal with no notes yet answers <code>{&quot;indexed&quot;:0}</code>, which is fine.</p>
+<h3>Make a practice goal</h3>
+<p>Search needs a few notes to choose between, so make a practice goal and give it five weeks of check-ins:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Practice: search my check-ins&quot;}&#x27;</span></code></pre>
+<p>Note the <code>id</code> it sends back, and put it in place of <code>5</code> here:</p>
+<pre><code class="hljs language-bash">G=localhost:8080/api/goals/5/check-ins
+curl <span class="hljs-attr">-X</span> POST <span class="hljs-variable">$G</span> <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,  &quot;date&quot;:&quot;2026-11-02&quot;, &quot;note&quot;:&quot;Ran three times, felt strong and fast&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST <span class="hljs-variable">$G</span> <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:false, &quot;date&quot;:&quot;2026-11-09&quot;, &quot;note&quot;:&quot;Exhausted after work, skipped two runs&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST <span class="hljs-variable">$G</span> <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,  &quot;date&quot;:&quot;2026-11-16&quot;, &quot;note&quot;:&quot;Long run on Sunday, 12 km without stopping&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST <span class="hljs-variable">$G</span> <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:false, &quot;date&quot;:&quot;2026-11-23&quot;, &quot;note&quot;:&quot;Knee hurt so I rested all week&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST <span class="hljs-variable">$G</span> <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:false, &quot;date&quot;:&quot;2026-11-30&quot;, &quot;note&quot;:&quot;Couldn&#x27;</span><span class="hljs-string">&quot;&#x27;&quot;</span><span class="hljs-string">&#x27;t get out of bed, everything felt like too much&quot;}&#x27;</span></code></pre>
+<p>Each one is a <code>201</code>, the same as before. They take about a second each, a little longer than before, because the embedding happens inside that <code>POST</code>.</p>
+<h3>Search three ways</h3>
+<p><code>--data-urlencode</code> takes care of the spaces in the query:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-G</span> <span class="hljs-variable">$G</span>/search <span class="hljs-attr">--data-urlencode</span> <span class="hljs-string">&quot;q=knee&quot;</span>
+curl <span class="hljs-attr">-G</span> <span class="hljs-variable">$G</span>/search <span class="hljs-attr">--data-urlencode</span> <span class="hljs-string">&quot;q=injury&quot;</span>
+curl <span class="hljs-attr">-G</span> <span class="hljs-variable">$G</span>/search <span class="hljs-attr">--data-urlencode</span> <span class="hljs-string">&quot;q=tired&quot;</span></code></pre>
+<p>You get back up to 5 matches, closest first:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">[</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0.56</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;checkIn&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">12</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">5</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;weekOf&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-11-09&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;onTrack&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;note&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Exhausted after work, skipped two runs&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;createdAt&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;score&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">0.51</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;checkIn&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">15</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">5</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;weekOf&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;2026-11-30&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;onTrack&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;note&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Couldn&#x27;t get out of bed, everything felt like too much&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;createdAt&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  ...
+<span class="hljs-punctuation">]</span></code></pre>
+<p>What we got:</p>
+<table>
+<thead>
+<tr>
+<th>Query</th>
+<th>What kind</th>
+<th>Top result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>knee</code></td>
+<td>a word that&#39;s in a note</td>
+<td><em>Knee hurt so I rested all week</em></td>
+</tr>
+<tr>
+<td><code>injury</code></td>
+<td>a word with the same meaning</td>
+<td><em>Knee hurt so I rested all week</em>, though &quot;injury&quot; appears nowhere</td>
+</tr>
+<tr>
+<td><code>tired</code></td>
+<td>a feeling</td>
+<td><em>Exhausted after work...</em>, then <em>Couldn&#39;t get out of bed...</em></td>
+</tr>
+</tbody></table>
+<p>Your scores may differ a little from ours, but the order should be the same.</p>
+<h3>See a vector</h3>
+<p>On your database&#39;s page, open <strong>Database Actions → SQL</strong> (like Day 9), paste this and click ▶ <strong>Run Statement</strong>:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> content,
+       json_serialize(metadata) <span class="hljs-keyword">AS</span> metadata,
+       vector_dimension_count(embedding) <span class="hljs-keyword">AS</span> dimensions,
+       embedding
+<span class="hljs-keyword">FROM</span> local_dev.check_in_vectors;</code></pre>
+<p>Each row is one note, with its labels (<code>{&quot;checkInId&quot;:12,&quot;weekOf&quot;:&quot;2026-11-09&quot;,&quot;goalId&quot;:5}</code>), <code>1024</code> in the dimensions column, and then the vector itself: <code>[4.957E-002, -2.857E-002, ...]</code>, 1024 numbers long. That list is what &quot;meaning as numbers&quot; looks like up close.</p>
+<p>When you&#39;re done, delete the practice goal. Its check-ins and its vectors go with it:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-X</span> DELETE localhost:8080/api/goals/5</code></pre>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>503</code> on search:</strong> both profiles need to be on: <code>oracle,ai</code>. One of the two isn&#39;t enough.</li>
+<li><strong>The app won&#39;t start: <code>required a bean of type &#39;org.springframework.ai.embedding.EmbeddingModel&#39;</code>:</strong> <code>vectorstore: type: none</code> is missing from <code>application.yaml</code>. If it&#39;s <code>./mvnw test</code> that fails, it&#39;s missing from the <strong>test</strong> yaml.</li>
+<li><strong>Search returns <code>[]</code> for a goal that has notes:</strong> those notes were saved before today. Run <code>POST .../check-ins/reindex</code> for that goal. If it&#39;s still empty after that, check that <code>goalId</code> and <code>checkInId</code> are <code>Math.toIntExact(...)</code> in <code>toDocument</code>. A <code>Long</code> is silently dropped, so the filter never matches.</li>
+<li><strong><code>WARN ... Couldn&#39;t embed check-in 7: ... ORA-51803: Vector dimension count must match the dimension count specified in the column definition</code>:</strong> <code>spring.ai.oci.genai.embedding.dimensions</code> and <code>spring.ai.vectorstore.oracle.dimensions</code> aren&#39;t the same number. Search then fails with <code>500</code> and <code>ORA-51808 ... Encountered (1024, 256)</code>. To change the size after the table exists, make both numbers match, drop the table in Database Actions (<code>DROP TABLE local_dev.check_in_vectors PURGE;</code>), restart, and reindex.</li>
+<li><strong><code>WARN ... Couldn&#39;t embed check-in 7: ... (404, 404, false) Authorization failed or requested resource not found</code>:</strong> OCI refused the request, usually because of a wrong compartment OCID in <code>local.properties</code>. The check-in itself is saved. Fix the OCID, then reindex. Day 13&#39;s list covers the other OCI errors.</li>
+<li><strong><code>bad SQL grammar [create table if not exists CHECK_IN_VECTORS ...</code> with <code>Function &quot;SYS_GUID&quot; not found</code>:</strong> the store is talking to H2, not Oracle. The <code>oracle</code> profile is on, but <code>application-oracle.yaml</code> isn&#39;t being read. Check it&#39;s in <code>src/main/resources</code>, next to <code>application.yaml</code>, and that the profile is spelled <code>oracle</code> in the run command.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>./mvnw test</code> green, without calling OCI</li>
+<li><input disabled="" type="checkbox"> New check-ins with notes get embedded (you can see them in <code>CHECK_IN_VECTORS</code>)</li>
+<li><input disabled="" type="checkbox"> Searching a feeling finds notes that never use that word</li>
+<li><input disabled="" type="checkbox"> Search only returns check-ins from the goal you asked about</li>
+<li><input disabled="" type="checkbox"> Old notes are searchable after <code>reindex</code></li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: the AI coach.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../14-prompting-goal-milestones/">← DAY 14</a><a id="next" href="../16-the-ai-coach/" hidden>DAY 16 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 15;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>

@@ -159,7 +159,7 @@ local.properties
 <p><strong>The app has to be able to reach the wallet folder.</strong> The command below doesn&#39;t mention the wallet, because the profile does: it&#39;s the folder after <code>TNS_ADMIN=</code> in step 5. That folder has to exist at exactly that path on this computer, with <code>tnsnames.ora</code> directly inside it, not still zipped and not one folder deeper.</p>
 <p>Stop the app if it&#39;s running. Then, in a terminal inside the project folder:</p>
 <p>Mac / Linux:</p>
-<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle</code></pre>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=oracle</code></pre>
 <p>Windows (PowerShell):</p>
 <pre><code class="hljs language-powershell">.\mvnw spring<span class="hljs-literal">-boot</span>:run <span class="hljs-string">&quot;-Dspring-boot.run.profiles=oracle&quot;</span></code></pre>
 <p>It&#39;s the same command as always, with one addition at the end that switches the <code>oracle</code> profile on. Leave that part off and you&#39;re back on H2, which is also what the <strong>Run</strong> link in VS Code gives you.</p>
@@ -168,7 +168,7 @@ local.properties
 </code></pre>
 <p>If it says <code>No active profile set</code> instead, the app is still on H2.</p>
 <p>The Oracle database starts out empty. Your goals from yesterday are still in the H2 file, and they&#39;ll be there whenever you run without the profile. Add a goal with the same <code>curl</code> as Day 7:</p>
-<pre><code class="hljs language-bash">curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span></code></pre>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span></code></pre>
 <p>Then on your database&#39;s page, open <strong>Database Actions → SQL</strong>. That&#39;s a page for running SQL straight against your database, like the H2 console yesterday. Paste this and click ▶ <strong>Run Statement</strong>:</p>
 <pre><code class="hljs language-sql"><span class="hljs-keyword">SELECT</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">FROM</span> local_dev.goal;</code></pre>
 <p>Your goal, in a real cloud database. 🎉</p>

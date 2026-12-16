@@ -310,7 +310,7 @@
   <span class="hljs-attr">&quot;onTrackPercent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">80</span>
 <span class="hljs-punctuation">}</span></code></pre>
 <p><strong>Try it with past weeks.</strong> We don&#39;t have a few weeks to wait. But check-ins accept an optional <code>date</code> (that&#39;s what it was for on Day 8), so you can build up a history right now. Any day in a week counts for that week. Run this three times, with a date from last week, the week before, and the week before that:</p>
-<pre><code class="hljs language-bash">curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;date&quot;:&quot;2026-11-30&quot;}&#x27;</span></code></pre>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/check-ins <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;date&quot;:&quot;2026-11-30&quot;}&#x27;</span></code></pre>
 <p>Ask for <code>/progress</code> again: <code>currentStreak</code> is 3, or 4 if you&#39;ve also checked in this week. That &quot;3 without this week&quot; is the second line of the rule at work: this week isn&#39;t over, so the streak isn&#39;t broken.</p>
 <p>Then add one more with a date five weeks back, leaving a gap. <code>totalCheckIns</code> goes up, but the streak doesn&#39;t grow, because the chain is broken.</p>
 <p>Want to see the percentage move? Send one of them with <code>&quot;onTrack&quot;:false</code>.</p>

@@ -58,5 +58,20 @@
     "v": "https://youtube.com/shorts/2eiGI3Z-dzo",
     "title": "How to use Spring AI with Spring Boot and OCI Generative AI",
     "published": "2026-12-13T17:06:49+00:00"
+  },
+  "14": {
+    "v": "https://youtube.com/shorts/JA1h7PR-DDg",
+    "title": "How to get structured output from AI with Spring AI and Java records",
+    "published": "2026-12-14T16:31:16+00:00"
+  },
+  "15": {
+    "v": "https://youtube.com/shorts/5nS9iWJeuZ0",
+    "title": "What is vector search and how do embeddings work",
+    "published": "2026-12-15T15:50:49+00:00"
+  },
+  "16": {
+    "v": "https://youtube.com/shorts/INgdx2Ef1Do",
+    "title": "What is prompt injection and how do you prevent it",
+    "published": "2026-12-16T14:31:32+00:00"
   }
 }

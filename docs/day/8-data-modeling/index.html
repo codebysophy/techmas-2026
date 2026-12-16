@@ -770,10 +770,10 @@
 <p>Stop the app and start it again. Near the end of the startup lines you should still see <code>Started GoalTrackerApplication</code>, and a new <code>data</code> folder appears in the project.</p>
 <p>Yesterday&#39;s goals were only in memory, so add one first, then check in:</p>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># add a goal</span>
-curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
 
 <span class="hljs-comment"># check in for this week</span>
-curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;note&quot;:&quot;Ran 3x this week&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/check-ins <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;note&quot;:&quot;Ran 3x this week&quot;}&#x27;</span>
 
 <span class="hljs-comment"># see goal 1&#x27;s check-ins</span>
 curl localhost:8080/api/goals/1/check-ins</code></pre>
@@ -782,13 +782,13 @@ curl localhost:8080/api/goals/1/check-ins</code></pre>
 <p>Two things to notice. <code>weekOf</code> is a Monday, whatever day you ran it. And there&#39;s <code>&quot;goalId&quot;: 1</code> where the whole goal would have been: that&#39;s <code>@JsonIgnore</code> and <code>getGoalId()</code> from step 5.</p>
 <p>Now the edge cases from the spec:</p>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># check in again for the same week</span>
-curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/check-ins <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true}&#x27;</span>
 
 <span class="hljs-comment"># a date in the future</span>
-curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;date&quot;:&quot;2030-01-01&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/check-ins <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;onTrack&quot;:true,&quot;date&quot;:&quot;2030-01-01&quot;}&#x27;</span>
 
 <span class="hljs-comment"># forget onTrack</span>
-curl -X POST localhost:8080/api/goals/1/check-ins -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;note&quot;:&quot;oops&quot;}&#x27;</span></code></pre>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/check-ins <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;note&quot;:&quot;oops&quot;}&#x27;</span></code></pre>
 <ul>
 <li>Check in twice in one week → <strong>409 Conflict</strong>, with <code>Already checked in for the week of ...</code></li>
 <li>A date in the future → <strong>400</strong>, with <code>you can&#39;t check in for a future week</code></li>

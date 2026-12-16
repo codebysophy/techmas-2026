@@ -404,7 +404,7 @@
 <p>A browser&#39;s address bar can only send <code>GET</code> requests, so it can&#39;t add or delete a goal. <strong>curl</strong> is a terminal tool that can send any kind of request, which lets us test the whole menu before a frontend exists.</p>
 <p>Stop the app if it&#39;s still running from yesterday, and start it again so it picks up the new code and the new setting. Then open a second terminal, and keep the first one in view:</p>
 <pre><code class="hljs language-bash"><span class="hljs-comment"># add a goal</span>
-curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;Run a half marathon&quot;,&quot;why&quot;:&quot;Prove I can finish hard things&quot;}&#x27;</span>
 
 <span class="hljs-comment"># list goals</span>
 curl localhost:8080/api/goals
@@ -413,7 +413,7 @@ curl localhost:8080/api/goals
 curl localhost:8080/api/goals/999
 
 <span class="hljs-comment"># break the rules on purpose</span>
-curl -X POST localhost:8080/api/goals -H <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> -d <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;&quot;}&#x27;</span></code></pre>
+curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Content-Type: application/json&quot;</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;title&quot;:&quot;&quot;}&#x27;</span></code></pre>
 <p>Reading the first command: <code>-X POST</code> picks the method, <code>-H &quot;Content-Type: application/json&quot;</code> tells the app that what we&#39;re sending is JSON, and <code>-d</code> is the JSON itself. The plain <code>curl</code> commands with none of that are <code>GET</code> requests.</p>
 <p>The last two fail on purpose. An API that only works when everything goes right isn&#39;t finished, so we check that it says no properly too.</p>
 <p>That last one should answer:</p>

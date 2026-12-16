@@ -11,22 +11,23 @@
   <meta property="og:title" content="Day 14: Prompting: goal → milestones · Techmas 2026">
   <meta property="og:description" content="Today the app turns &quot;run a half marathon&quot; into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.">
   <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://i.ytimg.com/vi/JA1h7PR-DDg/hqdefault.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../assets/style.css">
-  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 14: Prompting: goal → milestones","description":"Today the app turns \"run a half marathon\" into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.","url":"https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":14,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 14: Prompting: goal → milestones","item":"https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/"}]}]</script>
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 14: Prompting: goal → milestones","description":"Today the app turns \"run a half marathon\" into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.","url":"https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":14,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}},"video":{"@type":"VideoObject","name":"How to get structured output from AI with Spring AI and Java records","description":"Today the app turns \"run a half marathon\" into 12 monthly milestones, and saves them, because we ask the model for data our code can read, not a paragraph.","thumbnailUrl":"https://i.ytimg.com/vi/JA1h7PR-DDg/hqdefault.jpg","embedUrl":"https://www.youtube.com/embed/JA1h7PR-DDg","contentUrl":"https://youtube.com/shorts/JA1h7PR-DDg","uploadDate":"2026-12-14T16:31:16+00:00"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 14: Prompting: goal → milestones","item":"https://codebysophy.github.io/techmas-2026/day/14-prompting-goal-milestones/"}]}]</script>
 </head>
 <body>
   <main class="wrap">
     <a class="back" id="back" href="../../">← ALL DAYS</a>
     <div class="dayhead"><span class="tag">DAY 14 / 25</span></div>
-    <div class="daybody" id="daybody">
+    <div class="daybody has-video" id="daybody">
       <article id="intro"><h1>Prompting: goal → milestones</h1>
 <blockquote>
 <p><strong>In one sentence:</strong> today the app turns &quot;run a half marathon&quot; into 12 monthly milestones, and saves them, because we ask the model for <strong>data our code can read</strong>, not a paragraph.</p>
 </blockquote>
 <p>This is user story 2 from Day 2: <em>&quot;I want AI to break my goal into milestones so that it feels less overwhelming.&quot;</em></p>
 </article>
-      
+      <aside class="video" id="video"><div class="player"><iframe src="https://www.youtube.com/embed/JA1h7PR-DDg" title="Day 14 video: Prompting: goal → milestones" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><a href="https://youtube.com/shorts/JA1h7PR-DDg" target="_blank" rel="noopener">▶ WATCH TODAY'S VIDEO</a></aside>
       <article id="content"><h2>A GOOD PROMPT IS A SPEC</h2>
 <p>On Day 2 we learned that a good spec leaves nothing to guess. A prompt is the same: it&#39;s a spec for the model. Compare:</p>
 <p><strong>Bad:</strong></p>
@@ -642,9 +643,9 @@ Here is the JSON Schema instance your output must adhere to:
 <p>You&#39;ll see two <code>WARN</code> lines from <code>MilestonePlanner</code> while the tests run. That&#39;s expected: two of the tests feed it bad answers on purpose.</p>
 <h2>5. TRY IT</h2>
 <p>Start the app with AI on:</p>
-<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle,ai</code></pre>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=oracle,ai</code></pre>
 <p>Plan milestones for one of your goals. Use its id from <code>GET /api/goals</code>; here it&#39;s <code>1</code>:</p>
-<pre><code class="hljs language-bash">curl -X POST localhost:8080/api/goals/1/milestones</code></pre>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-X</span> POST localhost:8080/api/goals/1/milestones</code></pre>
 <p>Give it time. Planning a whole year usually took us 10–20 seconds, but a few times it took over a minute: on-demand models are sometimes busy. Leave <code>curl</code> waiting. You get back <code>201</code> and 12 milestones:</p>
 <pre><code class="hljs language-json"><span class="hljs-punctuation">[</span>
   <span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;goalId&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;month&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">1</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;done&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-literal"><span class="hljs-keyword">false</span></span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>

@@ -283,13 +283,13 @@ OCI_COMPARTMENT_ID=&lt;your-ocid&gt;
 <pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
 <h3>Let&#39;s call it</h3>
 <p>Run it with both profiles (Oracle database + AI):</p>
-<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle,ai</code></pre>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=oracle,ai</code></pre>
 <pre><code class="hljs language-bash">curl <span class="hljs-string">&quot;localhost:8080/api/ai/ask?q=Give+me+one+tip+for+keeping+a+new+year+goal&quot;</span></code></pre>
 <p>After a few seconds, the model answers:</p>
 <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;question&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Give me one tip for keeping a new year goal&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;answer&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;...&quot;</span><span class="hljs-punctuation">}</span></code></pre>
 <p>The wording is up to the model, and it picks its words with some randomness: ask twice and you get two different answers.</p>
 <p>Now stop the app and start it <strong>without</strong> <code>ai</code>:</p>
-<pre><code class="hljs language-bash">./mvnw spring-boot:run -Dspring-boot.run.profiles=oracle</code></pre>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=oracle</code></pre>
 <p>The same curl now gets:</p>
 <pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;detail&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;AI is switched off: run with the ai profile&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">503</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Service Unavailable&quot;</span><span class="hljs-punctuation">}</span></code></pre>
 <h2>IF IT DOESN&#39;T WORK</h2>
