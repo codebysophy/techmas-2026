@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://codebysophy.github.io/techmas-2026/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://codebysophy.github.io/techmas-2026/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/1-what-were-building/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/2-write-a-good-spec/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/3-sketch-the-system/</loc></url>
@@ -18,4 +18,5 @@
   <url><loc>https://codebysophy.github.io/techmas-2026/day/15-embeddings-and-vector-search/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/16-the-ai-coach/</loc></url>
   <url><loc>https://codebysophy.github.io/techmas-2026/day/17-ai-guardrails/</loc></url>
+  <url><loc>https://codebysophy.github.io/techmas-2026/day/18-web-pages-with-thymeleaf/</loc></url>
 </urlset>

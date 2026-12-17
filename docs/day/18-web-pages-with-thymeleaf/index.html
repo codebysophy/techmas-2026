@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 18: Web pages with Thymeleaf · Techmas 2026</title>
+  <meta name="description" content="Today the app gets real pages you can click, on your laptop or your phone, with Thymeleaf: HTML templates that Spring Boot fills in with your data.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/18-web-pages-with-thymeleaf/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 18: Web pages with Thymeleaf · Techmas 2026">
+  <meta property="og:description" content="Today the app gets real pages you can click, on your laptop or your phone, with Thymeleaf: HTML templates that Spring Boot fills in with your data.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/18-web-pages-with-thymeleaf/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 18: Web pages with Thymeleaf","description":"Today the app gets real pages you can click, on your laptop or your phone, with Thymeleaf: HTML templates that Spring Boot fills in with your data.","url":"https://codebysophy.github.io/techmas-2026/day/18-web-pages-with-thymeleaf/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":18,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 18: Web pages with Thymeleaf","item":"https://codebysophy.github.io/techmas-2026/day/18-web-pages-with-thymeleaf/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 18 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Web pages with Thymeleaf</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today the app gets real pages you can click, on your laptop or your phone, with <strong>Thymeleaf</strong>: HTML templates that Spring Boot fills in with your data.</p>
+</blockquote>
+<p>This starts user story 8 from Day 2: <em>&quot;I want to use it from any device so that I can check in anywhere.&quot;</em></p>
+</article>
+      
+      <article id="content"><h2>THE FRONTEND BOX</h2>
+<p>On Day 3 we sketched four boxes: the frontend, the backend, the database and the AI. We&#39;ve built three of them. Until now, the only way into the app was <code>curl</code>. Today we build the <strong>frontend</strong>: the part a person sees.</p>
+<p>There are two common ways to build one:</p>
+<ul>
+<li><strong>In the browser:</strong> a separate JavaScript app (React, for example) that calls our JSON API.</li>
+<li><strong>On the server:</strong> the server builds the finished HTML page and sends it to the browser.</li>
+</ul>
+<p>We do it <strong>on the server</strong>, with <strong>Thymeleaf</strong>, to keep things simple.</p>
+<p>Thymeleaf doesn&#39;t make the pages for you. <strong>You still write every page yourself, in HTML</strong>, plus a little CSS to style it. Each page is a <strong>template</strong>: ordinary HTML with a few blanks marked in it, like <code>th:text=&quot;${goal.title}&quot;</code>. On every request, Thymeleaf fills in the blanks with real data and sends the finished page to the browser.</p>
+<p>Any frontend needs HTML and CSS, because that&#39;s what browsers understand. With Thymeleaf it&#39;s HTML and CSS, a few <code>th:</code> attributes, and the same Java and Spring we&#39;ve used all month.</p>
+<p>Many teams split it instead: a separate frontend app, often in React, that calls a JSON API. That suits big, very interactive apps, or a web app and a phone app sharing one backend. We already have that JSON API, so a separate frontend could be added later without changing the backend.</p>
+<p>Our controllers so far were <code>@RestController</code>s, which answer with JSON. Pages need a different kind:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Answers with</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@RestController</code></td>
+<td>JSON</td>
+<td>curl and other programs</td>
+</tr>
+<tr>
+<td><code>@Controller</code></td>
+<td>an HTML page</td>
+<td>people, in a browser</td>
+</tr>
+</tbody></table>
+<p>We keep both. The API stays exactly as it is, and the pages sit next to it.</p>
+<hr>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li><strong>Add Thymeleaf</strong></li>
+<li><strong>A page controller</strong> for every page and form</li>
+<li><strong>The home page:</strong> your goals, and a form to add one</li>
+<li><strong>The goal page:</strong> streak, nudge, check-in form, milestones, check-ins, and a loading animation while the year is planned</li>
+<li><strong>An error page</strong></li>
+<li><strong>A little CSS</strong>, so it works on a phone</li>
+<li><strong>Tests</strong> for the pages</li>
+</ol>
+<h2>1. ADD THYMELEAF</h2>
+<p>In <code>pom.xml</code>, after the validation dependency:</p>
+<pre><code class="hljs language-xml">        <span class="hljs-comment">&lt;!-- Web pages: HTML templates filled in on the server --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-thymeleaf<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
+<p>Thymeleaf looks for pages in two folders. Spring Initializr made both when you created the project, empty. If they aren&#39;t there (an empty folder isn&#39;t saved in git, so a fresh clone won&#39;t have them), create them:</p>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What goes in it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/main/resources/templates</code></td>
+<td>the HTML templates, with blanks for Thymeleaf to fill in</td>
+</tr>
+<tr>
+<td><code>src/main/resources/static</code></td>
+<td>files sent as they are, like our stylesheet</td>
+</tr>
+</tbody></table>
+<h2>2. THE PAGE CONTROLLER</h2>
+<p>Every page and every form gets one method. Create a <strong>new file</strong>, <code>src/main/java/com/techmas/goal_tracker/web/PageController.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.web;
+
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.CheckInController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.checkin.NewCheckIn;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.coach.NudgeController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.Goal;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.GoalController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.goal.NewGoal;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.milestone.MilestoneController;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.progress.Progress;
+<span class="hljs-keyword">import</span> com.techmas.goal_tracker.progress.ProgressController;
+<span class="hljs-keyword">import</span> jakarta.validation.Valid;
+<span class="hljs-keyword">import</span> org.springframework.stereotype.Controller;
+<span class="hljs-keyword">import</span> org.springframework.ui.Model;
+<span class="hljs-keyword">import</span> org.springframework.validation.BindingResult;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.ModelAttribute;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="hljs-keyword">import</span> org.springframework.web.server.ResponseStatusException;
+<span class="hljs-keyword">import</span> org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+<span class="hljs-keyword">import</span> java.time.Month;
+<span class="hljs-keyword">import</span> java.time.format.TextStyle;
+<span class="hljs-keyword">import</span> java.util.Arrays;
+<span class="hljs-keyword">import</span> java.util.List;
+<span class="hljs-keyword">import</span> java.util.Locale;
+
+<span class="hljs-comment">// The web pages.</span>
+<span class="hljs-comment">//   GET  /                       → your goals, and a form to add one</span>
+<span class="hljs-comment">//   POST /goals                  → add a goal</span>
+<span class="hljs-comment">//   GET  /goals/{id}             → one goal: streak, nudge, check-in form, milestones, check-ins</span>
+<span class="hljs-comment">//   POST /goals/{id}/check-ins   → check in for this week</span>
+<span class="hljs-comment">//   POST /goals/{id}/milestones  → plan the year with AI</span>
+
+<span class="hljs-comment">// @Controller, not @RestController: each method returns the NAME of a template,</span>
+<span class="hljs-comment">// like &quot;goals&quot;, and Thymeleaf turns src/main/resources/templates/goals.html into the page.</span>
+<span class="hljs-meta">@Controller</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">PageController</span> {
+
+    <span class="hljs-comment">// The pages use the API&#x27;s controllers as plain Java objects, not over HTTP.</span>
+    <span class="hljs-comment">// Same rules, same checks, same 404s: the logic lives in one place.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> GoalController goals;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> ProgressController progress;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> NudgeController nudges;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> MilestoneController milestones;
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">final</span> CheckInController checkIns;
+
+    <span class="hljs-type">public</span> <span class="hljs-title function_">PageController</span><span class="hljs-params">(GoalController goals, ProgressController progress, NudgeController nudges,
+                          MilestoneController milestones, CheckInController checkIns)</span> {
+        <span class="hljs-built_in">this</span>.goals = goals;
+        <span class="hljs-built_in">this</span>.progress = progress;
+        <span class="hljs-built_in">this</span>.nudges = nudges;
+        <span class="hljs-built_in">this</span>.milestones = milestones;
+        <span class="hljs-built_in">this</span>.checkIns = checkIns;
+    }
+
+    <span class="hljs-comment">// One line on the home page: a goal and how it&#x27;s going.</span>
+    <span class="hljs-keyword">record</span> <span class="hljs-title class_">GoalRow</span><span class="hljs-params">(Goal goal, Progress progress)</span> {}
+
+    <span class="hljs-comment">// &quot;Jan&quot;, &quot;Feb&quot;, ... &quot;Dec&quot;, for the milestones list.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">List</span>&lt;String&gt; <span class="hljs-variable">MONTHS</span> <span class="hljs-operator">=</span> Arrays.stream(Month.values())
+            .map(m -&gt; m.getDisplayName(TextStyle.SHORT, Locale.ENGLISH))
+            .toList();
+
+    <span class="hljs-comment">// GET / → the home page.</span>
+    <span class="hljs-comment">// The Model is a Map of everything the template can use, by name.</span>
+    <span class="hljs-meta">@GetMapping(&quot;/&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">home</span><span class="hljs-params">(Model model)</span> {
+        model.addAttribute(<span class="hljs-string">&quot;rows&quot;</span>, rows());
+        model.addAttribute(<span class="hljs-string">&quot;newGoal&quot;</span>, <span class="hljs-keyword">new</span> <span class="hljs-title class_">NewGoal</span>(<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&quot;</span>));    <span class="hljs-comment">// the empty form</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;goals&quot;</span>;
+    }
+
+    <span class="hljs-comment">// POST /goals → add a goal from the form.</span>
+    <span class="hljs-comment">// @Valid checks it with NewGoal&#x27;s rules, like the API does.</span>
+    <span class="hljs-comment">// BindingResult holds what went wrong, instead of answering 400.</span>
+    <span class="hljs-meta">@PostMapping(&quot;/goals&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">addGoal</span><span class="hljs-params">(<span class="hljs-meta">@Valid</span> <span class="hljs-meta">@ModelAttribute(&quot;newGoal&quot;)</span> NewGoal newGoal, BindingResult result, Model model)</span> {
+        <span class="hljs-keyword">if</span> (result.hasErrors()) {
+            <span class="hljs-comment">// Show the same page again, with the errors and what they typed.</span>
+            model.addAttribute(<span class="hljs-string">&quot;rows&quot;</span>, rows());
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;goals&quot;</span>;
+        }
+        goals.create(newGoal);
+        <span class="hljs-comment">// Post/Redirect/Get: send the browser to GET /, so a refresh can&#x27;t add the goal twice.</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;redirect:/&quot;</span>;
+    }
+
+    <span class="hljs-comment">// GET /goals/1 → one goal&#x27;s page. 404 if there&#x27;s no such goal.</span>
+    <span class="hljs-meta">@GetMapping(&quot;/goals/{id}&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">goal</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id, Model model)</span> {
+        model.addAttribute(<span class="hljs-string">&quot;goal&quot;</span>, goals.get(id));
+        model.addAttribute(<span class="hljs-string">&quot;progress&quot;</span>, progress.progress(id));
+        model.addAttribute(<span class="hljs-string">&quot;nudge&quot;</span>, nudges.nudge(id));
+        model.addAttribute(<span class="hljs-string">&quot;milestones&quot;</span>, milestones.list(id));
+        model.addAttribute(<span class="hljs-string">&quot;months&quot;</span>, MONTHS);
+        model.addAttribute(<span class="hljs-string">&quot;checkIns&quot;</span>, checkIns.list(id));
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;goal&quot;</span>;
+    }
+
+    <span class="hljs-comment">// POST /goals/1/check-ins → check in from the form, then back to the goal&#x27;s page.</span>
+    <span class="hljs-meta">@PostMapping(&quot;/goals/{id}/check-ins&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">checkIn</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id, <span class="hljs-meta">@Valid</span> NewCheckIn form, BindingResult result,
+                          RedirectAttributes flash)</span> {
+        <span class="hljs-keyword">if</span> (result.hasErrors()) {
+            flash.addFlashAttribute(<span class="hljs-string">&quot;error&quot;</span>, result.getFieldErrors().getFirst().getDefaultMessage());
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;redirect:/goals/&quot;</span> + id;
+        }
+        <span class="hljs-comment">// An empty note box sends &quot;&quot;, which we store as no note at all.</span>
+        <span class="hljs-type">String</span> <span class="hljs-variable">note</span> <span class="hljs-operator">=</span> form.note() == <span class="hljs-literal">null</span> || form.note().isBlank() ? <span class="hljs-literal">null</span> : form.note().strip();
+        <span class="hljs-keyword">try</span> {
+            checkIns.create(id, <span class="hljs-keyword">new</span> <span class="hljs-title class_">NewCheckIn</span>(form.onTrack(), note, form.date()));
+            flash.addFlashAttribute(<span class="hljs-string">&quot;message&quot;</span>, <span class="hljs-string">&quot;Checked in. See you next week!&quot;</span>);
+        } <span class="hljs-keyword">catch</span> (ResponseStatusException e) {
+            flash.addFlashAttribute(<span class="hljs-string">&quot;error&quot;</span>, e.getReason());       <span class="hljs-comment">// e.g. already checked in this week</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;redirect:/goals/&quot;</span> + id;
+    }
+
+    <span class="hljs-comment">// POST /goals/1/milestones → plan the year, then back to the goal&#x27;s page.</span>
+    <span class="hljs-meta">@PostMapping(&quot;/goals/{id}/milestones&quot;)</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-type">String</span> <span class="hljs-title function_">planYear</span><span class="hljs-params">(<span class="hljs-meta">@PathVariable</span> Long id, RedirectAttributes flash)</span> {
+        <span class="hljs-keyword">try</span> {
+            milestones.create(id);
+        } <span class="hljs-keyword">catch</span> (ResponseStatusException e) {
+            flash.addFlashAttribute(<span class="hljs-string">&quot;error&quot;</span>, e.getReason());       <span class="hljs-comment">// e.g. AI is switched off</span>
+        }
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;redirect:/goals/&quot;</span> + id;
+    }
+
+    <span class="hljs-comment">// Every goal, with its progress.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">List</span>&lt;GoalRow&gt; <span class="hljs-title function_">rows</span><span class="hljs-params">()</span> {
+        <span class="hljs-keyword">return</span> goals.list().stream()
+                .map(g -&gt; <span class="hljs-keyword">new</span> <span class="hljs-title class_">GoalRow</span>(g, progress.progress(g.getId())))
+                .toList();
+    }
+}</code></pre>
+<p>A few things are new here.</p>
+<p><strong><code>PageController</code> calls the other existing controllers.</strong> It doesn&#39;t use the repositories. In its constructor it gets the controllers we already have, like <code>GoalController</code> and <code>CheckInController</code>, and calls their methods like any Java method: <code>goals.get(id)</code>, <code>checkIns.create(...)</code>, <code>milestones.create(id)</code>. No request goes over HTTP: a controller is just a Java class. So every rule lives in one place. Checking in twice in one week is refused by <code>CheckInController</code> whether you use <code>curl</code> or the web page, and a missing goal is the same <code>404</code> either way.</p>
+<p><strong>The Model.</strong> A page method gets a <code>Model</code>: a map of everything the template can use, by name. <code>model.addAttribute(&quot;goal&quot;, ...)</code> means the template can say <code>${goal.title}</code>. Then the method returns the template&#39;s name: <code>&quot;goal&quot;</code> means <code>templates/goal.html</code>.</p>
+<p><strong>Forms with errors.</strong> In the API, <code>@Valid</code> failing meant a <code>400</code>. A page can&#39;t show a person a <code>400</code>, so <code>addGoal</code> asks for a <code>BindingResult</code> right after the form. Spring puts the broken rules in it instead of stopping, and we show the same page again, with the errors next to the fields and what they typed still in the boxes.</p>
+<p><strong>Post/Redirect/Get.</strong> After a form is saved, we don&#39;t show a page. We answer with <code>redirect:/</code>, which tells the browser &quot;now go to <code>/</code>&quot;. Why? If the answer to a <code>POST</code> were a page, refreshing it would send the <code>POST</code> again, and add the goal twice. After a redirect, refreshing just reloads <code>/</code>.</p>
+<p><strong>Flash messages.</strong> A redirect is a brand-new request, so how does the next page know to say &quot;Checked in&quot;? <code>RedirectAttributes.addFlashAttribute(...)</code> keeps a message for exactly <strong>one</strong> more request, then forgets it. Spring keeps it in your <strong>session</strong>: a small memory per browser on the server, matched to you by a cookie.</p>
+<p>That cookie needs one setting. The first time you use a session, Tomcat doesn&#39;t know yet if your browser accepts cookies, so it also adds the session id to the address: <code>/goals/2;jsessionid=8A3F...</code>. It works, but it&#39;s ugly, and an address with a session id in it shouldn&#39;t be shared. Add this to <code>src/main/resources/application.yaml</code>, before <code>logging:</code>, so it&#39;s always a cookie:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">server:</span>
+  <span class="hljs-attr">servlet:</span>
+    <span class="hljs-attr">session:</span>
+      <span class="hljs-comment"># Keep the session id in a cookie only, never in the address (;jsessionid=...)</span>
+      <span class="hljs-attr">tracking-modes:</span> <span class="hljs-string">cookie</span></code></pre>
+<h2>3. THE HOME PAGE</h2>
+<p>Create a <strong>new file</strong>, <code>src/main/resources/templates/goals.html</code>:</p>
+<pre><code class="hljs language-html"><span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span> <span class="hljs-attr">xmlns:th</span>=<span class="hljs-string">&quot;http://www.thymeleaf.org&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;UTF-8&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>My 2027 goals<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/style.css&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">main</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>My 2027 goals<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- One card per goal. th:each repeats this &lt;a&gt; for every row. --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card goal&quot;</span> <span class="hljs-attr">th:each</span>=<span class="hljs-string">&quot;row : ${rows}&quot;</span> <span class="hljs-attr">th:href</span>=<span class="hljs-string">&quot;@{/goals/{id}(id=${row.goal.id})}&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">strong</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${row.goal.title}&quot;</span>&gt;</span>Run a half marathon<span class="hljs-tag">&lt;/<span class="hljs-name">strong</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;streak&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;|🔥 ${row.progress.currentStreak}|&quot;</span>&gt;</span>🔥 3<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${rows.isEmpty()}&quot;</span>&gt;</span>No goals yet. Add your first one below.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- The form for a new goal. th:object is the NewGoal it fills in;
+         th:field=&quot;*{title}&quot; ties a box to newGoal.title, and puts back what was typed. --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card&quot;</span> <span class="hljs-attr">th:action</span>=<span class="hljs-string">&quot;@{/goals}&quot;</span> <span class="hljs-attr">th:object</span>=<span class="hljs-string">&quot;${newGoal}&quot;</span> <span class="hljs-attr">method</span>=<span class="hljs-string">&quot;post&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Add a goal<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;title&quot;</span>&gt;</span>Goal<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;title&quot;</span> <span class="hljs-attr">th:field</span>=<span class="hljs-string">&quot;*{title}&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Run a half marathon&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;error&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${#fields.hasErrors(&#x27;title&#x27;)}&quot;</span> <span class="hljs-attr">th:errors</span>=<span class="hljs-string">&quot;*{title}&quot;</span>&gt;</span>title can&#x27;t be empty<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;why&quot;</span>&gt;</span>Why it matters <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span>&gt;</span>(optional)<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">textarea</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;why&quot;</span> <span class="hljs-attr">th:field</span>=<span class="hljs-string">&quot;*{why}&quot;</span> <span class="hljs-attr">rows</span>=<span class="hljs-string">&quot;2&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;To prove I can stick with something hard&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">textarea</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;error&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${#fields.hasErrors(&#x27;why&#x27;)}&quot;</span> <span class="hljs-attr">th:errors</span>=<span class="hljs-string">&quot;*{why}&quot;</span>&gt;</span>why is too long<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;submit&quot;</span>&gt;</span>Add goal<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></code></pre>
+<p>It&#39;s an ordinary HTML page with extra <code>th:</code> attributes. Thymeleaf runs them on the server, and the browser never sees them:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>What it does</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>th:text</code></td>
+<td>replaces the text inside the tag</td>
+<td>the goal&#39;s title</td>
+</tr>
+<tr>
+<td><code>th:each</code></td>
+<td>repeats the tag once per item</td>
+<td>one card per goal</td>
+</tr>
+<tr>
+<td><code>th:href</code> / <code>th:action</code></td>
+<td>builds a link, or where a form is sent</td>
+<td><code>@{/goals/{id}(id=...)}</code> → <code>/goals/1</code></td>
+</tr>
+<tr>
+<td><code>th:if</code></td>
+<td>only shows the tag if it&#39;s true</td>
+<td>&quot;No goals yet&quot; when the list is empty</td>
+</tr>
+<tr>
+<td><code>th:object</code> + <code>th:field</code></td>
+<td>ties a form to an object, and each box to a field</td>
+<td>the <code>NewGoal</code> form</td>
+</tr>
+<tr>
+<td><code>th:errors</code></td>
+<td>shows the error message for a field</td>
+<td>&quot;title can&#39;t be empty&quot;</td>
+</tr>
+</tbody></table>
+<p><code>${...}</code> reads from the Model. <code>*{...}</code> is a shortcut inside <code>th:object</code>: <code>*{title}</code> means <code>${newGoal.title}</code>. <code>|...|</code> builds text from pieces: <code>|🔥 ${...}|</code>.</p>
+<p>Notice the text <em>inside</em> the tags, like <code>Run a half marathon</code> or <code>🔥 3</code>. Thymeleaf replaces it, so you never see it in the app. It&#39;s there so you can open the file straight in a browser and see roughly what the page looks like, with no server running.</p>
+<h2>4. THE GOAL PAGE</h2>
+<p>Create a <strong>new file</strong>, <code>src/main/resources/templates/goal.html</code>:</p>
+<pre><code class="hljs language-html"><span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span> <span class="hljs-attr">xmlns:th</span>=<span class="hljs-string">&quot;http://www.thymeleaf.org&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;UTF-8&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${goal.title}&quot;</span>&gt;</span>Goal<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/style.css&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">main</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">th:href</span>=<span class="hljs-string">&quot;@{/}&quot;</span>&gt;</span>← All goals<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${goal.title}&quot;</span>&gt;</span>Run a half marathon<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${goal.why}&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${goal.why}&quot;</span>&gt;</span>To prove I can stick with something hard<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Messages from the last form, if there are any (see &quot;flash&quot; in PageController). --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;note ok&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${message}&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${message}&quot;</span>&gt;</span>Checked in.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;note error&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${error}&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${error}&quot;</span>&gt;</span>Something went wrong.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Progress --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">section</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card stats&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">strong</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${progress.currentStreak}&quot;</span>&gt;</span>3<span class="hljs-tag">&lt;/<span class="hljs-name">strong</span>&gt;</span>week streak<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">strong</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${progress.longestStreak}&quot;</span>&gt;</span>5<span class="hljs-tag">&lt;/<span class="hljs-name">strong</span>&gt;</span>longest<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">div</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">strong</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;|${progress.onTrackPercent}%|&quot;</span>&gt;</span>80%<span class="hljs-tag">&lt;/<span class="hljs-name">strong</span>&gt;</span>on track<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- This week&#x27;s nudge --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">section</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card nudge&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${nudge.nudge}&quot;</span>&gt;</span>Keep going!<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${nudge.source == &#x27;ai&#x27;} ? &#x27;Your AI coach&#x27; : &#x27;From the app (the AI coach was unavailable)&#x27;&quot;</span>&gt;</span>Your AI coach<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Check in. Only shown if you haven&#x27;t checked in this week yet. --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${!progress.checkedInThisWeek}&quot;</span>
+          <span class="hljs-attr">th:action</span>=<span class="hljs-string">&quot;@{/goals/{id}/check-ins(id=${goal.id})}&quot;</span> <span class="hljs-attr">method</span>=<span class="hljs-string">&quot;post&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>How did this week go?<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;choice&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;radio&quot;</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;onTrack&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;true&quot;</span> <span class="hljs-attr">checked</span>&gt;</span> On track<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;choice&quot;</span>&gt;</span><span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;radio&quot;</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;onTrack&quot;</span> <span class="hljs-attr">value</span>=<span class="hljs-string">&quot;false&quot;</span>&gt;</span> Not this week<span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">label</span> <span class="hljs-attr">for</span>=<span class="hljs-string">&quot;note&quot;</span>&gt;</span>Note <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span>&gt;</span>(optional)<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">label</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">textarea</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;note&quot;</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;note&quot;</span> <span class="hljs-attr">rows</span>=<span class="hljs-string">&quot;3&quot;</span> <span class="hljs-attr">maxlength</span>=<span class="hljs-string">&quot;1000&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Ran three times, felt strong&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">textarea</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;submit&quot;</span>&gt;</span>Check in<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${progress.checkedInThisWeek}&quot;</span>&gt;</span>✅ You&#x27;ve checked in this week.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Milestones --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">section</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Milestones<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ol</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;milestones&quot;</span> <span class="hljs-attr">th:unless</span>=<span class="hljs-string">&quot;${milestones.isEmpty()}&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">th:each</span>=<span class="hljs-string">&quot;m : ${milestones}&quot;</span> <span class="hljs-attr">th:classappend</span>=<span class="hljs-string">&quot;${m.done} ? &#x27;done&#x27;&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;month&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${months[m.month - 1]}&quot;</span>&gt;</span>Jan<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${m.title}&quot;</span>&gt;</span>Run 5 km without stopping<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">ol</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- onsubmit adds the class &quot;planning&quot; as the form is sent. style.css then hides
+             the button and shows the animation until the finished page comes back. --&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;plan&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${milestones.isEmpty()}&quot;</span> <span class="hljs-attr">th:action</span>=<span class="hljs-string">&quot;@{/goals/{id}/milestones(id=${goal.id})}&quot;</span>
+              <span class="hljs-attr">method</span>=<span class="hljs-string">&quot;post&quot;</span> <span class="hljs-attr">onsubmit</span>=<span class="hljs-string">&quot;this.classList.add(&#x27;planning&#x27;)&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span>&gt;</span>No plan yet. The AI can break this goal into 12 monthly steps.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;submit&quot;</span>&gt;</span>Plan my year<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;planning-now&quot;</span> <span class="hljs-attr">role</span>=<span class="hljs-string">&quot;status&quot;</span>&gt;</span>
+                <span class="hljs-comment">&lt;!-- One letter per month, J to D. --i is each letter&#x27;s place, so they light up in turn. --&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;year&quot;</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">th:each</span>=<span class="hljs-string">&quot;m, i : ${months}&quot;</span> <span class="hljs-attr">th:style</span>=<span class="hljs-string">&quot;|--i: ${i.index}|&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${m.substring(0, 1)}&quot;</span>&gt;</span>J<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>Planning your year with AI… this usually takes 10–20 seconds.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
+
+    <span class="hljs-comment">&lt;!-- Every check-in, newest first --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">section</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;card&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">h2</span>&gt;</span>Check-ins<span class="hljs-tag">&lt;/<span class="hljs-name">h2</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${checkIns.isEmpty()}&quot;</span>&gt;</span>No check-ins yet.<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ul</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;check-ins&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">li</span> <span class="hljs-attr">th:each</span>=<span class="hljs-string">&quot;c : ${checkIns}&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${c.onTrack} ? &#x27;✅&#x27; : &#x27;➖&#x27;&quot;</span>&gt;</span>✅<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;|Week of ${#temporals.format(c.weekOf, &#x27;d MMM&#x27;)}|&quot;</span>&gt;</span>Week of 7 Dec<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">th:if</span>=<span class="hljs-string">&quot;${c.note}&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${c.note}&quot;</span>&gt;</span>Ran three times<span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">li</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">ul</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">section</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></code></pre>
+<p>Each section of the page, and where <code>PageController</code> gets it:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Comes from</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The three numbers</td>
+<td><code>ProgressController.progress(id)</code></td>
+</tr>
+<tr>
+<td>The nudge</td>
+<td><code>NudgeController.nudge(id)</code>, which asks <code>NudgeService</code>. When the nudge comes from <code>FallbackNudge</code>, the label under it says so</td>
+</tr>
+<tr>
+<td>The check-in form</td>
+<td>sent to <code>CheckInController.create(...)</code>. Hidden once there&#39;s a check-in for this week</td>
+</tr>
+<tr>
+<td>Milestones, or a &quot;Plan my year&quot; button</td>
+<td><code>MilestoneController.list(id)</code>, and <code>create(id)</code> for the button</td>
+</tr>
+<tr>
+<td>Every check-in</td>
+<td><code>CheckInController.list(id)</code></td>
+</tr>
+</tbody></table>
+<p>A few new tricks:</p>
+<ul>
+<li><strong><code>${months[m.month - 1]}</code></strong>: the milestone&#39;s month is a number, 1 to 12. The controller sends a list of month names, and this picks the right one. Lists start at 0, so January (1) is <code>months[0]</code>.</li>
+<li><strong><code>#temporals.format(c.weekOf, &#39;d MMM&#39;)</code></strong>: formats a date. <code>2026-12-07</code> becomes <code>7 Dec</code>.</li>
+<li><strong><code>th:each=&quot;m, i : ${months}&quot;</code></strong>: the second name, <code>i</code>, tells you where you are in the list. <code>i.index</code> is 0 for January, 1 for February, and so on. The loading animation below uses it.</li>
+</ul>
+<h3>A loading animation for &quot;Plan my year&quot;</h3>
+<p>Planning a year takes the model 10–20 seconds, and until the answer comes back, the browser just keeps showing the old page. Without a sign that something is happening, it looks broken, and people tap the button again.</p>
+<p>So when the form is sent, the button is replaced by the 12 months of the year, J to D, lighting up one after another, with &quot;Planning your year with AI… this usually takes 10–20 seconds.&quot; It takes three pieces:</p>
+<ol>
+<li><strong><code>onsubmit=&quot;this.classList.add(&#39;planning&#39;)&quot;</code></strong> on the form. This one line is JavaScript: as the form is sent, it adds the class <code>planning</code> to the form. The browser keeps showing the page while it waits for the answer, so the animation can play.</li>
+<li><strong>The <code>planning-now</code> box</strong> inside the form, already in the page but hidden. It holds one <code>&lt;span&gt;</code> per month, made by <code>th:each</code> from the same <code>months</code> list as the milestones. <code>${m.substring(0, 1)}</code> takes each month&#39;s first letter, and <code>th:style=&quot;|--i: ${i.index}|&quot;</code> gives each letter its place, 0 to 11.</li>
+<li><strong>CSS in <code>style.css</code></strong> (step 6) that hides the button and shows the box once the form has the class <code>planning</code>, and animates the letters. Each one waits <code>--i × 0.2</code> seconds before starting, so they light up in turn.</li>
+</ol>
+<p>When the plan is saved, <code>PageController</code> redirects back to the goal page, and the browser shows that new page, milestones and all. The animation is simply gone, because it belonged to the old page.</p>
+<p>Hiding the button has a bonus: nobody can tap it twice and plan the year twice.</p>
+<p>The check-in form doesn&#39;t use <code>th:object</code>. It&#39;s two radio buttons and a box, so plain <code>name=&quot;onTrack&quot;</code> and <code>name=&quot;note&quot;</code> are enough: Spring matches each <code>name</code> to a field of <code>NewCheckIn</code>.</p>
+<h2>5. AN ERROR PAGE</h2>
+<p>What happens if you open <code>/goals/999</code>? <code>goals.get(999)</code> throws our <code>404</code>, as always. But right now the browser would show this:</p>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;detail&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;No goal with id 999&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-number">404</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;Not Found&quot;</span><span class="hljs-punctuation">}</span></code></pre>
+<p>That&#39;s <code>ValidationErrors</code> at work. It handles errors for <strong>every</strong> controller, and turns them into JSON. Fine for the API, wrong for a page. One change in <code>src/main/java/com/techmas/goal_tracker/web/ValidationErrors.java</code> makes it handle only the API&#39;s controllers.</p>
+<p>Add this import:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;</code></pre>
+<p>Then replace these lines, just above the class:</p>
+<pre><code class="hljs language-java"><span class="hljs-comment">// @RestControllerAdvice: this class handles errors for ALL controllers,</span>
+<span class="hljs-comment">// so we write this once instead of in every controller.</span>
+<span class="hljs-comment">// &quot;extends ResponseEntityExceptionHandler&quot;: start from Spring&#x27;s own error</span>
+<span class="hljs-comment">// handling, and only replace the one part we want to improve.</span>
+<span class="hljs-meta">@RestControllerAdvice</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ValidationErrors</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">ResponseEntityExceptionHandler</span> {</code></pre>
+<p>with:</p>
+<pre><code class="hljs language-java"><span class="hljs-comment">// @RestControllerAdvice: this class handles errors for our controllers,</span>
+<span class="hljs-comment">// so we write this once instead of in every controller.</span>
+<span class="hljs-comment">// annotations = RestController.class: only the API&#x27;s controllers. Web pages</span>
+<span class="hljs-comment">// get Spring Boot&#x27;s error page instead of JSON.</span>
+<span class="hljs-comment">// &quot;extends ResponseEntityExceptionHandler&quot;: start from Spring&#x27;s own error</span>
+<span class="hljs-comment">// handling, and only replace the one part we want to improve.</span>
+<span class="hljs-meta">@RestControllerAdvice(annotations = RestController.class)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ValidationErrors</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">ResponseEntityExceptionHandler</span> {</code></pre>
+<p>Errors on pages now go to Spring Boot&#39;s own error handling. If there&#39;s a template called <code>error.html</code>, Spring Boot uses it for any error, and fills in <code>status</code>. Create a <strong>new file</strong>, <code>src/main/resources/templates/error.html</code>:</p>
+<pre><code class="hljs language-html"><span class="hljs-meta">&lt;!DOCTYPE <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span> <span class="hljs-attr">xmlns:th</span>=<span class="hljs-string">&quot;http://www.thymeleaf.org&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;UTF-8&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Something went wrong<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;stylesheet&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/style.css&quot;</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">main</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- Spring Boot shows this page for any error on a page, with the status filled in. --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">h1</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;${status == 404} ? &#x27;Not found&#x27; : &#x27;Something went wrong&#x27;&quot;</span>&gt;</span>Not found<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">class</span>=<span class="hljs-string">&quot;muted&quot;</span> <span class="hljs-attr">th:text</span>=<span class="hljs-string">&quot;|Error ${status}|&quot;</span>&gt;</span>Error 404<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">th:href</span>=<span class="hljs-string">&quot;@{/}&quot;</span>&gt;</span>← Back to your goals<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">main</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span></code></pre>
+<p>The API doesn&#39;t change: <code>curl localhost:8080/api/goals/999</code> is still the same JSON <code>404</code>.</p>
+<h2>6. MAKE IT WORK ON A PHONE</h2>
+<p>Two things make a page work on a phone.</p>
+<p><strong>The viewport line</strong>, already in both templates:</p>
+<pre><code class="hljs language-html"><span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1&quot;</span>&gt;</span></code></pre>
+<p>Without it, a phone pretends to be a wide desktop screen and shrinks the whole page down until the text is tiny.</p>
+<p><strong>A stylesheet</strong> that works on any screen: one column that fills a phone&#39;s width but never grows wider than 560 px, with big boxes and buttons that are easy to tap. On a laptop, it&#39;s the same column, centered. It stretches to fit the screen; it doesn&#39;t switch to a different layout. Create a <strong>new file</strong>, <code>src/main/resources/static/style.css</code>:</p>
+<pre><code class="hljs language-css"><span class="hljs-comment">/* One column that fits any screen, with big tap targets. */</span>
+
+<span class="hljs-selector-pseudo">:root</span> {
+    <span class="hljs-attr">--ink</span>: <span class="hljs-number">#4a0a14</span>;
+    <span class="hljs-attr">--accent</span>: <span class="hljs-number">#6e0e1e</span>;
+    <span class="hljs-attr">--pink</span>: <span class="hljs-number">#f7c4d4</span>;
+    <span class="hljs-attr">--paper</span>: <span class="hljs-number">#f4efe7</span>;
+    <span class="hljs-attr">--card</span>: <span class="hljs-number">#fffaf5</span>;
+    <span class="hljs-attr">--muted</span>: <span class="hljs-number">#8a5a64</span>;
+    <span class="hljs-attr">--line</span>: <span class="hljs-number">#e7d6cf</span>;
+}
+
+* { <span class="hljs-attribute">box-sizing</span>: border-box; }
+
+<span class="hljs-selector-tag">body</span> {
+    <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span>;
+    <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--paper);
+    <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--ink);
+    <span class="hljs-attribute">font-family</span>: <span class="hljs-string">&quot;Helvetica Neue&quot;</span>, Helvetica, Arial, sans-serif;
+    <span class="hljs-attribute">line-height</span>: <span class="hljs-number">1.5</span>;
+}
+
+<span class="hljs-selector-tag">main</span> { <span class="hljs-attribute">max-width</span>: <span class="hljs-number">560px</span>; <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> auto; <span class="hljs-attribute">padding</span>: <span class="hljs-number">24px</span> <span class="hljs-number">16px</span> <span class="hljs-number">64px</span>; }
+
+<span class="hljs-selector-tag">h1</span> { <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.8rem</span>; <span class="hljs-attribute">margin</span>: <span class="hljs-number">12px</span> <span class="hljs-number">0</span> <span class="hljs-number">4px</span>; }
+<span class="hljs-selector-tag">h2</span> { <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.1rem</span>; <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">12px</span>; }
+<span class="hljs-selector-tag">a</span> { <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--accent); }
+<span class="hljs-selector-class">.muted</span> { <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted); }
+
+<span class="hljs-selector-class">.card</span> {
+    <span class="hljs-attribute">display</span>: block;
+    <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--card);
+    <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
+    <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">14px</span>;
+    <span class="hljs-attribute">padding</span>: <span class="hljs-number">16px</span>;
+    <span class="hljs-attribute">margin</span>: <span class="hljs-number">16px</span> <span class="hljs-number">0</span>;
+}
+
+<span class="hljs-comment">/* A goal on the home page: the whole card is the link. */</span>
+<span class="hljs-selector-class">.goal</span> { <span class="hljs-attribute">display</span>: flex; <span class="hljs-attribute">justify-content</span>: space-between; <span class="hljs-attribute">text-decoration</span>: none; <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--ink); }
+<span class="hljs-selector-class">.streak</span> { <span class="hljs-attribute">white-space</span>: nowrap; }
+
+<span class="hljs-comment">/* Forms */</span>
+<span class="hljs-selector-tag">label</span> { <span class="hljs-attribute">display</span>: block; <span class="hljs-attribute">margin</span>: <span class="hljs-number">12px</span> <span class="hljs-number">0</span> <span class="hljs-number">4px</span>; <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>; }
+<span class="hljs-selector-tag">label</span><span class="hljs-selector-class">.choice</span> { <span class="hljs-attribute">display</span>: inline-block; <span class="hljs-attribute">margin-right</span>: <span class="hljs-number">16px</span>; <span class="hljs-attribute">font-weight</span>: normal; }
+<span class="hljs-selector-tag">input</span><span class="hljs-selector-pseudo">:not</span>(<span class="hljs-selector-attr">[type=radio]</span>), <span class="hljs-selector-tag">textarea</span> {
+    <span class="hljs-attribute">width</span>: <span class="hljs-number">100%</span>;
+    <span class="hljs-attribute">font</span>: inherit;
+    <span class="hljs-attribute">padding</span>: <span class="hljs-number">12px</span>;
+    <span class="hljs-attribute">border</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line);
+    <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">10px</span>;
+}
+<span class="hljs-selector-tag">button</span> {
+    <span class="hljs-attribute">width</span>: <span class="hljs-number">100%</span>;
+    <span class="hljs-attribute">margin-top</span>: <span class="hljs-number">16px</span>;
+    <span class="hljs-attribute">padding</span>: <span class="hljs-number">14px</span>;
+    <span class="hljs-attribute">font</span>: inherit;
+    <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
+    <span class="hljs-attribute">color</span>: white;
+    <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--accent);
+    <span class="hljs-attribute">border</span>: <span class="hljs-number">0</span>;
+    <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">10px</span>;
+}
+<span class="hljs-selector-class">.error</span> { <span class="hljs-attribute">color</span>: <span class="hljs-number">#b00020</span>; <span class="hljs-attribute">margin</span>: <span class="hljs-number">4px</span> <span class="hljs-number">0</span>; }
+<span class="hljs-selector-class">.note</span> { <span class="hljs-attribute">padding</span>: <span class="hljs-number">12px</span>; <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">10px</span>; }
+<span class="hljs-selector-class">.note</span><span class="hljs-selector-class">.ok</span> { <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--pink); }
+<span class="hljs-selector-class">.note</span><span class="hljs-selector-class">.error</span> { <span class="hljs-attribute">background</span>: <span class="hljs-number">#fde2e2</span>; }
+
+<span class="hljs-comment">/* Progress: three numbers side by side */</span>
+<span class="hljs-selector-class">.stats</span> { <span class="hljs-attribute">display</span>: flex; <span class="hljs-attribute">justify-content</span>: space-around; <span class="hljs-attribute">text-align</span>: center; }
+<span class="hljs-selector-class">.stats</span> <span class="hljs-selector-tag">strong</span> { <span class="hljs-attribute">display</span>: block; <span class="hljs-attribute">font-size</span>: <span class="hljs-number">1.6rem</span>; }
+
+<span class="hljs-selector-class">.nudge</span> { <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--pink); <span class="hljs-attribute">border-color</span>: <span class="hljs-built_in">var</span>(--pink); }
+<span class="hljs-selector-class">.nudge</span> <span class="hljs-selector-tag">p</span> { <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span> <span class="hljs-number">0</span> <span class="hljs-number">8px</span>; }
+
+<span class="hljs-comment">/* Lists */</span>
+<span class="hljs-selector-tag">ol</span>, <span class="hljs-selector-tag">ul</span> { <span class="hljs-attribute">list-style</span>: none; <span class="hljs-attribute">padding</span>: <span class="hljs-number">0</span>; <span class="hljs-attribute">margin</span>: <span class="hljs-number">0</span>; }
+<span class="hljs-selector-tag">li</span> { <span class="hljs-attribute">padding</span>: <span class="hljs-number">8px</span> <span class="hljs-number">0</span>; <span class="hljs-attribute">border-top</span>: <span class="hljs-number">1px</span> solid <span class="hljs-built_in">var</span>(--line); }
+<span class="hljs-selector-tag">li</span><span class="hljs-selector-pseudo">:first-child</span> { <span class="hljs-attribute">border-top</span>: <span class="hljs-number">0</span>; }
+<span class="hljs-selector-class">.month</span> { <span class="hljs-attribute">display</span>: inline-block; <span class="hljs-attribute">width</span>: <span class="hljs-number">3em</span>; <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>; }
+<span class="hljs-selector-class">.done</span> <span class="hljs-selector-tag">span</span><span class="hljs-selector-pseudo">:last-child</span> { <span class="hljs-attribute">text-decoration</span>: line-through; <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted); }
+
+<span class="hljs-comment">/* &quot;Plan my year&quot;: while the AI plans, the form has the class &quot;planning&quot;.
+   The button is hidden, and 12 month letters light up one after another. */</span>
+<span class="hljs-selector-class">.planning-now</span> { <span class="hljs-attribute">display</span>: none; <span class="hljs-attribute">text-align</span>: center; }
+<span class="hljs-selector-class">.plan</span><span class="hljs-selector-class">.planning</span> <span class="hljs-selector-tag">button</span>, <span class="hljs-selector-class">.plan</span><span class="hljs-selector-class">.planning</span> &gt; <span class="hljs-selector-tag">p</span> { <span class="hljs-attribute">display</span>: none; }
+<span class="hljs-selector-class">.plan</span><span class="hljs-selector-class">.planning</span> <span class="hljs-selector-class">.planning-now</span> { <span class="hljs-attribute">display</span>: block; }
+<span class="hljs-selector-class">.year</span> { <span class="hljs-attribute">display</span>: flex; <span class="hljs-attribute">flex-wrap</span>: wrap; <span class="hljs-attribute">justify-content</span>: center; <span class="hljs-attribute">gap</span>: <span class="hljs-number">3px</span>; <span class="hljs-attribute">margin</span>: <span class="hljs-number">8px</span> <span class="hljs-number">0</span> <span class="hljs-number">12px</span>; }
+<span class="hljs-selector-class">.year</span> <span class="hljs-selector-tag">span</span> {
+    <span class="hljs-attribute">width</span>: <span class="hljs-number">22px</span>;
+    <span class="hljs-attribute">height</span>: <span class="hljs-number">22px</span>;
+    <span class="hljs-attribute">line-height</span>: <span class="hljs-number">22px</span>;
+    <span class="hljs-attribute">font-size</span>: <span class="hljs-number">0.8rem</span>;
+    <span class="hljs-attribute">border-radius</span>: <span class="hljs-number">50%</span>;
+    <span class="hljs-attribute">font-weight</span>: <span class="hljs-number">600</span>;
+    <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--line);
+    <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted);
+    <span class="hljs-attribute">animation</span>: month <span class="hljs-number">2.4s</span> ease-in-out infinite;
+    <span class="hljs-attribute">animation-delay</span>: <span class="hljs-built_in">calc</span>(<span class="hljs-built_in">var</span>(--i) * <span class="hljs-number">0.2s</span>);     <span class="hljs-comment">/* J first, then F, M, ... D */</span>
+}
+<span class="hljs-keyword">@keyframes</span> month {
+    <span class="hljs-number">0%</span>, <span class="hljs-number">40%</span>, <span class="hljs-number">100%</span> { <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--line); <span class="hljs-attribute">color</span>: <span class="hljs-built_in">var</span>(--muted); <span class="hljs-attribute">transform</span>: <span class="hljs-built_in">scale</span>(<span class="hljs-number">1</span>); }
+    <span class="hljs-number">20%</span>           { <span class="hljs-attribute">background</span>: <span class="hljs-built_in">var</span>(--accent); <span class="hljs-attribute">color</span>: white; <span class="hljs-attribute">transform</span>: <span class="hljs-built_in">scale</span>(<span class="hljs-number">1.2</span>); }
+}
+<span class="hljs-comment">/* People who turn off animations in their phone&#x27;s settings get the letters without the movement. */</span>
+<span class="hljs-keyword">@media</span> (<span class="hljs-attribute">prefers-reduced-motion</span>: reduce) {
+    <span class="hljs-selector-class">.year</span> <span class="hljs-selector-tag">span</span> { <span class="hljs-attribute">animation</span>: none; }
+}</code></pre>
+<p>The last part of the file is the &quot;Plan my year&quot; animation from step 4. <code>@keyframes month</code> describes one letter lighting up and fading. <code>animation-delay: calc(var(--i) * 0.2s)</code> starts each letter 0.2 seconds after the one before it, using the <code>--i</code> that the template gave it. And <code>@media (prefers-reduced-motion: reduce)</code> turns the movement off for anyone who has asked their phone or computer for less motion.</p>
+<p>Files in <code>static</code> are sent as they are, at the same path: <code>static/style.css</code> is <code>/style.css</code>, which is what the templates link to.</p>
+<h2>7. TEST IT</h2>
+<p>Pages are tested with the same <code>MockMvc</code> as the API. Two differences: a form sends its fields one by one with <code>.param(...)</code>, not as JSON, and the answer is HTML, so we check the <strong>template name</strong> and the <strong>text on the page</strong>.</p>
+<p>Create a <strong>new test file</strong>, <code>src/test/java/com/techmas/goal_tracker/web/PageTest.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.web;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+<span class="hljs-keyword">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.hamcrest.Matchers.containsString;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.hamcrest.Matchers.not;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-comment">// Page tests. The same MockMvc as the API tests, but now the answers are HTML:</span>
+<span class="hljs-comment">// we check which template was used, and what text is on the page.</span>
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-meta">@Transactional</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">PageTest</span> {
+
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;add a goal from the form → redirect home, and it&#x27;s on the list&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">addGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-comment">// A form sends fields one by one (param), not JSON.</span>
+        mvc.perform(post(<span class="hljs-string">&quot;/goals&quot;</span>).param(<span class="hljs-string">&quot;title&quot;</span>, <span class="hljs-string">&quot;Read 12 books&quot;</span>).param(<span class="hljs-string">&quot;why&quot;</span>, <span class="hljs-string">&quot;&quot;</span>))
+                .andExpect(status().is3xxRedirection())                          <span class="hljs-comment">// 302</span>
+                .andExpect(redirectedUrl(<span class="hljs-string">&quot;/&quot;</span>));
+
+        mvc.perform(get(<span class="hljs-string">&quot;/&quot;</span>))
+                .andExpect(status().isOk())
+                .andExpect(view().name(<span class="hljs-string">&quot;goals&quot;</span>))                                 <span class="hljs-comment">// goals.html</span>
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;Read 12 books&quot;</span>)));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;an empty title → the same page, with the error next to the field&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">emptyTitle</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(post(<span class="hljs-string">&quot;/goals&quot;</span>).param(<span class="hljs-string">&quot;title&quot;</span>, <span class="hljs-string">&quot;  &quot;</span>).param(<span class="hljs-string">&quot;why&quot;</span>, <span class="hljs-string">&quot;Because&quot;</span>))
+                .andExpect(status().isOk())                                      <span class="hljs-comment">// no redirect</span>
+                .andExpect(view().name(<span class="hljs-string">&quot;goals&quot;</span>))
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;title can&amp;#39;t be empty&quot;</span>)))
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;Because&quot;</span>)));         <span class="hljs-comment">// what they typed is kept</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;check in from the goal page → the streak and the check-in show up&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">checkIn</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">page</span> <span class="hljs-operator">=</span> goalPage();
+
+        mvc.perform(post(page + <span class="hljs-string">&quot;/check-ins&quot;</span>).param(<span class="hljs-string">&quot;onTrack&quot;</span>, <span class="hljs-string">&quot;true&quot;</span>).param(<span class="hljs-string">&quot;note&quot;</span>, <span class="hljs-string">&quot;Ran three times&quot;</span>))
+                .andExpect(redirectedUrl(page))
+                .andExpect(flash().attribute(<span class="hljs-string">&quot;message&quot;</span>, <span class="hljs-string">&quot;Checked in. See you next week!&quot;</span>));
+
+        mvc.perform(get(page))
+                .andExpect(view().name(<span class="hljs-string">&quot;goal&quot;</span>))
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;Ran three times&quot;</span>)))
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;You&amp;#39;ve checked in this week&quot;</span>)))
+                .andExpect(content().string(not(containsString(<span class="hljs-string">&quot;How did this week go?&quot;</span>))));   <span class="hljs-comment">// form is gone</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;checking in twice → back to the page with the 409&#x27;s message&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">checkInTwice</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        <span class="hljs-type">String</span> <span class="hljs-variable">page</span> <span class="hljs-operator">=</span> goalPage();
+        mvc.perform(post(page + <span class="hljs-string">&quot;/check-ins&quot;</span>).param(<span class="hljs-string">&quot;onTrack&quot;</span>, <span class="hljs-string">&quot;true&quot;</span>));
+
+        mvc.perform(post(page + <span class="hljs-string">&quot;/check-ins&quot;</span>).param(<span class="hljs-string">&quot;onTrack&quot;</span>, <span class="hljs-string">&quot;false&quot;</span>))
+                .andExpect(redirectedUrl(page))
+                .andExpect(flash().attribute(<span class="hljs-string">&quot;error&quot;</span>, containsString(<span class="hljs-string">&quot;Already checked in&quot;</span>)));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;AI off → the goal page still works, with the fallback nudge&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">fallbackNudge</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(goalPage()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;You haven&amp;#39;t checked in yet.&quot;</span>)))
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;Plan my year&quot;</span>)))
+                .andExpect(content().string(containsString(<span class="hljs-string">&quot;Planning your year with AI&quot;</span>)));   <span class="hljs-comment">// the animation, hidden until it&#x27;s tapped</span>
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;a goal that doesn&#x27;t exist → the 404 page&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">missingGoal</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(<span class="hljs-string">&quot;/goals/999999&quot;</span>))
+                .andExpect(status().isNotFound());
+    }
+
+    <span class="hljs-comment">// Adds a goal with the form, and returns the address of its page, like /goals/1.</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-type">String</span> <span class="hljs-title function_">goalPage</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(post(<span class="hljs-string">&quot;/goals&quot;</span>).param(<span class="hljs-string">&quot;title&quot;</span>, <span class="hljs-string">&quot;Run a half marathon&quot;</span>).param(<span class="hljs-string">&quot;why&quot;</span>, <span class="hljs-string">&quot;&quot;</span>));
+        <span class="hljs-type">String</span> <span class="hljs-variable">home</span> <span class="hljs-operator">=</span> mvc.perform(get(<span class="hljs-string">&quot;/&quot;</span>)).andReturn().getResponse().getContentAsString();
+        <span class="hljs-comment">// The newest goal&#x27;s link is the last /goals/... on the home page.</span>
+        <span class="hljs-type">int</span> <span class="hljs-variable">at</span> <span class="hljs-operator">=</span> home.lastIndexOf(<span class="hljs-string">&quot;href=\&quot;/goals/&quot;</span>);
+        <span class="hljs-keyword">return</span> home.substring(at + <span class="hljs-number">6</span>, home.indexOf(<span class="hljs-string">&#x27;&quot;&#x27;</span>, at + <span class="hljs-number">6</span>));
+    }
+}</code></pre>
+<p>Why <code>can&amp;#39;t</code> and not <code>can&#39;t</code>? Thymeleaf <strong>escapes</strong> text before putting it in a page: characters that mean something in HTML, like <code>&lt;</code> and <code>&#39;</code>, are written as codes. The browser shows <code>can&#39;t</code>, but the HTML says <code>can&amp;#39;t</code>. That&#39;s also why a note like <code>&lt;script&gt;...&lt;/script&gt;</code> shows up as plain text instead of running.</p>
+<pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
+<h2>8. TRY IT</h2>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=oracle,ai</code></pre>
+<p>Open <strong><a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a></strong> in your browser.</p>
+<ol>
+<li><strong>Add a goal with an empty title.</strong> The page comes back with &quot;title can&#39;t be empty&quot; under the box, and whatever you typed in &quot;Why it matters&quot; is still there.</li>
+<li><strong>Add a real one.</strong> It&#39;s on the list, with 🔥 0.</li>
+<li><strong>Open it.</strong> You see your numbers, a nudge, the check-in form, and &quot;Plan my year&quot;.</li>
+<li><strong>Check in, with a note.</strong> &quot;Checked in. See you next week!&quot;, the streak goes up, a fresh nudge appears, and the form is replaced by &quot;You&#39;ve checked in this week&quot;.</li>
+<li><strong>Refresh the page.</strong> The message is gone (it was a flash), and nothing was checked in twice.</li>
+<li><strong>Plan my year.</strong> The button turns into the 12 months lighting up one after another while the model plans. It usually takes 10–20 seconds. Then the 12 milestones appear.</li>
+<li><strong>Open <code>/goals/999</code>.</strong> The error page, not JSON.</li>
+</ol>
+<p>Now try it on your phone. Your phone and laptop need to be on the same Wi-Fi. Find your laptop&#39;s address on that network:</p>
+<ul>
+<li><strong>Mac:</strong> <code>ipconfig getifaddr en0</code></li>
+<li><strong>Windows:</strong> <code>ipconfig</code>, then the &quot;IPv4 Address&quot; line</li>
+<li><strong>Linux:</strong> <code>hostname -I</code></li>
+</ul>
+<p>It looks like <code>192.168.x.x</code>, with numbers where the x&#39;s are. On your phone, open <code>http://192.168.x.x:8080</code>, with your address in place of <code>192.168.x.x</code>. Check in from your phone. 📱</p>
+<p>This only works at home, on your own Wi-Fi, and only while your laptop is running the app. On Day 21 it goes online for real.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>Whitelabel Error Page</code> or <code>Error resolving template [goals]</code>:</strong> the file isn&#39;t in <code>src/main/resources/templates</code>, or its name doesn&#39;t match what the method returns (<code>&quot;goals&quot;</code> → <code>goals.html</code>).</li>
+<li><strong>A page shows JSON instead of the error page:</strong> <code>ValidationErrors</code> still handles every controller. Add <code>annotations = RestController.class</code> (step 5).</li>
+<li><strong>The address has <code>;jsessionid=...</code> in it:</strong> the <code>tracking-modes: cookie</code> setting is missing from <code>application.yaml</code>.</li>
+<li><strong>The page has no styling:</strong> <code>style.css</code> isn&#39;t in <code>src/main/resources/static</code>, or the template&#39;s link isn&#39;t <code>href=&quot;/style.css&quot;</code>.</li>
+<li><strong>The goal page takes a few seconds to open:</strong> that&#39;s <code>NudgeService</code> waiting for the model to write the nudge. The nudge is saved for the day, so the next visit is instant. After 10 seconds, <code>NudgeService</code> stops waiting and uses <code>FallbackNudge</code>.</li>
+<li><strong>The nudge says &quot;From the app&quot; right after &quot;Plan my year&quot;:</strong> the model was busy, and <code>NudgeService</code> hit its 10-second timeout. That happened to us. Refresh: fallback nudges aren&#39;t saved, so <code>NudgeService</code> asks the model again.</li>
+<li><strong>Your phone can&#39;t open it:</strong> check both are on the same Wi-Fi (not guest Wi-Fi), and that you used <code>http://</code>, not <code>https://</code>. On a Mac, if a box asked whether Java may accept incoming connections, it needs &quot;Allow&quot;. Some office and school networks block this completely.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>./mvnw test</code> green</li>
+<li><input disabled="" type="checkbox"> Add a goal from the browser, and see the error for an empty title</li>
+<li><input disabled="" type="checkbox"> Check in from the goal page and watch the streak change</li>
+<li><input disabled="" type="checkbox"> It&#39;s usable on your phone</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: Docker, packing the app so it runs the same anywhere.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../17-ai-guardrails/">← DAY 17</a><a id="next" href="../19-docker/" hidden>DAY 19 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 18;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
