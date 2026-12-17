@@ -56,3 +56,5 @@ docs/
 
 **The app's code lives in its own repo:** [codebysophy/goal-tracker](https://github.com/codebysophy/goal-tracker)
 - `main`: the code so far. New code is added as the days go, so people can compare against it or catch up.
+
+The goal tracker is a code sample: it's there to teach the series, not to be run as a production app. Use it as a starting point for your own projects.
