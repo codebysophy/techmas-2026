@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 19: Docker · Techmas 2026</title>
+  <meta name="description" content="Docker packs your app and everything it needs to run (Java included) into one image, so it runs the same on your laptop, on a server, or on anyone's computer.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/19-docker/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 19: Docker · Techmas 2026">
+  <meta property="og:description" content="Docker packs your app and everything it needs to run (Java included) into one image, so it runs the same on your laptop, on a server, or on anyone's computer.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/19-docker/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 19: Docker","description":"Docker packs your app and everything it needs to run (Java included) into one image, so it runs the same on your laptop, on a server, or on anyone's computer.","url":"https://codebysophy.github.io/techmas-2026/day/19-docker/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":19,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 19: Docker","item":"https://codebysophy.github.io/techmas-2026/day/19-docker/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 19 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Docker</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> <strong>Docker</strong> packs your app and everything it needs to run (Java included) into one <strong>image</strong>, so it runs the same on your laptop, on a server, or on anyone&#39;s computer.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>&quot;WORKS ON MY MACHINE&quot;</h2>
+<p>Tomorrow the app moves to a server in Oracle Cloud. That server is a fresh Linux machine. It doesn&#39;t have Java 27, your wallet, your <code>~/.oci</code> key, or your <code>local.properties</code>. You could install and copy everything by hand, but every step is a chance to get something slightly different from your laptop, and then the app breaks there and works here.</p>
+<p>Docker fixes that by shipping the app <strong>with</strong> its Java, in one package that runs the same everywhere. The things that must never be inside the package (passwords, the wallet, keys) get handed to it when it starts.</p>
+<p>Five words for today:</p>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dockerfile</strong></td>
+<td>The recipe: a text file that says how to build the package</td>
+</tr>
+<tr>
+<td><strong>Image</strong></td>
+<td>The package itself: your app, Java, and a small Linux, frozen</td>
+</tr>
+<tr>
+<td><strong>Container</strong></td>
+<td>A running copy of an image. Stop it, delete it, start a new one: the image doesn&#39;t change</td>
+</tr>
+<tr>
+<td><strong>Volume</strong></td>
+<td>A folder from your computer, plugged into the container while it runs</td>
+</tr>
+<tr>
+<td><strong>Environment variable</strong></td>
+<td>A name and a value handed to the app when the container starts</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li><strong>Before you pack: where the secrets are</strong>, and how a container gets them</li>
+<li><strong>Check your git history</strong> for secrets</li>
+<li><strong>Install Docker</strong></li>
+<li><strong>A Dockerfile</strong>, and a list of what stays out of the image</li>
+<li><strong>Build the image</strong></li>
+<li><strong>Run it</strong>: first on its own, then with your database and AI plugged in</li>
+</ol>
+<h2>1. BEFORE YOU PACK: WHERE THE SECRETS ARE</h2>
+<p>The app has two secrets, and both live in one file, <code>local.properties</code>, next to <code>pom.xml</code>:</p>
+<pre><code>DB_PASSWORD=the local_dev password
+OCI_COMPARTMENT_ID=ocid1.compartment.oc1..your-ocid
+</code></pre>
+<p>The settings files only have their <strong>names</strong>:</p>
+<ul>
+<li><code>application-oracle.yaml</code> says <code>password: ${DB_PASSWORD}</code> (Day 9)</li>
+<li><code>application-ai.yaml</code> says <code>compartment-id: ${OCI_COMPARTMENT_ID}</code> (Day 13)</li>
+</ul>
+<p>Both start with <code>import: optional:file:local.properties</code>, which is how Spring finds the values. So the settings files have nothing secret in them and are in git, and <code>local.properties</code> is in <code>.gitignore</code>, so it never is.</p>
+<p><strong>Does your <code>application-oracle.yaml</code> still have the password typed into it?</strong> Day 9 used to work that way, with the whole file in <code>.gitignore</code>. If yours does, switch it over now, so it matches the rest of the series:</p>
+<ol>
+<li>Add a line to <code>local.properties</code>: <code>DB_PASSWORD=</code> and your password, with no quotes.</li>
+<li>In <code>application-oracle.yaml</code>, change the <code>password:</code> line to <code>password: ${DB_PASSWORD}</code>, and add the <code>import</code> under <code>spring:</code>, like Day 9 shows.</li>
+<li>In <code>.gitignore</code>, remove the two lines for <code>application-oracle.yaml</code>. Make sure <code>local.properties</code> is still there.</li>
+</ol>
+<p>Restart the app with <code>oracle,ai</code>. If your goals load, it worked. (The <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">repo</a> made this same change in one commit, &quot;Keep the database password in local.properties, not in the Oracle profile&quot;.)</p>
+<h3>What stays where it is</h3>
+<p>Two more things are credentials, and they&#39;re already outside the project:</p>
+<ul>
+<li><strong>The wallet</strong>, in <code>~/wallets/goals</code>. In step 6 we plug that folder into the container.</li>
+<li><strong>Your OCI API key</strong>, in <code>~/.oci</code>. Tomorrow the server gets its own way into OCI, with no key file at all.</li>
+</ul>
+<h3>How a container gets the secrets</h3>
+<p>The image must never contain <code>local.properties</code>: anyone who has the image could read your password. So in step 4, we keep the file <strong>out</strong> of the image.</p>
+<p>But then how does the app inside the container get <code>DB_PASSWORD</code>? With an <strong>environment variable</strong>: a name and a value that are handed to a program at the moment it starts. Spring looks for every <code>${...}</code> name in environment variables too, not only in <code>local.properties</code>.</p>
+<p><strong>Docker itself runs on your laptop, outside the container.</strong> So when you start the container, Docker can read <code>local.properties</code> from your project folder and hand each line to the app as an environment variable. The file stays on your laptop. Only the values go in, and only into the running app, never into the image.</p>
+<p>So the app always reads <code>${DB_PASSWORD}</code>, and only where the value comes from changes:</p>
+<table>
+<thead>
+<tr>
+<th>Where the app runs</th>
+<th>Where <code>DB_PASSWORD</code> comes from</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Your laptop, with <code>./mvnw spring-boot:run</code></td>
+<td><code>local.properties</code>, read by the app itself (the <code>import:</code> line)</td>
+</tr>
+<tr>
+<td>A container on your laptop (step 6)</td>
+<td><code>local.properties</code>, read by <strong>Docker</strong>, and handed to the app as an environment variable</td>
+</tr>
+<tr>
+<td>A container on the server (tomorrow)</td>
+<td>A file of secrets on the server, read by Docker the same way</td>
+</tr>
+</tbody></table>
+<p>None of the settings files change between the three. The <code>optional:</code> in <code>import: optional:file:local.properties</code> is what makes the containers work: inside them there&#39;s no <code>local.properties</code>, and with <code>optional:</code>, the app starts anyway.</p>
+<h2>2. CHECK YOUR GIT HISTORY</h2>
+<p><code>.gitignore</code> only stops <strong>future</strong> mistakes. What if a secret was committed before you ignored the file?</p>
+<p>Git keeps every version of every file, forever. Deleting a password in a new commit doesn&#39;t help: the old commit still has it, and anyone who clones the repo gets every old commit too.</p>
+<p><code>git log -S</code> finds every commit that <strong>added or removed</strong> a piece of text. Search for each value in <code>local.properties</code>. This reads them from the file, so you never type them out, and it prints only their names:</p>
+<p><strong>Mac and Linux:</strong></p>
+<pre><code class="hljs language-bash"><span class="hljs-keyword">while</span> IFS=<span class="hljs-string">&#x27;=&#x27;</span> <span class="hljs-built_in">read</span> <span class="hljs-attr">-r</span> name value; <span class="hljs-keyword">do</span> <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$name</span>:&quot;</span>; git <span class="hljs-built_in">log</span> <span class="hljs-attr">--all</span> <span class="hljs-attr">--oneline</span> <span class="hljs-attr">-S</span> <span class="hljs-string">&quot;<span class="hljs-variable">$value</span>&quot;</span>; <span class="hljs-keyword">done</span> &lt; local.properties</code></pre>
+<p><strong>Windows (PowerShell):</strong></p>
+<pre><code class="hljs language-powershell"><span class="hljs-built_in">Get-Content</span> local.properties | <span class="hljs-built_in">ForEach-Object</span> { <span class="hljs-variable">$name</span>, <span class="hljs-variable">$value</span> = <span class="hljs-variable">$_</span> <span class="hljs-operator">-split</span> <span class="hljs-string">&#x27;=&#x27;</span>, <span class="hljs-number">2</span>; <span class="hljs-string">&quot;<span class="hljs-variable">$</span>{name}:&quot;</span>; git log <span class="hljs-literal">--all</span> <span class="hljs-literal">--oneline</span> <span class="hljs-literal">-S</span> <span class="hljs-variable">$value</span> }</code></pre>
+<p>What you want to see is the names with nothing under them:</p>
+<pre><code>DB_PASSWORD:
+OCI_COMPARTMENT_ID:
+</code></pre>
+<p><strong>Nothing under a name means that value was never committed.</strong></p>
+<p>To see what an answer looks like, here&#39;s a search on our own repo for some text that&#39;s <em>not</em> secret: the placeholder <code>your database password</code>, from an old version of the README:</p>
+<pre><code class="hljs language-bash">git <span class="hljs-built_in">log</span> <span class="hljs-attr">--all</span> <span class="hljs-attr">--oneline</span> <span class="hljs-attr">-S</span> <span class="hljs-string">&quot;your database password&quot;</span></code></pre>
+<pre><code>a3c39b2 Remove Oracle setup steps from README
+c65d943 Add Oracle setup steps to README
+</code></pre>
+<p>Two commits: the one that added it, and the one that removed it. The text is gone from the README today, but <code>c65d943</code> still has it, and always will. If that had been a real password, the removal commit wouldn&#39;t have helped.</p>
+<p><strong>If you do find a real secret:</strong> change it. Make a new password for the database user (Day 9), or a new API key in the OCI Console (Day 13), and delete the old one. Once a secret has been pushed, assume someone has it. It&#39;s possible to rewrite a repo&#39;s history, but it&#39;s tricky, and copies may already exist, so changing the secret is the fix that actually works.</p>
+<h2>3. INSTALL DOCKER</h2>
+<p>Install <strong>Docker Desktop</strong> from <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener">docker.com</a> (Mac, Windows or Linux) and open it. It&#39;s free for personal use. On a Mac, pick the download for your chip: <strong>Apple silicon</strong> or <strong>Intel</strong> ( → <strong>About This Mac</strong> tells you which).</p>
+<p>When the whale icon in your menu bar (or system tray) stops moving, Docker is running. Check from a terminal:</p>
+<pre><code class="hljs language-bash">docker run hello-world</code></pre>
+<p>Docker downloads a tiny test image and runs it. You should see <strong>Hello from Docker!</strong> in the output.</p>
+<h2>4. THE DOCKERFILE</h2>
+<p><strong>New file:</strong> <code>Dockerfile</code>, with no extension, in the <code>goal-tracker</code> folder, next to <code>pom.xml</code>:</p>
+<pre><code class="hljs language-dockerfile"><span class="hljs-comment"># Stage 1: build the jar, with the full JDK</span>
+<span class="hljs-keyword">FROM</span> eclipse-temurin:<span class="hljs-number">27</span>-jdk AS build
+<span class="hljs-keyword">WORKDIR</span><span class="language-bash"> /app</span>
+<span class="hljs-keyword">COPY</span><span class="language-bash"> . .</span>
+<span class="hljs-keyword">RUN</span><span class="language-bash"> ./mvnw <span class="hljs-attr">-q</span> <span class="hljs-attr">-DskipTests</span> package</span>
+
+<span class="hljs-comment"># Stage 2: run it, with only the Java runtime</span>
+<span class="hljs-keyword">FROM</span> eclipse-temurin:<span class="hljs-number">27</span>-jre
+<span class="hljs-keyword">WORKDIR</span><span class="language-bash"> /app</span>
+<span class="hljs-keyword">COPY</span><span class="language-bash"> <span class="hljs-attr">--from</span>=build /app/target/*.jar app.jar</span>
+<span class="hljs-keyword">EXPOSE</span> <span class="hljs-number">8080</span>
+<span class="hljs-keyword">ENTRYPOINT</span><span class="language-bash"> [<span class="hljs-string">&quot;java&quot;</span>, <span class="hljs-string">&quot;-jar&quot;</span>, <span class="hljs-string">&quot;app.jar&quot;</span>]</span></code></pre>
+<p>Line by line:</p>
+<ul>
+<li><strong><code>FROM eclipse-temurin:27-jdk AS build</code></strong>: start from an image someone already made, with Linux and Java 27 inside. <code>eclipse-temurin</code> is a free Java build, and <code>jdk</code> means it has everything needed to compile. We name this stage <code>build</code>.</li>
+<li><strong><code>WORKDIR /app</code></strong>: work in a folder called <code>/app</code> inside the image.</li>
+<li><strong><code>COPY . .</code></strong>: copy the project folder into it.</li>
+<li><strong><code>RUN ./mvnw -q -DskipTests package</code></strong>: build the jar, the same command you&#39;d run on your laptop. It skips the tests to keep the build quick. They still run on your laptop, and on Day 22 they&#39;ll run on every push.</li>
+<li><strong>The second <code>FROM</code></strong> starts again from a smaller image, <code>27-jre</code>: Java to <strong>run</strong> a program, with no compiler. Everything from the first stage is thrown away, except what we copy across.</li>
+<li><strong><code>COPY --from=build /app/target/*.jar app.jar</code></strong>: take only the finished jar from the <code>build</code> stage.</li>
+<li><strong><code>EXPOSE 8080</code></strong>: a note saying the app listens on port 8080.</li>
+<li><strong><code>ENTRYPOINT</code></strong>: the command that runs when a container starts: <code>java -jar app.jar</code>.</li>
+</ul>
+<p><strong>Why two stages?</strong> The final image only has Java and your jar: no source code, no Maven, no compiler. It&#39;s smaller, and there&#39;s less in it that could be attacked.</p>
+<h3>What stays out: <code>.dockerignore</code></h3>
+<p><code>COPY . .</code> copies <strong>everything</strong> in the folder, including files Git ignores. Docker doesn&#39;t read <code>.gitignore</code>. It has its own list.</p>
+<p><strong>New file:</strong> <code>.dockerignore</code>, next to the <code>Dockerfile</code>:</p>
+<pre><code># Secrets: never inside an image
+local.properties
+.env
+*.pem
+src/main/resources/Wallet_goals/
+
+# Built or local files Docker doesn&#39;t need
+target/
+data/
+.git/
+.idea/
+.vscode/
+.DS_Store
+</code></pre>
+<p><strong>Why it matters:</strong> anyone who gets your image can open it and read every file in it. Our final image only copies the jar across, so <code>local.properties</code> wouldn&#39;t end up in it today. But it would still be sitting in the build stage, and one small change to the <code>Dockerfile</code> (a <code>COPY . .</code> in the second stage, say) would put your password in the image. So secrets never go in at all.</p>
+<h2>5. BUILD IT</h2>
+<p>In the <code>goal-tracker</code> folder:</p>
+<pre><code class="hljs language-bash">docker build <span class="hljs-attr">-t</span> goal-tracker .</code></pre>
+<ul>
+<li><strong><code>-t goal-tracker</code></strong> names the image.</li>
+<li><strong><code>.</code></strong> means &quot;the Dockerfile is in this folder&quot;.</li>
+</ul>
+<p>The first build takes a few minutes: Docker downloads both Java images, then Maven downloads every library. Later builds are faster, because Docker remembers the downloaded images.</p>
+<p>Check it&#39;s there:</p>
+<pre><code class="hljs language-bash">docker images goal-tracker</code></pre>
+<h2>6. RUN IT</h2>
+<h3>On its own, with H2</h3>
+<pre><code class="hljs language-bash">docker run <span class="hljs-attr">--rm</span> <span class="hljs-attr">-p</span> 8080:8080 goal-tracker</code></pre>
+<ul>
+<li><strong><code>--rm</code></strong> deletes the container when it stops. The image stays.</li>
+<li><strong><code>-p 8080:8080</code></strong> connects port 8080 on your computer to port 8080 in the container. Without it, the app runs but nothing outside the container can reach it.</li>
+</ul>
+<p>Open <a href="http://localhost:8080" target="_blank" rel="noopener">localhost:8080</a>. The app works, but your goals aren&#39;t there: with no profile, it uses H2, and this H2 lives <strong>inside</strong> the container. It started empty, and it&#39;s deleted with the container. Press <strong>Ctrl+C</strong> to stop it.</p>
+<h3>With your database and AI</h3>
+<p>Run it from the <code>goal-tracker</code> folder, because it reads <code>local.properties</code> from there.</p>
+<p><strong>Mac and Linux:</strong></p>
+<pre><code class="hljs language-bash">docker run <span class="hljs-attr">--rm</span> <span class="hljs-attr">-p</span> 8080:8080 \
+  <span class="hljs-attr">--env-file</span> local.properties \
+  <span class="hljs-attr">-e</span> SPRING_PROFILES_ACTIVE=oracle,ai \
+  <span class="hljs-attr">-v</span> ~/wallets/goals:/root/wallets/goals:ro \
+  <span class="hljs-attr">-v</span> ~/.oci:/root/.oci:ro \
+  goal-tracker</code></pre>
+<p><strong>Windows (PowerShell):</strong></p>
+<pre><code class="hljs language-powershell">docker run <span class="hljs-literal">--rm</span> <span class="hljs-literal">-p</span> <span class="hljs-number">8080</span>:<span class="hljs-number">8080</span> `
+  <span class="hljs-literal">--env-file</span> local.properties `
+  <span class="hljs-literal">-e</span> SPRING_PROFILES_ACTIVE=oracle,ai `
+  <span class="hljs-literal">-e</span> SPRING_DATASOURCE_URL=<span class="hljs-string">&quot;jdbc:oracle:thin:@goals_low?TNS_ADMIN=/root/wallets/goals&quot;</span> `
+  <span class="hljs-literal">-v</span> C:/wallets/goals:/root/wallets/goals:ro `
+  <span class="hljs-literal">-v</span> <span class="hljs-variable">$</span>{HOME}/.oci:/root/.oci:ro `
+  goal<span class="hljs-literal">-tracker</span></code></pre>
+<p>What each line hands the app:</p>
+<ul>
+<li><strong><code>--env-file local.properties</code></strong>: every line of <code>local.properties</code> becomes an environment variable. Its <code>NAME=value</code> lines are exactly the format Docker wants. Your password goes into the running app, never into the image.</li>
+<li><strong><code>-e SPRING_PROFILES_ACTIVE=oracle,ai</code></strong>: one more environment variable. It&#39;s the same as <code>-Dspring-boot.run.profiles=oracle,ai</code>, in the form Spring reads from the environment.</li>
+<li><strong><code>-v ~/wallets/goals:/root/wallets/goals:ro</code></strong>: a <strong>volume</strong>. It plugs your wallet folder into the container at <code>/root/wallets/goals</code>. Inside the container, your home folder is <code>/root</code>, so this is exactly where <code>${user.home}/wallets/goals</code> in <code>application-oracle.yaml</code> looks. <code>:ro</code> means read-only: the container can read the wallet but not change it.</li>
+<li><strong><code>-v ~/.oci:/root/.oci:ro</code></strong>: the same for your OCI key, so the <code>ai</code> profile finds <code>~/.oci/config</code>.</li>
+<li><strong>On Windows only</strong>, <code>SPRING_DATASOURCE_URL</code> replaces the database address. Day 9 had Windows users write <code>C:/wallets/goals</code> into it, which doesn&#39;t exist inside the container (it&#39;s Linux in there). An environment variable wins over the yaml, so this swaps in the Linux path for the container only.</li>
+</ul>
+<p>Open <a href="http://localhost:8080" target="_blank" rel="noopener">localhost:8080</a>: <strong>your goals are back</strong>, read from Oracle. Open one and check the nudge says <em>AI</em>. Same app, same data, but this time running from a package that would run the same on any computer with Docker.</p>
+<h3>Check there are no secrets in the image</h3>
+<pre><code class="hljs language-bash">docker run <span class="hljs-attr">--rm</span> <span class="hljs-attr">--entrypoint</span> <span class="hljs-built_in">ls</span> goal-tracker <span class="hljs-attr">-a</span> /app</code></pre>
+<p><code>--entrypoint ls</code> runs <code>ls</code> instead of Java, to look inside. You should see only <code>app.jar</code>: no <code>local.properties</code>, no wallet, no source code.</p>
+<h3>The free server is ARM, and that&#39;s fine</h3>
+<p>Tomorrow&#39;s free server has an <strong>ARM</strong> processor (Ampere), like Apple silicon Macs. An image built on an Intel or AMD computer won&#39;t run on it. We don&#39;t need to worry about that: tomorrow we build the image <strong>on the server itself</strong>, from your GitHub repo, so it&#39;s always built for the right processor.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>command not found: docker</code>:</strong> the terminal was open before you installed Docker, so it doesn&#39;t know where <code>docker</code> is yet. Open a new terminal window.</li>
+<li><strong><code>Cannot connect to the Docker daemon</code>:</strong> Docker Desktop isn&#39;t running. Open it, and wait for the whale icon to stop moving.</li>
+<li><strong><code>/bin/sh^M: bad interpreter</code> during the build (Windows):</strong> <code>mvnw</code> has Windows line endings, which Linux can&#39;t run. Spring Initializr&#39;s <code>.gitattributes</code> prevents this, so check it&#39;s there, with the line <code>/mvnw text eol=lf</code>. Then delete <code>mvnw</code> and run <code>git checkout mvnw</code> to get it back with the right endings.</li>
+<li><strong><code>./mvnw: Permission denied</code> during the build:</strong> <code>mvnw</code> lost its &quot;can run&quot; flag. Run <code>git update-index --chmod=+x mvnw</code>, commit, and build again.</li>
+<li><strong><code>Bind for 0.0.0.0:8080 failed: port is already allocated</code>:</strong> something else is using port 8080, probably the app you started with <code>./mvnw spring-boot:run</code>. Stop it, or use <code>-p 8081:8080</code> and open <code>localhost:8081</code>.</li>
+<li><strong>The app won&#39;t start: <code>ORA-01017: invalid credential or not authorized; logon denied</code>:</strong> the app didn&#39;t get the right <code>DB_PASSWORD</code>. Run the command from the <code>goal-tracker</code> folder, so Docker finds <code>local.properties</code>, and check the line is spelled exactly <code>DB_PASSWORD=</code>, with no quotes. When the value is missing, Spring doesn&#39;t stop. It sends the text <code>${DB_PASSWORD}</code> itself as the password, and Oracle refuses it.</li>
+<li><strong><code>ORA-12263 … tnsnames.ora</code>:</strong> the wallet isn&#39;t where the app looks. Check the left side of the <code>-v</code> points at the folder that contains <code>tnsnames.ora</code>.</li>
+<li><strong>AI calls fail with <code>Can&#39;t load the default config</code> or a missing key file:</strong> the <code>-v ~/.oci</code> line is missing, or <code>key_file=</code> in <code>~/.oci/config</code> is a full path from your computer, like <code>/Users/you/.oci/oci_api_key.pem</code> or <code>C:\Users\...</code>. Inside the container that path doesn&#39;t exist. Change it to <code>key_file=~/.oci/oci_api_key.pem</code> (with your file&#39;s name), which works in both places.</li>
+<li><strong><code>git status</code> shows <code>local.properties</code>:</strong> it&#39;s missing from <code>.gitignore</code>. Add it before you commit anything.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Both secrets in <code>local.properties</code>, and <code>application-oracle.yaml</code> in git with <code>${DB_PASSWORD}</code> in it</li>
+<li><input disabled="" type="checkbox"> <code>git log -S</code> finds neither secret in your history</li>
+<li><input disabled="" type="checkbox"> A <code>Dockerfile</code> and a <code>.dockerignore</code>, committed</li>
+<li><input disabled="" type="checkbox"> <code>docker build</code> works</li>
+<li><input disabled="" type="checkbox"> The app runs in a container, with your goals from Oracle and nudges from the AI</li>
+<li><input disabled="" type="checkbox"> Only <code>app.jar</code> inside the image</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: the same container, on a free Oracle Cloud server.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../18-web-pages-with-thymeleaf/">← DAY 18</a><a id="next" href="../20-deploy-to-oci/" hidden>DAY 20 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 19;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
