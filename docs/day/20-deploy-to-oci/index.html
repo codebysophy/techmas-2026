@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 20: Deploy to OCI · Techmas 2026</title>
+  <meta name="description" content="Today the app leaves your laptop: yesterday's container runs on a free Ampere server in Oracle Cloud, talking to your database and to OCI's AI, with no key file on the server. Nobody can reach it from the internet yet: tomorrow you open it from your phone.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/20-deploy-to-oci/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 20: Deploy to OCI · Techmas 2026">
+  <meta property="og:description" content="Today the app leaves your laptop: yesterday's container runs on a free Ampere server in Oracle Cloud, talking to your database and to OCI's AI, with no key file on the server. Nobody can reach it from the internet yet: tomorrow you open it from your phone.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/20-deploy-to-oci/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 20: Deploy to OCI","description":"Today the app leaves your laptop: yesterday's container runs on a free Ampere server in Oracle Cloud, talking to your database and to OCI's AI, with no key file on the server. Nobody can reach it from the internet yet: tomorrow you open it from your phone.","url":"https://codebysophy.github.io/techmas-2026/day/20-deploy-to-oci/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":20,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 20: Deploy to OCI","item":"https://codebysophy.github.io/techmas-2026/day/20-deploy-to-oci/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 20 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Deploy to OCI</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today the app leaves your laptop: yesterday&#39;s container runs on a free <strong>Ampere</strong> server in Oracle Cloud, talking to your database and to OCI&#39;s AI, with no key file on the server. Nobody can reach it from the internet yet: tomorrow you open it from your phone.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHAT &quot;DEPLOYED&quot; MEANS</h2>
+<p>On Day 3 we drew four boxes: the frontend, the backend, the database and the AI. Since Day 18 the frontend is the pages the backend sends, so the backend and its pages run together in one container. The database and the AI have been in Oracle Cloud since Weeks 2 and 3. Today the container moves there too.</p>
+<p>Your laptop can be off, and the app keeps running.</p>
+<p><strong>What&#39;s free:</strong> OCI&#39;s Always Free tier includes up to 4 Ampere processor cores and 24 GB of memory, for as long as you want. We use half of that.</p>
+<hr>
+<h2>WHAT WE&#39;RE DOING TODAY</h2>
+<ol>
+<li><strong>Your code on GitHub</strong>, so the server can download it</li>
+<li><strong>Create the server</strong></li>
+<li><strong>Keep the door shut:</strong> no web ports open to the internet</li>
+<li><strong>Install Docker</strong> on it</li>
+<li><strong>Let the server use AI without a key file</strong></li>
+<li><strong>Ship and run the container</strong></li>
+</ol>
+<h2>1. YOUR CODE ON GITHUB</h2>
+<p>The server builds the image from your code, so it needs a copy. The simplest way: it downloads your code from GitHub, the same way you&#39;d clone any repo.</p>
+<p>If your <code>goal-tracker</code> isn&#39;t on GitHub yet:</p>
+<ol>
+<li>On <a href="https://github.com" target="_blank" rel="noopener">github.com</a>, click <strong>+</strong> → <strong>New repository</strong>. Name it <code>goal-tracker</code>, choose <strong>Public</strong>, and leave every box unticked (no README, no <code>.gitignore</code>: you have them already).</li>
+<li>GitHub shows the commands to &quot;push an existing repository&quot;. In your <code>goal-tracker</code> folder, run them. They look like this, with your username:</li>
+</ol>
+<pre><code class="hljs language-bash">git remote add origin https://github.com/&lt;your-username&gt;/goal-tracker.git
+git push <span class="hljs-attr">-u</span> origin main</code></pre>
+<p><strong>Public is safe</strong> because of yesterday: no secret is in any file or in the history, so there&#39;s nothing in the repo to steal. (A private repo works too, but then the server needs its own key to download it. That&#39;s GitHub&#39;s &quot;deploy keys&quot;, and it&#39;s not covered here.)</p>
+<p>Make sure yesterday&#39;s <code>Dockerfile</code> and <code>.dockerignore</code> are committed and pushed.</p>
+<h2>2. CREATE THE SERVER</h2>
+<p>We create the server with the <strong>OCI CLI</strong>, Oracle&#39;s command-line tool, not the Console. You type commands instead of clicking through pages. The commands are the same every time, and you can copy them straight from here.</p>
+<h3>Install the OCI CLI</h3>
+<p>On a Mac:</p>
+<pre><code class="hljs language-bash">brew install oci-cli
+oci <span class="hljs-attr">--version</span></code></pre>
+<p>On Windows or Linux, follow Oracle&#39;s <a href="https://docs.oracle.com/iaas/Content/API/SDKDocs/cliinstall.htm" target="_blank" rel="noopener">install guide</a>. The commands on this page are written for a Mac or Linux terminal. On Windows, run them in <strong>Git Bash</strong>, which came with Git.</p>
+<p><strong>No setup needed:</strong> the CLI signs in with <code>~/.oci/config</code> and the API key you made on Day 13, the same ones Spring AI uses.</p>
+<h3>Two values the commands need</h3>
+<p>In your <code>goal-tracker</code> folder, save your compartment and tenancy OCIDs in two shell variables. The first comes from <code>local.properties</code>, the second from <code>~/.oci/config</code>:</p>
+<pre><code class="hljs language-bash">C=$(grep <span class="hljs-string">&#x27;^OCI_COMPARTMENT_ID&#x27;</span> local.properties | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>= <span class="hljs-attr">-f2-</span>)
+TENANCY=$(grep <span class="hljs-string">&#x27;^tenancy&#x27;</span> ~/.oci/config | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>= <span class="hljs-attr">-f2-</span>)
+<span class="hljs-built_in">echo</span> <span class="hljs-variable">$C</span>
+<span class="hljs-built_in">echo</span> <span class="hljs-variable">$TENANCY</span></code></pre>
+<p>You should see two OCIDs, one starting <code>ocid1.compartment.</code> and one starting <code>ocid1.tenancy.</code>. <strong>Run every command on this page in this same terminal window</strong>, so the variables are still there. If you close it, run these lines again.</p>
+<h3>The network</h3>
+<p>The server needs a network to live in, with a way out to the internet. That&#39;s four pieces:</p>
+<ul>
+<li>A <strong>VCN</strong> (virtual cloud network): your own private network in OCI</li>
+<li>An <strong>internet gateway</strong>: the door between that network and the internet</li>
+<li>A <strong>route</strong>: &quot;traffic for the internet goes through the gateway&quot;</li>
+<li>A <strong>subnet</strong>: the part of the network the server plugs into, with public addresses</li>
+</ul>
+<pre><code class="hljs language-bash">VCN=$(oci network vcn create <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--display-name</span> goal-tracker-vcn \
+  <span class="hljs-attr">--cidr-blocks</span> <span class="hljs-string">&#x27;[&quot;10.0.0.0/16&quot;]&#x27;</span> <span class="hljs-attr">--dns-label</span> goaltracker \
+  <span class="hljs-attr">--wait-for-state</span> AVAILABLE <span class="hljs-attr">--query</span> data.id <span class="hljs-attr">--raw-output</span>)
+
+IGW=$(oci network internet-gateway create <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--vcn-id</span> <span class="hljs-variable">$VCN</span> \
+  <span class="hljs-attr">--display-name</span> goal-tracker-igw <span class="hljs-attr">--is-enabled</span> <span class="hljs-literal">true</span> \
+  <span class="hljs-attr">--wait-for-state</span> AVAILABLE <span class="hljs-attr">--query</span> data.id <span class="hljs-attr">--raw-output</span>)
+
+RT=$(oci network vcn get <span class="hljs-attr">--vcn-id</span> <span class="hljs-variable">$VCN</span> <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data.&quot;default-route-table-id&quot;&#x27;</span> <span class="hljs-attr">--raw-output</span>)
+oci network route-table update <span class="hljs-attr">--rt-id</span> <span class="hljs-variable">$RT</span> <span class="hljs-attr">--force</span> \
+  <span class="hljs-attr">--route-rules</span> <span class="hljs-string">&quot;[{\&quot;destination\&quot;:\&quot;0.0.0.0/0\&quot;,\&quot;destinationType\&quot;:\&quot;CIDR_BLOCK\&quot;,\&quot;networkEntityId\&quot;:\&quot;<span class="hljs-variable">$IGW</span>\&quot;}]&quot;</span>
+
+SL=$(oci network vcn get <span class="hljs-attr">--vcn-id</span> <span class="hljs-variable">$VCN</span> <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data.&quot;default-security-list-id&quot;&#x27;</span> <span class="hljs-attr">--raw-output</span>)
+SUBNET=$(oci network subnet create <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--vcn-id</span> <span class="hljs-variable">$VCN</span> <span class="hljs-attr">--display-name</span> goal-tracker-subnet \
+  <span class="hljs-attr">--cidr-block</span> 10.0.0.0/24 <span class="hljs-attr">--dns-label</span> public \
+  <span class="hljs-attr">--route-table-id</span> <span class="hljs-variable">$RT</span> <span class="hljs-attr">--security-list-ids</span> <span class="hljs-string">&quot;[\&quot;<span class="hljs-variable">$SL</span>\&quot;]&quot;</span> \
+  <span class="hljs-attr">--wait-for-state</span> AVAILABLE <span class="hljs-attr">--query</span> data.id <span class="hljs-attr">--raw-output</span>)</code></pre>
+<ul>
+<li><strong><code>--wait-for-state AVAILABLE</code></strong> waits until each piece is ready before going on.</li>
+<li><strong><code>--query data.id --raw-output</code></strong> prints only the new piece&#39;s OCID, so <code>VCN=$(...)</code> saves it for the next command.</li>
+<li><strong><code>10.0.0.0/16</code></strong> and <strong><code>10.0.0.0/24</code></strong> are the private address ranges inside your network. Any private range works; these are the usual ones.</li>
+</ul>
+<h3>An SSH key</h3>
+<p>The SSH key is the only way into your server. Make one on your laptop:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> ~/.ssh
+ssh-keygen <span class="hljs-attr">-t</span> ed25519 <span class="hljs-attr">-N</span> <span class="hljs-string">&#x27;&#x27;</span> <span class="hljs-attr">-C</span> goal-tracker <span class="hljs-attr">-f</span> ~/.ssh/goal-tracker.key</code></pre>
+<p>This makes two files: <code>~/.ssh/goal-tracker.key</code>, the private half, which never leaves your laptop, and <code>~/.ssh/goal-tracker.key.pub</code>, the public half, which goes on the server. Never put either in your project folder.</p>
+<h3>The server</h3>
+<p>Find the newest Ubuntu image for Ampere (not &quot;Minimal&quot;), and your availability domains:</p>
+<pre><code class="hljs language-bash">IMAGE=$(oci compute image list <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--operating-system</span> <span class="hljs-string">&quot;Canonical Ubuntu&quot;</span> \
+  <span class="hljs-attr">--shape</span> VM.Standard.A1.Flex \
+  <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data[?!contains(&quot;display-name&quot;, `Minimal`)] | sort_by(@, &amp;&quot;display-name&quot;) | [-1].id&#x27;</span> \
+  <span class="hljs-attr">--raw-output</span>)
+
+oci iam availability-domain list <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data[].name&#x27;</span></code></pre>
+<p>An <strong>availability domain</strong> is one of the region&#39;s data centres. Copy the first name from the list (it looks like <code>abcd:US-CHICAGO-1-AD-1</code>) and create the server there:</p>
+<pre><code class="hljs language-bash">AD=<span class="hljs-string">&quot;abcd:US-CHICAGO-1-AD-1&quot;</span>
+
+INSTANCE=$(oci compute instance launch <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--availability-domain</span> <span class="hljs-string">&quot;<span class="hljs-variable">$AD</span>&quot;</span> \
+  <span class="hljs-attr">--display-name</span> goal-tracker <span class="hljs-attr">--hostname-label</span> goal-tracker \
+  <span class="hljs-attr">--shape</span> VM.Standard.A1.Flex <span class="hljs-attr">--shape-config</span> <span class="hljs-string">&#x27;{&quot;ocpus&quot;:2,&quot;memoryInGBs&quot;:12}&#x27;</span> \
+  <span class="hljs-attr">--image-id</span> <span class="hljs-variable">$IMAGE</span> <span class="hljs-attr">--subnet-id</span> <span class="hljs-variable">$SUBNET</span> <span class="hljs-attr">--assign-public-ip</span> <span class="hljs-literal">true</span> \
+  <span class="hljs-attr">--ssh-authorized-keys-file</span> ~/.ssh/goal-tracker.key.pub \
+  <span class="hljs-attr">--wait-for-state</span> RUNNING <span class="hljs-attr">--query</span> data.id <span class="hljs-attr">--raw-output</span>)</code></pre>
+<ul>
+<li><strong><code>VM.Standard.A1.Flex</code></strong> with <strong>2 OCPUs</strong> and <strong>12 GB</strong> is half of the Always Free Ampere allowance.</li>
+<li><strong><code>--ssh-authorized-keys-file</code></strong> puts your public key on the server, so your private key opens it.</li>
+</ul>
+<p>This takes a minute or two. If it says <strong>&quot;Out of host capacity&quot;</strong>, the free Ampere servers in that data centre are all taken right now: set <code>AD</code> to the next name in the list and run it again. See &quot;If it doesn&#39;t work&quot; below.</p>
+<p>When it finishes, get the server&#39;s public IP address:</p>
+<pre><code class="hljs language-bash">oci compute instance list-vnics <span class="hljs-attr">--instance-id</span> <span class="hljs-variable">$INSTANCE</span> <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data[0].&quot;public-ip&quot;&#x27;</span> <span class="hljs-attr">--raw-output</span></code></pre>
+<h3>Connect</h3>
+<pre><code class="hljs language-bash">ssh <span class="hljs-attr">-i</span> ~/.ssh/goal-tracker.key ubuntu@&lt;public-ip&gt;</code></pre>
+<p>The first time, SSH asks whether you trust the server: type <code>yes</code>.</p>
+<p>Your prompt changes to <code>ubuntu@goal-tracker</code>. You&#39;re on the server. Everything in steps 4 to 6 runs here, unless it says &quot;on your laptop&quot;. Keep your first terminal window open as well, for the OCI commands in step 5.</p>
+<h2>3. KEEP THE DOOR SHUT</h2>
+<p>A server with a public address gets knocked on by bots within minutes. So we keep exactly one door, and it needs your key:</p>
+<ul>
+<li><strong>Port 22 (SSH)</strong> is open, so you can get in. It only accepts your key, never a password.</li>
+<li><strong>Port 8080 is not open.</strong> The app will run on the server, but the internet can&#39;t reach it.</li>
+</ul>
+<p>OCI has two layers of firewall, and both already work this way:</p>
+<ol>
+<li><strong>The network&#39;s security list.</strong> Every new network gets a default one. Check what it lets in, in your laptop terminal:</li>
+</ol>
+<pre><code class="hljs language-bash">oci network security-list get <span class="hljs-attr">--security-list-id</span> <span class="hljs-variable">$SL</span> \
+  <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data.&quot;ingress-security-rules&quot;[].{from:source, protocol:protocol, port:&quot;tcp-options&quot;.&quot;destination-port-range&quot;.min}&#x27;</span> \
+  <span class="hljs-attr">--output</span> table</code></pre>
+<p>   The only TCP rule (protocol <code>6</code>) is for port <strong>22</strong>. The rules with protocol <code>1</code> are <strong>ICMP</strong>, the network&#39;s own error messages, which OCI adds to every new network. Don&#39;t add any others.</p>
+<ol start="2">
+<li><strong>The server&#39;s own firewall:</strong> OCI&#39;s Ubuntu images come with rules that block everything except SSH.</li>
+</ol>
+<p>Tomorrow you reach the app without opening any of these. The connection goes <strong>out</strong> from the server, so there&#39;s no door to knock on.</p>
+<h2>4. INSTALL DOCKER</h2>
+<p>On the server, install Docker with its official install script:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-fsSL</span> https://get.docker.com | <span class="hljs-built_in">sudo</span> sh
+<span class="hljs-built_in">sudo</span> usermod <span class="hljs-attr">-aG</span> docker ubuntu
+<span class="hljs-built_in">exit</span></code></pre>
+<ul>
+<li>The first line downloads Docker&#39;s script and runs it. It works out it&#39;s on Ubuntu on ARM and installs the right version.</li>
+<li>The second line lets the <code>ubuntu</code> user run <code>docker</code> without typing <code>sudo</code> every time.</li>
+<li><code>exit</code> logs you out, because that change only applies to new logins. Connect again with the same <code>ssh</code> command.</li>
+</ul>
+<p>Check:</p>
+<pre><code class="hljs language-bash">docker run hello-world</code></pre>
+<h2>5. AI WITHOUT A KEY FILE</h2>
+<p>On your laptop, Spring AI signs in to OCI with your key file in <code>~/.oci</code>. You could copy it to the server, but then a copy of your personal key sits on a computer on the internet, and anyone who gets into that server can act as you.</p>
+<p>OCI has a better way: an <strong>instance principal</strong>. The server itself gets an identity, and you give that identity permission to use Generative AI, and nothing else. No key file anywhere.</p>
+<p>Two parts. Run both in your <strong>laptop</strong> terminal, where <code>$INSTANCE</code> and <code>$TENANCY</code> are still set:</p>
+<p><strong>A dynamic group: &quot;which servers&quot;.</strong> Its matching rule picks out your server by its OCID:</p>
+<pre><code class="hljs language-bash">oci iam dynamic-group create <span class="hljs-attr">-c</span> <span class="hljs-variable">$TENANCY</span> <span class="hljs-attr">--name</span> goal-tracker-servers \
+  <span class="hljs-attr">--description</span> <span class="hljs-string">&quot;The goal-tracker server&quot;</span> \
+  <span class="hljs-attr">--matching-rule</span> <span class="hljs-string">&quot;instance.id = &#x27;<span class="hljs-variable">$INSTANCE</span>&#x27;&quot;</span></code></pre>
+<p><strong>A policy: &quot;what they may do&quot;.</strong> Policies about the whole account live in the root compartment, which is your tenancy:</p>
+<pre><code class="hljs language-bash">oci iam policy create <span class="hljs-attr">-c</span> <span class="hljs-variable">$TENANCY</span> <span class="hljs-attr">--name</span> goal-tracker-ai \
+  <span class="hljs-attr">--description</span> <span class="hljs-string">&quot;Let the goal-tracker server use Generative AI&quot;</span> \
+  <span class="hljs-attr">--statements</span> <span class="hljs-string">&#x27;[&quot;Allow dynamic-group goal-tracker-servers to use generative-ai-family in compartment goal_tracker_2027&quot;]&#x27;</span></code></pre>
+<p>Read it out loud and it says exactly what it does: our server may <strong>use</strong> Generative AI, in our compartment. It can&#39;t create, delete or see anything else in your account.</p>
+<p>Spring AI needs one setting to sign in this way instead of with a file. We&#39;ll pass it as an environment variable in the next step:</p>
+<pre><code>SPRING_AI_OCI_GENAI_AUTHENTICATIONTYPE=INSTANCE_PRINCIPAL
+</code></pre>
+<p>It&#39;s <code>authentication-type: FILE</code> from <code>application-ai.yaml</code>, written as an environment variable. Environment variables win over the yaml, so on the server Spring AI signs in with the server&#39;s identity. On your laptop, nothing changes.</p>
+<h2>6. SHIP AND RUN</h2>
+<h3>The wallet</h3>
+<p>The server needs the database wallet, like your laptop does. On the server, make a folder for it:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> ~/wallets</code></pre>
+<p>Then, <strong>on your laptop</strong>, copy the wallet into it:</p>
+<pre><code class="hljs language-bash">scp <span class="hljs-attr">-i</span> ~/.ssh/goal-tracker.key <span class="hljs-attr">-r</span> ~/wallets/goals ubuntu@&lt;public-ip&gt;:~/wallets/</code></pre>
+<p><code>scp</code> is <code>cp</code> over SSH: it copies files to another computer, with the same key. <code>-r</code> copies a whole folder.</p>
+<h3>The secrets</h3>
+<p>On your laptop, they&#39;re in <code>local.properties</code>. On the server, they go in a file of their own, <strong>outside</strong> the project folder. On the server:</p>
+<pre><code class="hljs language-bash">nano ~/goal-tracker.env</code></pre>
+<p>Type these four lines, with your real values:</p>
+<pre><code>DB_PASSWORD=the local_dev password
+OCI_COMPARTMENT_ID=ocid1.compartment.oc1..your-ocid
+SPRING_PROFILES_ACTIVE=oracle,ai
+SPRING_AI_OCI_GENAI_AUTHENTICATIONTYPE=INSTANCE_PRINCIPAL
+</code></pre>
+<p>Save with <strong>Ctrl+O</strong>, <strong>Enter</strong>, then <strong>Ctrl+X</strong>. Then make the file readable only by you:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">chmod</span> 600 ~/goal-tracker.env</code></pre>
+<h3>The code</h3>
+<pre><code class="hljs language-bash">git <span class="hljs-built_in">clone</span> https://github.com/&lt;your-username&gt;/goal-tracker.git ~/goal-tracker</code></pre>
+<h3>A deploy script</h3>
+<p>You&#39;ll do &quot;get the newest code, build it, swap the container&quot; every time you change the app, and on Day 22 GitHub will do it for you. So it goes in a script. On the server:</p>
+<pre><code class="hljs language-bash">nano ~/deploy.sh</code></pre>
+<pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-comment"># Get the newest code, build the image, and replace the running container.</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-e</span>
+
+<span class="hljs-built_in">cd</span> ~/goal-tracker
+git pull
+docker build <span class="hljs-attr">-t</span> goal-tracker .
+
+docker <span class="hljs-built_in">rm</span> <span class="hljs-attr">-f</span> goal-tracker 2&gt;/dev/null || <span class="hljs-literal">true</span>
+docker run <span class="hljs-attr">-d</span> <span class="hljs-attr">--name</span> goal-tracker <span class="hljs-attr">--restart</span> unless-stopped \
+  <span class="hljs-attr">-p</span> 127.0.0.1:8080:8080 \
+  <span class="hljs-attr">--env-file</span> ~/goal-tracker.env \
+  <span class="hljs-attr">-v</span> ~/wallets/goals:/root/wallets/goals:ro \
+  goal-tracker</code></pre>
+<p>Save it, make it runnable, and run it:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">chmod</span> +x ~/deploy.sh
+~/deploy.sh</code></pre>
+<p>The first build takes a few minutes. What&#39;s new since yesterday&#39;s <code>docker run</code>:</p>
+<ul>
+<li><strong><code>set -e</code></strong> stops the script at the first command that fails. If the build fails, the old container keeps running.</li>
+<li><strong><code>docker rm -f goal-tracker</code></strong> removes the old container, if there is one. <code>|| true</code> means &quot;and don&#39;t stop if there wasn&#39;t one&quot;.</li>
+<li><strong><code>-d</code></strong> runs it in the background, so it keeps going after you log out.</li>
+<li><strong><code>--restart unless-stopped</code></strong> starts it again if it crashes, or when the server reboots.</li>
+<li><strong><code>-p 127.0.0.1:8080:8080</code></strong> connects port 8080 for <strong>this server only</strong> (<code>127.0.0.1</code> means &quot;this computer&quot;). Even if a firewall rule were ever opened by mistake, nothing outside could reach the app.</li>
+<li><strong><code>--env-file ~/goal-tracker.env</code></strong>: the secrets, like yesterday&#39;s <code>local.properties</code>.</li>
+<li><strong>No <code>~/.oci</code> volume.</strong> The server signs in to OCI with its own identity.</li>
+</ul>
+<h3>Check it</h3>
+<p>Give it 30 seconds to start, then, still on the server:</p>
+<pre><code class="hljs language-bash">curl localhost:8080/api/goals</code></pre>
+<p>Your goals, from Oracle, answered by the server. Then the AI, signed in with no key file:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-string">&quot;localhost:8080/api/ai/ask?q=Say%20hi%20in%20three%20words&quot;</span></code></pre>
+<p>To see what the app is printing, like the startup lines you&#39;re used to:</p>
+<pre><code class="hljs language-bash">docker logs <span class="hljs-attr">-f</span> goal-tracker</code></pre>
+<p><strong>Ctrl+C</strong> stops watching. The app keeps running.</p>
+<p>Now try the address from <strong>your laptop</strong>: <code>http://&lt;public-ip&gt;:8080</code>. It doesn&#39;t load, and that&#39;s the point. The app is running, and the internet can&#39;t reach it. Tomorrow you&#39;ll open it from your phone, without opening any of these doors.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong>&quot;Out of host capacity&quot;:</strong> free Ampere servers are popular, and a region can run out for a while. Set <code>AD</code> to another availability domain from the list and run the <code>launch</code> command again. You can also try <code>&quot;ocpus&quot;:1,&quot;memoryInGBs&quot;:6</code>, or try again later. Some people find that upgrading the account to <strong>Pay As You Go</strong> helps. Always Free resources stay free on it, but set up a budget alert first (Day 5).</li>
+<li><strong>&quot;Too many requests for the tenant&quot;:</strong> you ran the <code>launch</code> command many times in a row. Wait a minute and try again.</li>
+<li><strong><code>echo $C</code> prints nothing:</strong> you&#39;re not in your <code>goal-tracker</code> folder, or <code>local.properties</code> has no <code>OCI_COMPARTMENT_ID</code> line (Day 13).</li>
+<li><strong>A wall of <code>SyntaxWarning</code> lines from the OCI CLI:</strong> that&#39;s the CLI&#39;s Python being noisy. It&#39;s harmless, and the command still works.</li>
+<li><strong><code>Permission denied (publickey)</code> when connecting:</strong> use the user <code>ubuntu</code>, not <code>opc</code> (that&#39;s for Oracle Linux images), and check the <code>-i</code> path points at <code>~/.ssh/goal-tracker.key</code>.</li>
+<li><strong><code>WARNING: UNPROTECTED PRIVATE KEY FILE!</code>:</strong> run <code>chmod 600</code> on the key.</li>
+<li><strong><code>permission denied while trying to connect to the Docker daemon socket</code>:</strong> log out and back in after the <code>usermod</code> line.</li>
+<li><strong>The app won&#39;t start: <code>ORA-01017</code>:</strong> check <code>DB_PASSWORD</code> in <code>~/goal-tracker.env</code>, with no quotes and no spaces around <code>=</code>.</li>
+<li><strong><code>ORA-12263 … tnsnames.ora</code>:</strong> the wallet isn&#39;t at <code>~/wallets/goals</code> on the server. <code>ls ~/wallets/goals</code> should list <code>tnsnames.ora</code>.</li>
+<li><strong>AI calls fail with <code>401</code> or <code>NotAuthorizedOrNotFound</code>:</strong> the dynamic group&#39;s rule doesn&#39;t match the server (check <code>echo $INSTANCE</code> printed an OCID when you made the group), or the policy names a different group or compartment. New policies can take a minute or two to apply.</li>
+<li><strong>The app won&#39;t start on your laptop, with <code>Instance principals authentication can only be used on OCI compute instances</code>:</strong> <code>INSTANCE_PRINCIPAL</code> got into your laptop&#39;s settings. It belongs only in the server&#39;s <code>goal-tracker.env</code>.</li>
+<li><strong>The build is very slow or gets killed:</strong> check the shape has at least 6 GB of memory. Maven and Java need room to build.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Your code on GitHub, with the <code>Dockerfile</code></li>
+<li><input disabled="" type="checkbox"> An Always Free Ampere server, reachable only by SSH with your key</li>
+<li><input disabled="" type="checkbox"> A dynamic group and a policy that let it use Generative AI, and no key file on the server</li>
+<li><input disabled="" type="checkbox"> <code>~/deploy.sh</code> builds and runs the container</li>
+<li><input disabled="" type="checkbox"> <code>curl localhost:8080/api/goals</code> on the server lists your goals from Oracle, and <code>/api/ai/ask</code> answers</li>
+<li><input disabled="" type="checkbox"> <code>http://&lt;public-ip&gt;:8080</code> does <strong>not</strong> load from your laptop</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: you open it on your phone, from anywhere, and only you can.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../19-docker/">← DAY 19</a><a id="next" href="../21-online-with-tailscale/" hidden>DAY 21 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 20;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
