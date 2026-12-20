@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 21: Online with Tailscale · Techmas 2026</title>
+  <meta name="description" content="Today you open the app on your phone, from anywhere, over a private network called Tailscale: only your own devices can reach it, there's no login screen, and the server still has no web ports open.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/21-online-with-tailscale/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 21: Online with Tailscale · Techmas 2026">
+  <meta property="og:description" content="Today you open the app on your phone, from anywhere, over a private network called Tailscale: only your own devices can reach it, there's no login screen, and the server still has no web ports open.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/21-online-with-tailscale/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 21: Online with Tailscale","description":"Today you open the app on your phone, from anywhere, over a private network called Tailscale: only your own devices can reach it, there's no login screen, and the server still has no web ports open.","url":"https://codebysophy.github.io/techmas-2026/day/21-online-with-tailscale/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":21,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 21: Online with Tailscale","item":"https://codebysophy.github.io/techmas-2026/day/21-online-with-tailscale/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 21 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Online with Tailscale</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> today you open the app on your phone, from anywhere, over a private network called <strong>Tailscale</strong>: only your own devices can reach it, there&#39;s no login screen, and the server still has no web ports open.</p>
+</blockquote>
+<p>This finishes two user stories from Day 2: 7, <em>&quot;I want my goals to be private so that only I can see them&quot;</em>, and 8, <em>&quot;I want to use it from any device so that I can check in anywhere.&quot;</em></p>
+</article>
+      
+      <article id="content"><h2>WHO GETS IN?</h2>
+<p>The app is running on your server, and nothing on the internet can reach it. Now it has to reach <strong>you</strong>, on your phone and laptop, and <strong>nobody else</strong>. Otherwise anyone who found it could read your notes, delete your goals, and run up your OCI bill: the nudge, search and &quot;Plan my year&quot; all call the AI.</p>
+<p>The usual way is a login page: a users table, hashed passwords, &quot;forgot my password&quot;, sessions. That&#39;s a lot of code to get right, and a mistake in any of it is a way in. For an app with one person in it, there&#39;s a simpler answer: don&#39;t put the app on the public internet at all.</p>
+<p><strong>Tailscale</strong> makes a private network out of your own devices, wherever they are. Your phone, your laptop and your server each run the Tailscale app, signed in to your account. They can reach each other, as if they were all on your home Wi-Fi. Nobody else can even see that the server exists.</p>
+<pre><code>your phone ──┐
+             ├──▶ your private network (Tailscale) ──▶ your OCI server
+your laptop ─┘                                        (no web ports open)
+</code></pre>
+<ul>
+<li><strong>No login screen.</strong> You sign in to Tailscale once per device. After that, the app just opens.</li>
+<li><strong>The server keeps its doors shut.</strong> Like the calls to OCI&#39;s AI, Tailscale on the server connects <strong>out</strong>, so nothing has to be opened. The security list from yesterday doesn&#39;t change.</li>
+<li><strong>Everything is encrypted</strong> between your devices and the server, even on café Wi-Fi.</li>
+<li><strong>Free</strong> for personal use, with no domain to buy.</li>
+</ul>
+<p>The trade-off: only devices in your Tailscale network can open the app. There&#39;s no link you can send to a friend. For a private goal tracker, that&#39;s what we want.</p>
+<hr>
+<h2>WHAT WE&#39;RE DOING TODAY</h2>
+<ol>
+<li><strong>A Tailscale account</strong></li>
+<li><strong>Put the server on it</strong></li>
+<li><strong>Put your phone and laptop on it</strong></li>
+<li><strong>Give the app an <code>https://</code> address</strong></li>
+<li><strong>Open it on your phone</strong>, on mobile data</li>
+</ol>
+<h2>1. A TAILSCALE ACCOUNT</h2>
+<p>Go to <a href="https://tailscale.com" target="_blank" rel="noopener">tailscale.com</a> and click <strong>Get started</strong>. Sign in with Google, Microsoft, GitHub or Apple. There&#39;s no new password to make, and no card.</p>
+<p>Tailscale asks what you&#39;re using it for: choose <strong>personal use</strong>. It then offers to help you add your first device. You can skip that, because we start with the server.</p>
+<h2>2. PUT THE SERVER ON IT</h2>
+<p>Connect to your server, like yesterday:</p>
+<pre><code class="hljs language-bash">ssh <span class="hljs-attr">-i</span> ~/.ssh/goal-tracker.key ubuntu@&lt;public-ip&gt;</code></pre>
+<p>Install Tailscale with its official install script, then start it:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-fsSL</span> https://tailscale.com/install.sh | sh
+<span class="hljs-built_in">sudo</span> tailscale up</code></pre>
+<p><code>tailscale up</code> prints a link. Open it in your browser, on your laptop, and click <strong>Connect</strong>. That adds the server to your account. Back on the server, the command finishes.</p>
+<p>Your server is now in your private network, with the name <code>goal-tracker</code>. Check it in the <a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">Tailscale admin console</a>: it&#39;s in the <strong>Machines</strong> list.</p>
+<p><strong>One setting, so it doesn&#39;t drop out in six months.</strong> Every device&#39;s sign-in expires after 180 days by default, and then it has to be signed in again. That&#39;s sensible for a phone, but your server can&#39;t click a link. In the Machines list, click the <strong>…</strong> next to <code>goal-tracker</code> → <strong>Disable key expiry</strong>.</p>
+<h2>3. PUT YOUR PHONE AND LAPTOP ON IT</h2>
+<p>Install the <strong>Tailscale</strong> app on each device: from the App Store or Google Play on your phone, and from <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a> on your laptop. Open it, sign in with the <strong>same account</strong> as step 1, and turn it on. Your phone asks to add a VPN configuration: allow it. That&#39;s how Tailscale&#39;s private network shows up on a phone.</p>
+<p>Check: the Machines list now has your server, your phone and your laptop.</p>
+<p>Now try it from your laptop, with Tailscale on:</p>
+<pre><code>http://goal-tracker:8080
+</code></pre>
+<p>It doesn&#39;t load. Tailscale reaches the server, but yesterday&#39;s <code>deploy.sh</code> connected port 8080 to <code>127.0.0.1</code> only: &quot;this server only&quot;. We don&#39;t open that. Instead, Tailscale itself will pass the requests in.</p>
+<h2>4. GIVE THE APP AN HTTPS ADDRESS</h2>
+<p>On the server:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">sudo</span> tailscale serve <span class="hljs-attr">--bg</span> 8080</code></pre>
+<p><strong><code>tailscale serve</code></strong> tells Tailscale: requests that arrive over your private network go to <code>localhost:8080</code> on this server. <code>--bg</code> keeps it running in the background, and it starts again when the server reboots.</p>
+<p>The first time, it says <strong>&quot;Serve is not enabled on your tailnet&quot;</strong>, with a link, and waits. Open the link and click <strong>Enable</strong>: that turns on Tailscale&#39;s serve feature, and HTTPS addresses, for your whole network, once. Back on the server, press <strong>Ctrl+C</strong> and run the command again.</p>
+<p>It prints your app&#39;s address, something like:</p>
+<pre><code>https://goal-tracker.tail1234.ts.net
+</code></pre>
+<p>That&#39;s a real HTTPS address, with a certificate, and it only works on your devices. Open it on your laptop: <strong>your goals</strong>.</p>
+<p><strong>Why HTTPS, if Tailscale is encrypted already?</strong> The connection is private either way. But browsers treat <code>http://</code> addresses as unsafe: they show warnings, and some features only work over <code>https://</code>. This way the browser is happy too.</p>
+<h2>5. OPEN IT ON YOUR PHONE</h2>
+<p>The test that matters: on your phone, <strong>turn Wi-Fi off</strong>, so you&#39;re on mobile data, away from your home network. Check Tailscale is on, and open your <code>https://goal-tracker....ts.net</code> address.</p>
+<p>Your goals. Check in for this week. Open a goal and read your nudge. 🎉</p>
+<p>Then the other half of the test: on any device <strong>without</strong> Tailscale (or with it switched off), open the same address. It doesn&#39;t load. To everyone else, the app doesn&#39;t exist.</p>
+<p><strong>Make it feel like an app:</strong> in Safari, tap <strong>Share</strong> → <strong>Add to Home Screen</strong> (on Android, in Chrome: <strong>⋮</strong> → <strong>Add to Home screen</strong>). It gets an icon next to your other apps.</p>
+<h2>WHAT IF MORE PEOPLE WANTED TO USE IT?</h2>
+<p>You can share your server with a friend&#39;s Tailscale account, from the <strong>…</strong> menu in the Machines list. But they&#39;d see <strong>your</strong> goals: <code>GoalRepository</code> hands every goal to whoever asks, because nothing in our code ever needed to know who&#39;s who.</p>
+<p>Giving each person their own goals is app work: a login, and an owner on every goal. That&#39;s on Day 25&#39;s list of ways to make the app yours.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong>The address doesn&#39;t load on your phone:</strong> check Tailscale is turned on in the app, and that it&#39;s signed in to the same account as the server.</li>
+<li><strong><code>tailscale serve</code> says &quot;Serve is not enabled on your tailnet&quot;:</strong> open the link it prints and click <strong>Enable</strong>, then press <strong>Ctrl+C</strong> and run the command again.</li>
+<li><strong><code>502 Bad Gateway</code>:</strong> Tailscale reached the server, but the app isn&#39;t answering on port 8080. On the server, check <code>docker ps</code> lists <code>goal-tracker</code>, and <code>curl localhost:8080/api/goals</code> answers. If not, <code>docker logs goal-tracker</code> shows why.</li>
+<li><strong>It worked, and months later the server is missing:</strong> its key expired. Run <code>sudo tailscale up</code> on the server again, and check <strong>Disable key expiry</strong> is set.</li>
+<li><strong>The address works but the page looks broken:</strong> wait for the first load to finish. The first visit after a deploy can take a few seconds while the app starts.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Server, phone and laptop in your Tailscale network, and key expiry off for the server</li>
+<li><input disabled="" type="checkbox"> <code>https://goal-tracker....ts.net</code> opens on your phone, on mobile data</li>
+<li><input disabled="" type="checkbox"> It doesn&#39;t open on a device without Tailscale</li>
+<li><input disabled="" type="checkbox"> The server still has only port 22 open</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: every push to GitHub tests and deploys itself.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../20-deploy-to-oci/">← DAY 20</a><a id="next" href="../22-ci-cd/" hidden>DAY 22 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 21;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
