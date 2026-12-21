@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 22: CI/CD · Techmas 2026</title>
+  <meta name="description" content="CI/CD means GitHub runs your tests on every push (continuous integration) and, when they pass, puts the new version live on your server (continuous deployment), so shipping a change is one git push.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/22-ci-cd/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 22: CI/CD · Techmas 2026">
+  <meta property="og:description" content="CI/CD means GitHub runs your tests on every push (continuous integration) and, when they pass, puts the new version live on your server (continuous deployment), so shipping a change is one git push.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/22-ci-cd/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 22: CI/CD","description":"CI/CD means GitHub runs your tests on every push (continuous integration) and, when they pass, puts the new version live on your server (continuous deployment), so shipping a change is one git push.","url":"https://codebysophy.github.io/techmas-2026/day/22-ci-cd/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":22,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 22: CI/CD","item":"https://codebysophy.github.io/techmas-2026/day/22-ci-cd/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 22 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>CI/CD</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> <strong>CI/CD</strong> means GitHub runs your tests on every push (<strong>continuous integration</strong>) and, when they pass, puts the new version live on your server (<strong>continuous deployment</strong>), so shipping a change is one <code>git push</code>.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHY</h2>
+<p>Right now, putting a change live means: run the tests on your laptop, push, connect to the server, run <code>~/deploy.sh</code>. Four steps, every time. Sooner or later you&#39;ll skip one, probably the tests, on the day it matters.</p>
+<p>On Day 11 we wrote tests so that a mistake shows up before it reaches you. They only do that if they <strong>always</strong> run. So today GitHub runs them for you, on every push, and only a version that passes gets deployed:</p>
+<pre><code>git push ──▶ GitHub runs ./mvnw test
+               ├─ ❌ a test fails → stop. The live app doesn&#39;t change, and GitHub emails you.
+               └─ ✅ all pass (on main) → connect to your server → ~/deploy.sh
+</code></pre>
+<p>Your goals and check-ins aren&#39;t touched by any of this. They live in the database, not in the container, so a deploy only swaps the code.</p>
+<hr>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li><strong>CI:</strong> a GitHub Actions workflow that runs the tests on every push and pull request</li>
+<li><strong>A deploy key</strong> that can only do one thing: run <code>~/deploy.sh</code></li>
+<li><strong>Secrets for GitHub</strong>, stored in the repo&#39;s settings, never in the code</li>
+<li><strong>CD:</strong> a deploy job that runs when the tests pass on <code>main</code></li>
+</ol>
+<h2>1. CI: TESTS ON EVERY PUSH</h2>
+<p><strong>GitHub Actions</strong> runs commands for you on GitHub&#39;s computers, when something happens in your repo. The instructions are a YAML file in a folder GitHub looks for: <code>.github/workflows/</code>.</p>
+<p><strong>New file:</strong> <code>.github/workflows/ci.yml</code>:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">name:</span> <span class="hljs-string">CI/CD</span>
+
+<span class="hljs-attr">on:</span>
+  <span class="hljs-attr">push:</span>
+    <span class="hljs-attr">branches:</span> [<span class="hljs-string">main</span>]
+  <span class="hljs-attr">pull_request:</span>
+
+<span class="hljs-attr">jobs:</span>
+  <span class="hljs-attr">test:</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/checkout@v7</span>
+
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">uses:</span> <span class="hljs-string">actions/setup-java@v6</span>
+        <span class="hljs-attr">with:</span>
+          <span class="hljs-attr">distribution:</span> <span class="hljs-string">temurin</span>
+          <span class="hljs-attr">java-version:</span> <span class="hljs-number">27</span>
+          <span class="hljs-attr">cache:</span> <span class="hljs-string">maven</span>
+
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Run</span> <span class="hljs-string">the</span> <span class="hljs-string">tests</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">./mvnw</span> <span class="hljs-string">-B</span> <span class="hljs-string">test</span></code></pre>
+<p>Reading it from the top:</p>
+<ul>
+<li><strong><code>on:</code></strong> when to run: on every push to <code>main</code>, and on every pull request.</li>
+<li><strong><code>jobs:</code></strong> a workflow is made of jobs. This one has one job, <code>test</code>. In step 4 we add a second.</li>
+<li><strong><code>runs-on: ubuntu-latest</code></strong>: GitHub starts a fresh Linux computer for the job, and throws it away afterwards. Nothing from your laptop is on it.</li>
+<li><strong><code>actions/checkout</code></strong> downloads your repo onto it.</li>
+<li><strong><code>actions/setup-java</code></strong> installs Java 27, the same Temurin build as our Docker image. <code>cache: maven</code> keeps the downloaded libraries between runs, so later runs are faster.</li>
+<li><strong><code>./mvnw -B test</code></strong>: the same command you run. <code>-B</code> (&quot;batch mode&quot;) makes Maven&#39;s output plainer, for a log nobody types into.</li>
+</ul>
+<p>The tests need no secrets. They use the in-memory H2 database and switch the AI off, the way we set them up on Day 13, so they run the same on GitHub as on your laptop.</p>
+<p>Commit it and push:</p>
+<pre><code class="hljs language-bash">git add .github/workflows/ci.yml
+git commit <span class="hljs-attr">-m</span> <span class="hljs-string">&quot;Run the tests on every push&quot;</span>
+git push</code></pre>
+<p>On GitHub, open your repo&#39;s <strong>Actions</strong> tab. A run called <strong>CI/CD</strong> appears. Click it to watch the steps. After a couple of minutes: a green ✅. Go back to your repo&#39;s main page, and the ✅ is next to your last commit too.</p>
+<h3>See it catch a mistake</h3>
+<p>Make a branch with a broken test, and open a pull request:</p>
+<pre><code class="hljs language-bash">git switch <span class="hljs-attr">-c</span> break-a-test</code></pre>
+<p>In <code>StreakCalculatorTest</code>, change one expected number, for example a <code>3</code> to a <code>4</code>. Then:</p>
+<pre><code class="hljs language-bash">git commit <span class="hljs-attr">-am</span> <span class="hljs-string">&quot;Break a test on purpose&quot;</span>
+git push <span class="hljs-attr">-u</span> origin break-a-test</code></pre>
+<p>GitHub prints a link to open a pull request. Open it, and create the pull request. The check runs, and fails with a red ❌, and the log shows which test and why. This is what a reviewer would see before deciding whether to merge.</p>
+<p>Close the pull request without merging, and delete the branch:</p>
+<pre><code class="hljs language-bash">git switch main
+git branch <span class="hljs-attr">-D</span> break-a-test
+git push origin <span class="hljs-attr">--delete</span> break-a-test</code></pre>
+<h2>2. A DEPLOY KEY THAT CAN ONLY DEPLOY</h2>
+<p>To deploy, GitHub has to connect to your server, like you do with <code>ssh</code>. So it needs a key. We won&#39;t give it yours: yours can do anything on the server. We make a new key, just for GitHub, and tell the server that this key may run <code>~/deploy.sh</code> and nothing else.</p>
+<p><strong>On your laptop</strong>, make the key pair:</p>
+<pre><code class="hljs language-bash">ssh-keygen <span class="hljs-attr">-t</span> ed25519 <span class="hljs-attr">-f</span> ~/.ssh/goal-tracker-deploy <span class="hljs-attr">-N</span> <span class="hljs-string">&quot;&quot;</span> <span class="hljs-attr">-C</span> github-deploy</code></pre>
+<p>That makes two files:</p>
+<ul>
+<li><code>~/.ssh/goal-tracker-deploy</code>: the <strong>private</strong> key. It goes to GitHub in step 3, and nowhere else.</li>
+<li><code>~/.ssh/goal-tracker-deploy.pub</code>: the <strong>public</strong> key. It goes on the server.</li>
+</ul>
+<p>Print the public key, and copy the whole line it shows (it starts with <code>ssh-ed25519</code>):</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">cat</span> ~/.ssh/goal-tracker-deploy.pub</code></pre>
+<p><strong>On the server</strong>, open the list of keys it accepts:</p>
+<pre><code class="hljs language-bash">nano ~/.ssh/authorized_keys</code></pre>
+<p>There&#39;s already one line: your own key. <strong>Don&#39;t change it.</strong> Add a new line at the end: type <code>command=&quot;/home/ubuntu/deploy.sh&quot;,restrict </code> (with the space at the end), then paste the public key straight after it. The new line looks like this:</p>
+<pre><code>command=&quot;/home/ubuntu/deploy.sh&quot;,restrict ssh-ed25519 AAAAC3Nz...the rest... github-deploy
+</code></pre>
+<ul>
+<li><strong><code>command=&quot;/home/ubuntu/deploy.sh&quot;</code></strong>: whatever someone with this key asks for, the server runs <code>deploy.sh</code> instead.</li>
+<li><strong><code>restrict</code></strong>: and nothing else. No shell, no copying files, no tunnels.</li>
+</ul>
+<p>So even if this key ever leaked, the worst anyone could do with it is deploy your own code from your own repo.</p>
+<p>Test it <strong>from your laptop</strong>:</p>
+<pre><code class="hljs language-bash">ssh <span class="hljs-attr">-i</span> ~/.ssh/goal-tracker-deploy ubuntu@&lt;public-ip&gt;</code></pre>
+<p>You don&#39;t get a prompt. Instead, the server runs a deploy, prints the build, and disconnects. That&#39;s exactly what GitHub will do.</p>
+<h2>3. SECRETS FOR GITHUB</h2>
+<p>GitHub needs two things to connect: the private key and the server&#39;s address. Neither goes in the repo. Instead they go in the repo&#39;s <strong>secrets</strong>: settings that workflows can read, that GitHub never shows again after you save them, and that it hides if they&#39;d appear in a log.</p>
+<p>On GitHub: your repo → <strong>Settings</strong> → <strong>Secrets and variables</strong> → <strong>Actions</strong> → <strong>New repository secret</strong>. Add two:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SERVER_HOST</code></td>
+<td>your server&#39;s public IP address</td>
+</tr>
+<tr>
+<td><code>SERVER_SSH_KEY</code></td>
+<td>the <strong>private</strong> key: the whole output of <code>cat ~/.ssh/goal-tracker-deploy</code>, including the <code>-----BEGIN</code> and <code>-----END</code> lines</td>
+</tr>
+</tbody></table>
+<h2>4. CD: DEPLOY WHEN THE TESTS PASS</h2>
+<p>Add a second job at the end of <code>ci.yml</code>, under <code>jobs:</code>, at the same indentation as <code>test:</code>:</p>
+<pre><code class="hljs language-yaml">  <span class="hljs-attr">deploy:</span>
+    <span class="hljs-attr">needs:</span> <span class="hljs-string">test</span>
+    <span class="hljs-attr">if:</span> <span class="hljs-string">github.event_name</span> <span class="hljs-string">==</span> <span class="hljs-string">&#x27;push&#x27;</span> <span class="hljs-string">&amp;&amp;</span> <span class="hljs-string">github.ref</span> <span class="hljs-string">==</span> <span class="hljs-string">&#x27;refs/heads/main&#x27;</span>
+    <span class="hljs-attr">runs-on:</span> <span class="hljs-string">ubuntu-latest</span>
+    <span class="hljs-attr">steps:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Deploy</span> <span class="hljs-string">to</span> <span class="hljs-string">the</span> <span class="hljs-string">server</span>
+        <span class="hljs-attr">env:</span>
+          <span class="hljs-attr">SSH_KEY:</span> <span class="hljs-string">${{</span> <span class="hljs-string">secrets.SERVER_SSH_KEY</span> <span class="hljs-string">}}</span>
+          <span class="hljs-attr">HOST:</span> <span class="hljs-string">${{</span> <span class="hljs-string">secrets.SERVER_HOST</span> <span class="hljs-string">}}</span>
+        <span class="hljs-attr">run:</span> <span class="hljs-string">|
+          mkdir -p ~/.ssh
+          echo &quot;$SSH_KEY&quot; &gt; ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new ubuntu@&quot;$HOST&quot;</span></code></pre>
+<ul>
+<li><strong><code>needs: test</code></strong>: this job only starts once <code>test</code> has passed. If a test fails, it never runs.</li>
+<li><strong><code>if:</code></strong>: and only for a push to <code>main</code>. A pull request runs the tests, but never deploys.</li>
+<li><strong><code>${{ secrets.SERVER_SSH_KEY }}</code></strong>: reads the secret you saved in step 3.</li>
+<li><strong>The <code>run:</code> lines</strong> save the key to a file, like yours in <code>~/.ssh</code>, and connect. There&#39;s no command after the address, because the server decides what runs: <code>deploy.sh</code>.</li>
+<li><strong><code>StrictHostKeyChecking=accept-new</code></strong> answers &quot;yes&quot; to &quot;do you trust this server?&quot;, the question SSH asked you on Day 20, because nobody is there to type it.</li>
+</ul>
+<p>Your whole <code>ci.yml</code> now has two jobs, <code>test</code> and <code>deploy</code>. Commit it on its own, so your history says what changed:</p>
+<pre><code class="hljs language-bash">git commit <span class="hljs-attr">-am</span> <span class="hljs-string">&quot;Deploy when the tests pass&quot;</span></code></pre>
+<p>Don&#39;t push yet: the next change gives the deploy something you can see.</p>
+<h3>Try it</h3>
+<p>Change something you&#39;ll see: in <code>goals.html</code>, change <code>&lt;h1&gt;My 2027 goals&lt;/h1&gt;</code> to <code>&lt;h1&gt;My 2027 goals ✨&lt;/h1&gt;</code>. Run the tests on your laptop, then commit and push:</p>
+<pre><code class="hljs language-bash">git commit <span class="hljs-attr">-am</span> <span class="hljs-string">&quot;Add a sparkle to the home page&quot;</span>
+git push</code></pre>
+<p>Watch the <strong>Actions</strong> tab: <code>test</code>, then <code>deploy</code>. When both are green, open your app on your phone. ✨ is there. You never touched the server.</p>
+<p>From now on, this is how you change the app: change, push, and it&#39;s live in a few minutes if the tests pass.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong>The <code>test</code> job fails, but <code>./mvnw test</code> passes on your laptop:</strong> read the log for the failing test. A common cause is a test that depends on your laptop: a file in <code>data/</code>, your <code>local.properties</code>, or your time zone.</li>
+<li><strong><code>./mvnw: Permission denied</code>:</strong> <code>mvnw</code> lost its &quot;can run&quot; flag. Run <code>git update-index --chmod=+x mvnw</code>, then commit and push.</li>
+<li><strong><code>deploy</code> fails with <code>Permission denied (publickey)</code>:</strong> the public key isn&#39;t in the server&#39;s <code>authorized_keys</code>, or <code>SERVER_SSH_KEY</code> is missing a line. Paste the whole private key again, including the <code>BEGIN</code> and <code>END</code> lines.</li>
+<li><strong><code>deploy</code> fails with <code>Connection timed out</code>:</strong> check <code>SERVER_HOST</code> is the public IP, and port 22 is still open in the security list.</li>
+<li><strong><code>deploy</code> connects and the build fails:</strong> the log shows the server&#39;s build output. Connect with your own key and run <code>~/deploy.sh</code> to see the same thing. The running app keeps going, because <code>set -e</code> stops the script before it removes the old container.</li>
+<li><strong>You locked yourself out of the server:</strong> if you changed your own key&#39;s line in <code>authorized_keys</code>, use <strong>Console connection</strong> on the instance&#39;s page in the OCI Console to get in and fix it.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Every push shows a ✅ or ❌ on GitHub</li>
+<li><input disabled="" type="checkbox"> A pull request with a failing test shows ❌, and doesn&#39;t deploy</li>
+<li><input disabled="" type="checkbox"> A deploy key that can only run <code>deploy.sh</code>, and two secrets in the repo&#39;s settings</li>
+<li><input disabled="" type="checkbox"> Change a word on the home page, push, and see it live without touching the server</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: knowing when something breaks, before you find out the hard way.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../21-online-with-tailscale/">← DAY 21</a><a id="next" href="../23-logging-and-monitoring/" hidden>DAY 23 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 22;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
