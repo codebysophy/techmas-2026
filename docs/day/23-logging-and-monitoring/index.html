@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 23: Logging &amp; monitoring · Techmas 2026</title>
+  <meta name="description" content="Logs tell you what happened, a health check tells you whether the app is OK right now, and an alert tells you when to look, so you find out something broke before you open the app and it doesn't load.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/23-logging-and-monitoring/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 23: Logging &amp; monitoring · Techmas 2026">
+  <meta property="og:description" content="Logs tell you what happened, a health check tells you whether the app is OK right now, and an alert tells you when to look, so you find out something broke before you open the app and it doesn't load.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/23-logging-and-monitoring/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 23: Logging & monitoring","description":"Logs tell you what happened, a health check tells you whether the app is OK right now, and an alert tells you when to look, so you find out something broke before you open the app and it doesn't load.","url":"https://codebysophy.github.io/techmas-2026/day/23-logging-and-monitoring/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":23,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 23: Logging & monitoring","item":"https://codebysophy.github.io/techmas-2026/day/23-logging-and-monitoring/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 23 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Logging &amp; monitoring</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> <strong>logs</strong> tell you what happened, a <strong>health check</strong> tells you whether the app is OK right now, and an <strong>alert</strong> tells you when to look, so you find out something broke before you open the app and it doesn&#39;t load.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>WHY</h2>
+<p>The app is on a server you never look at. Say &quot;Plan my year&quot; takes a minute one evening, or the nudge is suddenly always the fallback, or the server restarted at 3am and the app didn&#39;t come back. On your laptop you&#39;d see it in the terminal. On the server, nobody&#39;s watching.</p>
+<p>Today we fix that in three layers:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Answers</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Logs</strong></td>
+<td>What happened, and when?</td>
+<td><code>docker logs</code> on the server</td>
+</tr>
+<tr>
+<td><strong>Health check</strong></td>
+<td>Is the app OK right now?</td>
+<td><code>/actuator/health</code></td>
+</tr>
+<tr>
+<td><strong>Alert</strong></td>
+<td>Should I go and look?</td>
+<td>An email when the health check stops passing</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>WHAT WE&#39;RE BUILDING TODAY</h2>
+<ol>
+<li><strong>Log lines that help:</strong> how long the AI took, and when it fell back</li>
+<li><strong>Logs on the server:</strong> reading them, and keeping them from filling the disk</li>
+<li><strong>A health check</strong> with Spring Boot Actuator</li>
+<li><strong>An alert</strong> that emails you when the app is down</li>
+</ol>
+<h2>1. LOG LINES THAT HELP</h2>
+<p>We&#39;ve been logging since Day 14. <code>MilestonePlanner</code>, <code>CheckInSearch</code> and <code>NudgeService</code> each write a <code>WARN</code> line when something goes wrong, like:</p>
+<pre><code>WARN ... NudgeService : Nudge for goal 1: no answer after 10000 ms
+</code></pre>
+<p>What&#39;s missing is the normal case. If every nudge is slow but just under the timeout, nothing is logged. So we add one <code>INFO</code> line when the AI is used, with how long it took.</p>
+<p><strong>Log levels</strong>, from most to least serious:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Means</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ERROR</code></td>
+<td>Something broke and needs fixing</td>
+<td>The database is unreachable</td>
+</tr>
+<tr>
+<td><code>WARN</code></td>
+<td>Something went wrong, and the app handled it</td>
+<td>The AI timed out, so we sent the fallback</td>
+</tr>
+<tr>
+<td><code>INFO</code></td>
+<td>Something normal, worth a line</td>
+<td>A plan was made, in 4,213 ms</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td>Detail, for when you&#39;re hunting a problem</td>
+<td>Every request&#39;s headers</td>
+</tr>
+</tbody></table>
+<p>A useful line says <strong>what happened</strong>, <strong>to what</strong> (an id), and <strong>how long</strong> or <strong>why</strong>. The goal&#39;s id is enough to find it. The goal&#39;s title or a check-in note isn&#39;t needed, so it doesn&#39;t go in.</p>
+<p><strong>What never goes in a log:</strong> passwords, keys, and the user&#39;s own words, like check-in notes. Logs get copied around, kept for weeks, and read by people fixing problems. Story 7 says the goals are private, and that includes the logs.</p>
+<h3>First, take the user&#39;s words out</h3>
+<p>Three of our <code>WARN</code> lines break that rule today. When the model&#39;s answer fails our checks, they print the answer itself, and an answer can repeat the goal&#39;s title or quote a check-in note:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MilestonePlanner</code></td>
+<td>The answer that wasn&#39;t valid JSON, and the plan that failed our checks</td>
+</tr>
+<tr>
+<td><code>NudgeService</code></td>
+<td>The nudge that failed our checks</td>
+</tr>
+</tbody></table>
+<p>That detail is useful when you, the developer, are fixing a prompt on your laptop. It isn&#39;t useful on the server. So each line splits in two: a <code>WARN</code> that says <strong>what</strong> went wrong, which always prints, and a <code>DEBUG</code> line with the answer, which only prints when you ask for it.</p>
+<p>In <code>MilestonePlanner</code>, in <code>plan(...)</code>, the old line in the <code>catch</code>:</p>
+<pre><code class="hljs language-java">            log.warn(<span class="hljs-string">&quot;Milestone answer for goal {} wasn&#x27;t valid JSON: {}&quot;</span>, goal.getId(), e.getMessage());</code></pre>
+<p>The new lines:</p>
+<pre><code class="hljs language-java">            log.warn(<span class="hljs-string">&quot;Milestone answer for goal {} wasn&#x27;t valid JSON&quot;</span>, goal.getId());
+            log.debug(<span class="hljs-string">&quot;The answer for goal {}: {}&quot;</span>, goal.getId(), e.getMessage());</code></pre>
+<p>And in step 3, the old line:</p>
+<pre><code class="hljs language-java">            log.warn(<span class="hljs-string">&quot;Milestone answer for goal {} failed our checks: {}&quot;</span>, goal.getId(), plan);</code></pre>
+<p>The new lines:</p>
+<pre><code class="hljs language-java">            log.warn(<span class="hljs-string">&quot;Milestone answer for goal {} failed our checks&quot;</span>, goal.getId());
+            log.debug(<span class="hljs-string">&quot;The answer for goal {}: {}&quot;</span>, goal.getId(), plan);</code></pre>
+<p>In <code>NudgeService</code>, in <code>nudge(...)</code>, at the end of step 4, the old line:</p>
+<pre><code class="hljs language-java">            log.warn(<span class="hljs-string">&quot;Nudge for goal {} failed our checks ({}): {}&quot;</span>, goal.getId(), problem.get(), answer);</code></pre>
+<p>The new lines:</p>
+<pre><code class="hljs language-java">            log.warn(<span class="hljs-string">&quot;Nudge for goal {} failed our checks ({})&quot;</span>, goal.getId(), problem.get());
+            log.debug(<span class="hljs-string">&quot;The answer for goal {}: {}&quot;</span>, goal.getId(), answer);</code></pre>
+<p>The reason in brackets stays: it comes from <code>NudgeCheck</code>, and it&#39;s our own text, like <code>too long: 812 characters</code>, never the user&#39;s.</p>
+<p>Spring Boot prints <code>INFO</code> and above, so the <code>DEBUG</code> lines stay silent on the server and on your laptop. To see them while you work on a prompt, start the app on your laptop with:</p>
+<pre><code class="hljs language-bash">./mvnw spring-boot:run <span class="hljs-attr">-Dspring-boot</span>.run.profiles=ai <span class="hljs-attr">-Dspring-boot</span>.run.arguments=--logging.level.com.techmas.goal_tracker=debug</code></pre>
+<p>That turns on <code>DEBUG</code> for our own classes, for this run only. Nothing in the settings files changes, so the server never prints them.</p>
+<h3>Time it: <code>MilestonePlanner</code></h3>
+<p>In <code>src/main/java/com/techmas/goal_tracker/milestone/MilestonePlanner.java</code>, in <code>plan(...)</code>, add one line before <code>MilestonePlan plan;</code>:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">long</span> <span class="hljs-variable">start</span> <span class="hljs-operator">=</span> System.nanoTime();
+        MilestonePlan plan;</code></pre>
+<p>And one line before <code>return plan.milestones();</code> at the end of the method:</p>
+<pre><code class="hljs language-java">        log.info(<span class="hljs-string">&quot;Planned 12 milestones for goal {} in {} ms&quot;</span>, goal.getId(), (System.nanoTime() - start) / <span class="hljs-number">1_000_000</span>);
+        <span class="hljs-keyword">return</span> plan.milestones();</code></pre>
+<ul>
+<li><strong><code>System.nanoTime()</code></strong> is a clock made for measuring how long something takes. It counts in nanoseconds, so we divide by <code>1_000_000</code> to get milliseconds. (The <code>_</code> is only there to make the number readable. Java ignores it.)</li>
+<li><strong><code>{}</code></strong> is a blank that the logger fills in with the next value: first the id, then the time. That&#39;s the same as on Day 14, and it&#39;s better than gluing strings together with <code>+</code>, because the logger only builds the text if the line is actually going to be printed.</li>
+</ul>
+<h3>Time it: <code>NudgeService</code></h3>
+<p>In <code>src/main/java/com/techmas/goal_tracker/coach/NudgeService.java</code>, in <code>nudge(...)</code>, step 3 asks the model. Time it. The old lines:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">String</span> <span class="hljs-variable">facts</span> <span class="hljs-operator">=</span> NudgePrompt.facts(goal, progress, recent, milestone, today);
+        <span class="hljs-type">Optional</span>&lt;Reply&gt; <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> ask(facts, goal.getId());</code></pre>
+<p>The new lines:</p>
+<pre><code class="hljs language-java">        <span class="hljs-type">String</span> <span class="hljs-variable">facts</span> <span class="hljs-operator">=</span> NudgePrompt.facts(goal, progress, recent, milestone, today);
+        <span class="hljs-type">long</span> <span class="hljs-variable">start</span> <span class="hljs-operator">=</span> System.nanoTime();
+        <span class="hljs-type">Optional</span>&lt;Reply&gt; <span class="hljs-variable">reply</span> <span class="hljs-operator">=</span> ask(facts, goal.getId());
+        <span class="hljs-type">long</span> <span class="hljs-variable">ms</span> <span class="hljs-operator">=</span> (System.nanoTime() - start) / <span class="hljs-number">1_000_000</span>;</code></pre>
+<p>In step 4, log the AI nudge before it&#39;s returned. The old lines:</p>
+<pre><code class="hljs language-java">                saved.put(goal.getId(), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Saved</span>(today, nudge));
+                <span class="hljs-keyword">return</span> nudge;</code></pre>
+<p>The new lines:</p>
+<pre><code class="hljs language-java">                saved.put(goal.getId(), <span class="hljs-keyword">new</span> <span class="hljs-title class_">Saved</span>(today, nudge));
+                log.info(<span class="hljs-string">&quot;Nudge for goal {} from the AI in {} ms&quot;</span>, goal.getId(), ms);
+                <span class="hljs-keyword">return</span> nudge;</code></pre>
+<p>And in step 5, log the fallback. The old lines:</p>
+<pre><code class="hljs language-java">        <span class="hljs-comment">// 5. FAILURE: anything went wrong → the plain nudge. The user always gets something.</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Nudge</span>(FallbackNudge.write(progress, milestone), <span class="hljs-string">&quot;fallback&quot;</span>, basedOn);</code></pre>
+<p>The new lines:</p>
+<pre><code class="hljs language-java">        <span class="hljs-comment">// 5. FAILURE: anything went wrong → the plain nudge. The user always gets something.</span>
+        log.info(<span class="hljs-string">&quot;Nudge for goal {}: sent the fallback after {} ms&quot;</span>, goal.getId(), ms);
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Nudge</span>(FallbackNudge.write(progress, milestone), <span class="hljs-string">&quot;fallback&quot;</span>, basedOn);</code></pre>
+<p>A nudge from the cache (step 2) isn&#39;t logged: nothing happened, and the page might be loaded many times a day.</p>
+<p>With AI switched off (no <code>ai</code> profile), every goal page logs the fallback line, <code>after 0 ms</code>: nothing was asked, so nothing was waited for. On the server, with AI on, a fallback line means something went wrong.</p>
+<p>Now every nudge leaves one line: from the AI and how fast, or the fallback. And if it fell back, the <code>WARN</code> line just above it says why.</p>
+<h2>2. LOGS ON THE SERVER</h2>
+<p>Everything the app prints goes to Docker, which keeps it. On the server:</p>
+<pre><code class="hljs language-bash">docker logs <span class="hljs-attr">--since</span> 24h goal-tracker | grep <span class="hljs-attr">-E</span> <span class="hljs-string">&quot;WARN|ERROR|Nudge|Planned&quot;</span></code></pre>
+<ul>
+<li><strong><code>--since 24h</code></strong>: only the last day.</li>
+<li><strong><code>grep -E &quot;WARN|ERROR|Nudge|Planned&quot;</code></strong>: only the lines with one of those words.</li>
+</ul>
+<p>And to watch it live while you use the app on your phone:</p>
+<pre><code class="hljs language-bash">docker logs <span class="hljs-attr">-f</span> <span class="hljs-attr">--since</span> 1m goal-tracker</code></pre>
+<h3>Turn the noise down</h3>
+<p>On Day 7 we set <code>web: debug</code> in <code>application.yaml</code>, so you could watch every request arrive. On the server that&#39;s a lot of lines nobody reads. Turn it down <strong>for the server only</strong>, with one more line in <code>~/goal-tracker.env</code>:</p>
+<pre><code>LOGGING_LEVEL_WEB=info
+</code></pre>
+<p>It&#39;s <code>logging.level.web</code> from the yaml, written as an environment variable, like <code>SPRING_PROFILES_ACTIVE</code>. On your laptop, you keep <code>debug</code>.</p>
+<h3>Keep the logs from filling the disk</h3>
+<p>By default, Docker keeps every line, forever. A server that runs for a year can fill its disk with logs, and then everything stops. In <code>~/deploy.sh</code> on the server, add two lines to the <code>docker run</code> command:</p>
+<pre><code class="hljs language-bash">docker run <span class="hljs-attr">-d</span> <span class="hljs-attr">--name</span> goal-tracker <span class="hljs-attr">--restart</span> unless-stopped \
+  <span class="hljs-attr">-p</span> 127.0.0.1:8080:8080 \
+  <span class="hljs-attr">--env-file</span> ~/goal-tracker.env \
+  <span class="hljs-attr">-v</span> ~/wallets/goals:/root/wallets/goals:ro \
+  <span class="hljs-attr">--log-opt</span> max-size=10m \
+  <span class="hljs-attr">--log-opt</span> max-file=3 \
+  goal-tracker</code></pre>
+<p>Docker now keeps at most three files of 10 MB each, and deletes the oldest. That&#39;s still weeks of lines for this app.</p>
+<h2>3. A HEALTH CHECK</h2>
+<p><strong>Spring Boot Actuator</strong> adds ready-made endpoints that tell you about the running app. The one we want is <code>/actuator/health</code>: it checks the app is running <strong>and</strong> that it can reach the database, and answers <code>UP</code> or <code>DOWN</code>.</p>
+<p>In <code>pom.xml</code>, add it next to the other starters:</p>
+<pre><code class="hljs language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">dependency</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">groupId</span>&gt;</span>org.springframework.boot<span class="hljs-tag">&lt;/<span class="hljs-name">groupId</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">artifactId</span>&gt;</span>spring-boot-starter-actuator<span class="hljs-tag">&lt;/<span class="hljs-name">artifactId</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">dependency</span>&gt;</span></code></pre>
+<p>At the end of <code>src/main/resources/application.yaml</code>, above <code>logging:</code>:</p>
+<pre><code class="hljs language-yaml"><span class="hljs-attr">management:</span>
+  <span class="hljs-attr">endpoint:</span>
+    <span class="hljs-attr">health:</span>
+      <span class="hljs-comment"># List each check (database, disk space) with its status, but no details.</span>
+      <span class="hljs-attr">show-components:</span> <span class="hljs-string">always</span></code></pre>
+<p>Restart the app and try it:</p>
+<pre><code class="hljs language-bash">curl localhost:8080/actuator/health</code></pre>
+<pre><code class="hljs language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;components&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;db&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;diskSpace&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;livenessState&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;ping&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;readinessState&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;ssl&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;groups&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-punctuation">[</span><span class="hljs-string">&quot;liveness&quot;</span><span class="hljs-punctuation">,</span><span class="hljs-string">&quot;readiness&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span><span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span><span class="hljs-string">&quot;UP&quot;</span><span class="hljs-punctuation">}</span></code></pre>
+<p>The last <code>&quot;status&quot;</code> is the one that matters: it&#39;s <code>UP</code> only if every check above it is. <code>db</code> means Actuator asked the database a simple question and got an answer.</p>
+<p><strong>Actuator has many other endpoints</strong>: settings, metrics, even the environment variables. By default, <code>health</code> is the <strong>only</strong> one on the web, and we keep it that way. The others would show things you don&#39;t want shown, like the names of all your settings and environment variables.</p>
+<h3>Test it</h3>
+<p><strong>New file:</strong> <code>src/test/java/com/techmas/goal_tracker/health/HealthTest.java</code>:</p>
+<pre><code class="hljs language-java"><span class="hljs-keyword">package</span> com.techmas.goal_tracker.health;
+
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.DisplayName;
+<span class="hljs-keyword">import</span> org.junit.jupiter.api.Test;
+<span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="hljs-keyword">import</span> org.springframework.boot.test.context.SpringBootTest;
+<span class="hljs-keyword">import</span> org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+<span class="hljs-keyword">import</span> org.springframework.test.web.servlet.MockMvc;
+
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+<span class="hljs-keyword">import</span> <span class="hljs-keyword">static</span> org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+<span class="hljs-meta">@SpringBootTest</span>
+<span class="hljs-meta">@AutoConfigureMockMvc</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">HealthTest</span> {
+
+    <span class="hljs-meta">@Autowired</span>
+    MockMvc mvc;
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;GET /actuator/health → UP&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">healthIsUp</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(<span class="hljs-string">&quot;/actuator/health&quot;</span>))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(<span class="hljs-string">&quot;$.status&quot;</span>).value(<span class="hljs-string">&quot;UP&quot;</span>));
+    }
+
+    <span class="hljs-meta">@Test</span>
+    <span class="hljs-meta">@DisplayName(&quot;Only health is on the web: /actuator/env → 404&quot;)</span>
+    <span class="hljs-type">void</span> <span class="hljs-title function_">otherEndpointsAreHidden</span><span class="hljs-params">()</span> <span class="hljs-keyword">throws</span> Exception {
+        mvc.perform(get(<span class="hljs-string">&quot;/actuator/env&quot;</span>))
+                .andExpect(status().isNotFound());
+    }
+}</code></pre>
+<p>The second test guards the rule from above: if someone ever puts every endpoint on the web, the build fails. (The tests read <code>src/test/resources/application.yaml</code> instead of the main one, so <code>show-components</code> doesn&#39;t apply there. That&#39;s why the first test only checks the overall <code>status</code>.)</p>
+<pre><code class="hljs language-bash">./mvnw <span class="hljs-built_in">test</span></code></pre>
+<p>44 tests, all passing. Commit and push: with yesterday&#39;s CI/CD, the server gets Actuator a few minutes later. That deploy runs your new <code>~/deploy.sh</code>, so the log limits and <code>LOGGING_LEVEL_WEB</code> from step 2 apply too.</p>
+<h2>4. AN ALERT WHEN IT&#39;S DOWN</h2>
+<p>The usual way to watch an app is a service that visits it every few minutes and emails you if it doesn&#39;t answer. But nothing on the internet can reach our app: that&#39;s the point of Day 21.</p>
+<p>So we turn it around. <strong>The server</strong> checks itself every five minutes, and if the app is healthy, it sends a &quot;still alive&quot; signal to <strong>OCI Monitoring</strong>. An <strong>OCI alarm</strong> watches for that signal. If it stops, for any reason (the app is down, the database is unreachable, or the whole server is off), the alarm emails you. This is called a <strong>dead man&#39;s switch</strong>.</p>
+<p>Everything stays in your OCI account, inside the free tier. Four parts:</p>
+<ol>
+<li><strong>A topic</strong> that emails you</li>
+<li><strong>Permission</strong> for the server to send the signal</li>
+<li><strong>The signal</strong>, from the server, every five minutes</li>
+<li><strong>The alarm</strong>, when the signal stops</li>
+</ol>
+<p>Steps 1, 2 and 4 run in your <strong>laptop</strong> terminal, with <code>$C</code> and <code>$TENANCY</code> set like on Day 20. If you closed that window, run these again in your <code>goal-tracker</code> folder:</p>
+<pre><code class="hljs language-bash">C=$(grep <span class="hljs-string">&#x27;^OCI_COMPARTMENT_ID&#x27;</span> local.properties | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>= <span class="hljs-attr">-f2-</span>)
+TENANCY=$(grep <span class="hljs-string">&#x27;^tenancy&#x27;</span> ~/.oci/config | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>= <span class="hljs-attr">-f2-</span>)</code></pre>
+<h3>A topic that emails you</h3>
+<p>A <strong>topic</strong> is a place OCI sends messages to. Whoever <strong>subscribes</strong> to it gets them: here, your email address.</p>
+<pre><code class="hljs language-bash">TOPIC=$(oci ons topic create <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--name</span> goal-tracker-alerts \
+  <span class="hljs-attr">--description</span> <span class="hljs-string">&quot;Emails when the goal tracker is down&quot;</span> \
+  <span class="hljs-attr">--query</span> <span class="hljs-string">&#x27;data.&quot;topic-id&quot;&#x27;</span> <span class="hljs-attr">--raw-output</span>)
+
+oci ons subscription create <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--topic-id</span> <span class="hljs-variable">$TOPIC</span> \
+  <span class="hljs-attr">--protocol</span> EMAIL <span class="hljs-attr">--subscription-endpoint</span> you@example.com</code></pre>
+<p>Use your own email address. OCI sends it a confirmation email: open it and click <strong>Confirm subscription</strong>. Until you do, nothing is sent to you.</p>
+<h3>Permission to send the signal</h3>
+<p>On Day 20, the server got permission to use Generative AI, and nothing else. Now it needs one more: to send our signal to OCI Monitoring.</p>
+<pre><code class="hljs language-bash">oci iam policy create <span class="hljs-attr">-c</span> <span class="hljs-variable">$TENANCY</span> <span class="hljs-attr">--name</span> goal-tracker-metrics \
+  <span class="hljs-attr">--description</span> <span class="hljs-string">&quot;Let the goal-tracker server send its alive signal&quot;</span> \
+  <span class="hljs-attr">--statements</span> <span class="hljs-string">&quot;[\&quot;Allow dynamic-group goal-tracker-servers to use metrics in compartment goal_tracker_2027 where target.metrics.namespace = &#x27;goal_tracker&#x27;\&quot;]&quot;</span></code></pre>
+<p>The <code>where</code> part narrows it: the server can only send metrics named under <code>goal_tracker</code>, our own, and can&#39;t touch any others.</p>
+<h3>The signal</h3>
+<p>The server sends the signal with the OCI CLI. <strong>On the server</strong>, install it with Oracle&#39;s install script:</p>
+<pre><code class="hljs language-bash">curl <span class="hljs-attr">-fsSL</span> https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh <span class="hljs-attr">-o</span> /tmp/oci-install.sh
+bash /tmp/oci-install.sh <span class="hljs-attr">--accept-all-defaults</span></code></pre>
+<p>It installs to <code>~/bin/oci</code>. There&#39;s no config file to set up: like Spring AI on Day 20, it signs in with the server&#39;s own identity.</p>
+<p>Then a small script that checks the app and sends the signal. On the server:</p>
+<pre><code class="hljs language-bash">nano ~/alive.sh</code></pre>
+<pre><code class="hljs language-bash"><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-comment"># If the app is healthy, tell OCI Monitoring it&#x27;s alive. cron runs this every 5 minutes.</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-e</span>
+
+<span class="hljs-comment"># Stop here, sending nothing, if the app isn&#x27;t UP.</span>
+curl <span class="hljs-attr">-fsS</span> <span class="hljs-attr">-m</span> 10 localhost:8080/actuator/health &gt; /dev/null
+
+COMPARTMENT=$(grep <span class="hljs-string">&#x27;^OCI_COMPARTMENT_ID=&#x27;</span> ~/goal-tracker.env | <span class="hljs-built_in">cut</span> <span class="hljs-attr">-d</span>= <span class="hljs-attr">-f2-</span>)
+REGION=$(curl <span class="hljs-attr">-fsS</span> <span class="hljs-attr">-m</span> 5 <span class="hljs-attr">-H</span> <span class="hljs-string">&quot;Authorization: Bearer Oracle&quot;</span> http://169.254.169.254/opc/v2/instance/canonicalRegionName)
+NOW=$(<span class="hljs-built_in">date</span> <span class="hljs-attr">-u</span> +%Y-%m-%dT%H:%M:%SZ)
+
+~/bin/oci monitoring metric-data post <span class="hljs-attr">--auth</span> instance_principal \
+  <span class="hljs-attr">--endpoint</span> <span class="hljs-string">&quot;https://telemetry-ingestion.<span class="hljs-variable">$REGION</span>.oraclecloud.com&quot;</span> \
+  <span class="hljs-attr">--metric-data</span> <span class="hljs-string">&quot;[{\&quot;namespace\&quot;:\&quot;goal_tracker\&quot;,\&quot;compartmentId\&quot;:\&quot;<span class="hljs-variable">$COMPARTMENT</span>\&quot;,\&quot;name\&quot;:\&quot;alive\&quot;,\&quot;dimensions\&quot;:{\&quot;app\&quot;:\&quot;goal-tracker\&quot;},\&quot;datapoints\&quot;:[{\&quot;timestamp\&quot;:\&quot;<span class="hljs-variable">$NOW</span>\&quot;,\&quot;value\&quot;:1}]}]&quot;</span> \
+  &gt; /dev/null</code></pre>
+<ul>
+<li><strong><code>curl -fsS -m 10 localhost:8080/actuator/health</code></strong>: ask the app if it&#39;s healthy. <code>-f</code> makes curl fail if the answer isn&#39;t a success, which is what happens when health is <code>DOWN</code> (Actuator answers <code>503</code>). <code>-m 10</code> gives up after 10 seconds. With <code>set -e</code>, a failure stops the script there, so no signal is sent.</li>
+<li><strong><code>COMPARTMENT</code></strong> comes from the env file you made on Day 20, and <strong><code>REGION</code></strong> from the server itself: every OCI server can ask <code>169.254.169.254</code> about itself.</li>
+<li><strong><code>--auth instance_principal</code></strong>: sign in as the server, not with a key file.</li>
+<li><strong><code>--metric-data</code></strong>: one number, <code>1</code>, called <code>alive</code>, in our own <code>goal_tracker</code> namespace.</li>
+</ul>
+<p>Make it runnable, and run it once:</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">chmod</span> +x ~/alive.sh
+~/alive.sh</code></pre>
+<p>No output means it worked. Now run it every five minutes. Open the list of scheduled jobs:</p>
+<pre><code class="hljs language-bash">crontab <span class="hljs-attr">-e</span></code></pre>
+<p>(The first time, it asks which editor to use: pick <code>nano</code>.) Add this line at the end:</p>
+<pre><code>*/5 * * * * ~/alive.sh
+</code></pre>
+<p><strong><code>*/5 * * * *</code></strong> means every 5 minutes. <strong>cron</strong> is Linux&#39;s built-in scheduler, and these five fields are minute, hour, day, month and weekday.</p>
+<h3>The alarm</h3>
+<p>Back in your <strong>laptop</strong> terminal:</p>
+<pre><code class="hljs language-bash">oci monitoring alarm create <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--display-name</span> goal-tracker-down \
+  <span class="hljs-attr">--metric-compartment-id</span> <span class="hljs-variable">$C</span> <span class="hljs-attr">--namespace</span> goal_tracker \
+  <span class="hljs-attr">--query-text</span> <span class="hljs-string">&#x27;alive[5m].absent()&#x27;</span> \
+  <span class="hljs-attr">--severity</span> CRITICAL <span class="hljs-attr">--pending-duration</span> PT10M \
+  <span class="hljs-attr">--body</span> <span class="hljs-string">&quot;The goal tracker hasn&#x27;t said it&#x27;s alive for 10 minutes. On the server: docker ps, then docker logs goal-tracker.&quot;</span> \
+  <span class="hljs-attr">--destinations</span> <span class="hljs-string">&quot;[\&quot;<span class="hljs-variable">$TOPIC</span>\&quot;]&quot;</span> <span class="hljs-attr">--is-enabled</span> <span class="hljs-literal">true</span></code></pre>
+<ul>
+<li><strong><code>alive[5m].absent()</code></strong>: true when no <code>alive</code> signal has arrived.</li>
+<li><strong><code>--pending-duration PT10M</code></strong>: it has to stay that way for 10 minutes before the alarm fires, so one slow restart doesn&#39;t wake you up.</li>
+<li><strong><code>--destinations</code></strong>: where the email goes: your topic.</li>
+</ul>
+<h3>Test it</h3>
+<p>An alert you&#39;ve never seen fire isn&#39;t one you can trust. On the server:</p>
+<pre><code class="hljs language-bash">docker stop goal-tracker</code></pre>
+<p>Check the alarm&#39;s status from your laptop, every few minutes:</p>
+<pre><code class="hljs language-bash">oci monitoring alarm-status list-alarms-status <span class="hljs-attr">-c</span> <span class="hljs-variable">$C</span> \
+  <span class="hljs-attr">--query</span> <span class="hljs-string">&quot;data[?\&quot;display-name\&quot;==&#x27;goal-tracker-down&#x27;].status&quot;</span> <span class="hljs-attr">--raw-output</span></code></pre>
+<p>It says <code>OK</code> at first. About <strong>20 minutes</strong> later, it says <code>FIRING</code>, and an email arrives. That&#39;s up to 10 minutes for the missing signal to show (OCI looks at whole 5-minute blocks), plus the 10-minute wait. Start the app again:</p>
+<pre><code class="hljs language-bash">docker start goal-tracker</code></pre>
+<p>About <strong>10 minutes</strong> later, after the next signal, it&#39;s <code>OK</code> again, and you get a second email saying so.</p>
+<h3>And the bill</h3>
+<p>The AI costs money per call. Day 5&#39;s budget alert still watches your whole account, but now the AI runs every time you open a goal page. Open <strong>Billing &amp; Cost Management</strong> → <strong>Budgets</strong> in the OCI Console and check the alert is still there, and set to email you. Our caching and limits from Day 17 keep the cost tiny, and the alert means you&#39;d know if that ever changed.</p>
+<h2>IF IT DOESN&#39;T WORK</h2>
+<ul>
+<li><strong><code>/actuator/health</code> gives a 404:</strong> Actuator isn&#39;t in the running version. Check the dependency is in <code>pom.xml</code>, then rebuild, or on the server, run <code>~/deploy.sh</code>.</li>
+<li><strong><code>/actuator/health</code> says <code>DOWN</code>:</strong> look for the component that says <code>DOWN</code> in the answer. If it&#39;s <code>db</code>, the app can&#39;t reach the database: the logs say why, usually the password or the wallet.</li>
+<li><strong>No new log lines:</strong> check you&#39;re looking at the right container (<code>docker ps</code>), and that the version with the new lines is deployed.</li>
+<li><strong><code>~/alive.sh</code> prints <code>NotAuthorizedOrNotFound</code>:</strong> the <code>goal-tracker-metrics</code> policy is missing, or names a different group or compartment. New policies can take a minute or two to apply.</li>
+<li><strong><code>~/alive.sh</code> prints <code>curl: (7) Failed to connect</code>:</strong> the app isn&#39;t running. Check <code>docker ps</code>.</li>
+<li><strong>No emails at all:</strong> check you clicked <strong>Confirm subscription</strong> in OCI&#39;s email. <code>oci ons subscription list -c $C --topic-id $TOPIC</code> should say <code>ACTIVE</code>, not <code>PENDING</code>.</li>
+<li><strong>The alarm fires, but the app works:</strong> run <code>~/alive.sh</code> by hand on the server and read what it prints. If it&#39;s fine, check <code>crontab -l</code> still has the line.</li>
+</ul>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> An <code>INFO</code> line for every plan and every nudge, with how long it took, and no notes in any log line</li>
+<li><input disabled="" type="checkbox"> <code>LOGGING_LEVEL_WEB=info</code> on the server, and the log size limits in <code>deploy.sh</code></li>
+<li><input disabled="" type="checkbox"> <code>/actuator/health</code> answers <code>UP</code>, and <code>/actuator/env</code> answers 404</li>
+<li><input disabled="" type="checkbox"> 44 tests passing</li>
+<li><input disabled="" type="checkbox"> An OCI alarm that went <code>FIRING</code> when you stopped the app, and <code>OK</code> again when you started it</li>
+<li><input disabled="" type="checkbox"> Your OCI budget alert still on</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p>Tomorrow: what would change if a million people used this.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../22-ci-cd/">← DAY 22</a><a id="next" href="../24-what-changes-at-scale/" hidden>DAY 24 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 23;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
