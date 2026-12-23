@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 24: What changes at scale · Techmas 2026</title>
+  <meta name="description" content="Our app works well for one person on one server. Today we walk through what breaks first if a million people show up on January 1st, and the usual fix for each, which is exactly what system design interviews ask about. There's no code today: the goal tracker stays as it is.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/24-what-changes-at-scale/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 24: What changes at scale · Techmas 2026">
+  <meta property="og:description" content="Our app works well for one person on one server. Today we walk through what breaks first if a million people show up on January 1st, and the usual fix for each, which is exactly what system design interviews ask about. There's no code today: the goal tracker stays as it is.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/24-what-changes-at-scale/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 24: What changes at scale","description":"Our app works well for one person on one server. Today we walk through what breaks first if a million people show up on January 1st, and the usual fix for each, which is exactly what system design interviews ask about. There's no code today: the goal tracker stays as it is.","url":"https://codebysophy.github.io/techmas-2026/day/24-what-changes-at-scale/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":24,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 24: What changes at scale","item":"https://codebysophy.github.io/techmas-2026/day/24-what-changes-at-scale/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 24 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>What changes at scale</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> our app works well for one person on one server. Today we walk through what breaks first if a million people show up on January 1st, and the usual fix for each, which is exactly what system design interviews ask about. There&#39;s no code today: the goal tracker stays as it is.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>JANUARY 1ST, 9AM</h2>
+<p>Imagine the goal tracker goes viral on New Year&#39;s Eve. On January 1st, a million people sign up to set their 2027 goals, all at once. Walk through the four boxes from Day 3, and ask of each one: what breaks first?</p>
+<table>
+<thead>
+<tr>
+<th>What breaks</th>
+<th>Why</th>
+<th>The usual fix</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>One server</strong></td>
+<td>One machine. If it&#39;s busy, everyone waits. If it&#39;s down, everyone&#39;s down</td>
+<td>More copies of the app behind a <strong>load balancer</strong></td>
+</tr>
+<tr>
+<td><strong>Logins</strong></td>
+<td>Tailscale lets only your devices in, and everyone who gets in sees the same goals</td>
+<td>Users inside the app: each goal has an owner, and every query asks for one owner&#39;s goals</td>
+</tr>
+<tr>
+<td><strong>AI calls</strong></td>
+<td>Each one takes seconds and costs money</td>
+<td><strong>Cache</strong> answers that can be reused, call the AI in the <strong>background</strong>, and limit how often each person can ask</td>
+</tr>
+<tr>
+<td><strong>The database</strong></td>
+<td>Every page asks it questions</td>
+<td><strong>Indexes</strong>, and a database that grows with the load</td>
+</tr>
+<tr>
+<td><strong>Vector search</strong></td>
+<td>Comparing against every vector gets slower with every check-in</td>
+<td>A <strong>vector index</strong></td>
+</tr>
+<tr>
+<td><strong>Changing the tables</strong></td>
+<td><code>ddl-auto: update</code> changes the tables when the app starts, with no review and no history</td>
+<td><strong>Migrations</strong>: every change is a numbered SQL file, run once, in order</td>
+</tr>
+</tbody></table>
+<h3>One server → many, behind a load balancer</h3>
+<p>Our app runs on one small Ampere server. It can serve a lot of people, but not a million at once. The fix is to run <strong>many copies</strong> of the same container, on many servers, with a <strong>load balancer</strong> in front: one address that spreads the requests across the copies. If one copy crashes, the others carry on. OCI has a <strong>Load Balancer</strong> service for this, and for many containers, <strong>OKE</strong> (OCI&#39;s Kubernetes) starts, stops and replaces them for you.</p>
+<p>This only works because the app keeps nothing important on its own server: the goals are in the database. That&#39;s worth checking in any design. And there&#39;s one thing we <strong>do</strong> keep on the server: the nudge cache in <code>NudgeService</code> (Day 17) is a map in the app&#39;s memory. With ten copies, each has its own cache, and a user can get ten AI calls a day instead of one. The fix is a cache that all copies share, like <strong>Redis</strong>, or a table in the database.</p>
+<h3>Logins → users with their own goals</h3>
+<p>Today, nothing in our code knows who&#39;s using it, because Tailscale only lets you in. With a million users, every controller has to know who each request is from. Every goal gets an <strong>owner</strong> column, and every query becomes &quot;this user&#39;s goals&quot;, never &quot;all goals&quot;. Forgetting that <code>where</code> in one query is one of the most common, and most serious, bugs in real apps: one user sees another&#39;s data.</p>
+<h3>AI calls → cache, background, limits</h3>
+<p>A nudge takes a few seconds, and each call costs money. At scale:</p>
+<ul>
+<li><strong>Cache:</strong> a nudge is already reused for the same facts on the same day. That&#39;s the biggest saving, as long as the cache is shared.</li>
+<li><strong>Background:</strong> instead of making the page wait, make each user&#39;s nudge once a week, overnight, and save it. The page just reads it.</li>
+<li><strong>Limits:</strong> cap how often each user can ask, so one person (or one bug) can&#39;t run up the bill.</li>
+</ul>
+<h3>The database → indexes, and room to grow</h3>
+<p>Every query our repositories run should be able to use an <strong>index</strong>: a sorted list of values that lets the database jump to the right rows instead of reading every row. Our two lookups already have one, without us asking: the unique rules on <code>check_in (goal_id, week_of)</code> and <code>milestone (goal_id, month_number)</code> each come with an index, and both start with <code>goal_id</code>, which is exactly what we search by.</p>
+<p>The database itself can grow too. <strong>Autonomous Database</strong> can <strong>auto-scale</strong>: it uses more processing power when it&#39;s busy, up to a limit you set, and you pay for what you use.</p>
+<h3>Vector search → a vector index</h3>
+<p>On Day 15 we set <code>index-type: NONE</code>: every search compares the question with <strong>every</strong> stored note. With a few hundred notes that takes no time. With a hundred million it&#39;s far too slow. A <strong>vector index</strong> (Oracle supports <strong>HNSW</strong> and <strong>IVF</strong>) finds the nearest notes without checking them all. It&#39;s very slightly less exact, which is almost always a good trade.</p>
+<h3>Changing the tables → migrations</h3>
+<p>Since Day 8, Hibernate has made our tables (<code>ddl-auto: update</code>): when the app starts, it compares the entities with the tables and adds whatever&#39;s missing. That&#39;s great while learning. In a real product it&#39;s risky:</p>
+<ul>
+<li><strong>No review.</strong> A typo in an entity changes the production database the next time it starts, and nobody saw the change first.</li>
+<li><strong>It only adds.</strong> It never renames, removes or fixes a column, and it can&#39;t move data from an old shape to a new one.</li>
+<li><strong>No history.</strong> Nothing records which changes were made, when, or in which order. A new database can&#39;t be built the same way as the old one.</li>
+<li><strong>Many servers at once.</strong> Ten copies starting together would all try to change the same tables at the same moment.</li>
+</ul>
+<p>The fix is <strong>migrations</strong>: each change to the tables is a small SQL file with a version number, kept in git with the code. A tool runs each file <strong>once</strong>, in order, and remembers which ones it ran, in a table of its own.</p>
+<hr>
+<h2>WHAT FLYWAY WOULD LOOK LIKE</h2>
+<p>We don&#39;t add migrations to the goal tracker. For one person&#39;s app, <code>ddl-auto: update</code> is fine, and it stays. But this is the fix you&#39;d make first in a real product, so here&#39;s what it looks like.</p>
+<p><strong>Flyway</strong> is the most common migration tool for Java. Spring Boot runs it for you when the app starts: before anything else touches the database, Flyway checks which migrations are new, and runs them.</p>
+<h3>The files</h3>
+<p>Each change is a small SQL file in the project, under <code>src/main/resources/db/migration/</code>:</p>
+<pre><code>V1__create_tables.sql
+V2__milestone_month_1_to_12.sql
+</code></pre>
+<p>The name says what it is: <code>V2</code> is <strong>version 2</strong>, then two underscores, then a description. Flyway runs them in version order.</p>
+<p><code>V1</code> would create the tables exactly as Hibernate made them on Day 8. <code>V2</code> would be the first real change. On Day 14, <code>MilestonePlanner</code> started checking every month is between 1 and 12, but that&#39;s a check in one piece of Java, and other code could skip it. A rule <strong>in the database</strong> applies to every row, whatever writes it:</p>
+<pre><code class="hljs language-sql"><span class="hljs-keyword">alter table</span> milestone <span class="hljs-keyword">add constraint</span> milestone_month_1_to_12 <span class="hljs-keyword">check</span> (month_number <span class="hljs-keyword">between</span> <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-number">12</span>);</code></pre>
+<h3>What happens when the app starts</h3>
+<ol>
+<li>Flyway looks for its own table, <strong><code>flyway_schema_history</code></strong>: its record of every migration it has run, with a checksum of each file.</li>
+<li>It runs the files that aren&#39;t in that record yet, in order, and adds them to it.</li>
+<li>Hibernate switches from <code>ddl-auto: update</code> to <strong><code>validate</code></strong>: it no longer changes the tables, it only checks they match the entities, and refuses to start if they don&#39;t. Forget a migration, and you find out the moment the app starts, not when a user saves something.</li>
+</ol>
+<p>Every database ends up the same, built the same way: your laptop&#39;s, the tests&#39;, and production. And every change has been reviewed in a pull request, like the code.</p>
+<p><strong>A database that already has tables</strong>, like yours, would be <strong>baselined</strong>: Flyway writes down &quot;this one is at version 1 already&quot;, skips <code>V1</code>, and carries on from <code>V2</code>.</p>
+<h3>The golden rule</h3>
+<p>Once a migration has run anywhere that matters, <strong>never edit it</strong>. Flyway compares each file with the checksum it saved, and refuses to start if one has changed. To change something, write the next file, <code>V3__...</code>.</p>
+<h2>HOW COMPANIES SHIP</h2>
+<p>Our deploys from Day 22 work like this: the tests pass, GitHub connects to the server with a key that can only run <code>deploy.sh</code>, and the server builds and swaps the container. Companies keep the same idea, tests pass and the new version goes live by itself, but swap most of the parts for stronger ones:</p>
+<table>
+<thead>
+<tr>
+<th>Ours</th>
+<th>A typical company</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GitHub <strong>connects to the server</strong> over SSH and runs <code>deploy.sh</code></td>
+<td>Nobody connects to a server to deploy. CI pushes the new image to a <strong>container registry</strong> (OCI&#39;s is <strong>OCIR</strong>, GitHub&#39;s is <strong>GHCR</strong>), and the platform, often <strong>Kubernetes</strong>, <strong>pulls</strong> it and swaps it in</td>
+</tr>
+<tr>
+<td>The server <strong>builds</strong> the image from the code</td>
+<td>The image is <strong>built once</strong>, in CI, and tagged with the commit, like <code>goal-tracker:3ddd512</code>. That exact image goes to testing, then to production. Rolling back means running the previous tag</td>
+</tr>
+<tr>
+<td>A <strong>private key</strong> saved in GitHub&#39;s secrets</td>
+<td><strong>No saved keys.</strong> GitHub proves who it is to the cloud with <strong>OIDC</strong>, and gets permissions that expire after a few minutes. There&#39;s nothing to leak</td>
+</tr>
+<tr>
+<td>The secrets in <code>~/goal-tracker.env</code> on the server</td>
+<td>A <strong>secrets manager</strong> (<strong>OCI Vault</strong>, AWS Secrets Manager, HashiCorp Vault). The app asks for them when it starts, and every request is logged</td>
+</tr>
+<tr>
+<td>One copy of the app: a few seconds of downtime on each deploy</td>
+<td>Many copies behind a load balancer. <strong>Rolling</strong> deploys start the new copies, check their health, then stop the old ones, and <strong>roll back</strong> by themselves if the health checks fail</td>
+</tr>
+<tr>
+<td>A push to <code>main</code> goes straight to live</td>
+<td><strong>Staging first</strong>, then production, often with a required <strong>approval</strong>. Every change goes through a <strong>pull request</strong> that someone else reviews</td>
+</tr>
+<tr>
+<td>Port 22 open to the internet, for our key only</td>
+<td>Often <strong>no SSH at all</strong>, or only through a <strong>bastion</strong> (OCI Bastion, AWS Session Manager) that records every session</td>
+</tr>
+<tr>
+<td>The server and network made by commands we typed</td>
+<td><strong>Infrastructure as code</strong>, usually <strong>Terraform</strong>: the whole setup is files in git, reviewed and repeatable</td>
+</tr>
+</tbody></table>
+<p>Each row on the right is one more service to set up, learn and pay for. For one person&#39;s app, ours is the right trade: simple, free, and still safe. But the right-hand column is what interviewers expect you to know about.</p>
+<h2>WHAT WE&#39;D DO DIFFERENTLY FROM DAY 1</h2>
+<p>Looking back over the month, honestly:</p>
+<p><strong>What we&#39;d keep:</strong></p>
+<ul>
+<li><strong>One app, one database.</strong> No microservices, no message queues. For one team and one product, one app is far easier to build, test and run. Split it only when a real problem forces you to.</li>
+<li><strong>Tests from the start</strong>, and running them on every push.</li>
+<li><strong>Guardrails around the AI</strong>: never trusting its answer, and always having a fallback.</li>
+</ul>
+<p><strong>What we&#39;d start sooner:</strong></p>
+<ul>
+<li><strong>Migrations from the first table.</strong> We used <code>ddl-auto: update</code> to keep the early days simple. In a real product, starting with Flyway on Day 8 would mean every change to the tables, from the very first, is a reviewed file in git.</li>
+<li><strong>An owner on every goal from the first table</strong>, if there was ever going to be more than one user. Adding it later means changing every query, and filling in the owner for every row that already exists.</li>
+</ul>
+<h2>INTERVIEW BONUS</h2>
+<p>&quot;Design a goal tracker for 10 million users&quot; is a real kind of interview question, and you&#39;ve just built one. A good answer follows the same path as this month:</p>
+<ol>
+<li><strong>Requirements first</strong> (Day 2): what can a user do? How many users, and how often do they check in? Weekly check-ins from 10 million users is only about 17 a second on average, but January 1st is not average.</li>
+<li><strong>The boxes</strong> (Day 3): frontend, backend, database, AI. Draw them, and the arrows between them.</li>
+<li><strong>The data</strong> (Day 8): goals, check-ins, milestones, and an owner on each.</li>
+<li><strong>What breaks at scale</strong>: the table at the top of this page, one row at a time, with the fix.</li>
+<li><strong>Trade-offs</strong>: for every fix, say what it costs. A shared cache is one more thing to run, background nudges can be a week old, and a vector index is slightly less exact.</li>
+</ol>
+<p>Interviewers care less about the &quot;right&quot; answer than about how you reason from requirements to choices. You now have a real project to reason from.</p>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> You can name what breaks first at scale, and the usual fix, for each of the four boxes</li>
+<li><input disabled="" type="checkbox"> You can explain what a database migration is, and why real products use them instead of <code>ddl-auto: update</code></li>
+<li><input disabled="" type="checkbox"> You can walk through &quot;design a goal tracker for 10 million users&quot;, from requirements to trade-offs</li>
+<li><input disabled="" type="checkbox"> You can explain how a company&#39;s deploys differ from ours, and why</li>
+</ul>
+<p>Tomorrow: launch day. 🎄</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../23-logging-and-monitoring/">← DAY 23</a><a id="next" href="../25-launch-make-it-yours/" hidden>DAY 25 →</a></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 24;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>
