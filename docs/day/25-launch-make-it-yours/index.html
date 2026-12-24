@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 25: Launch + make it yours · Techmas 2026</title>
+  <meta name="description" content="You planned, built, tested and shipped a real AI app in 25 days. Today you check it's ready, put your own 2027 goal in it, and make it yours.">
+  <link rel="canonical" href="https://codebysophy.github.io/techmas-2026/day/25-launch-make-it-yours/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Techmas 2026">
+  <meta property="og:title" content="Day 25: Launch + make it yours · Techmas 2026">
+  <meta property="og:description" content="You planned, built, tested and shipped a real AI app in 25 days. Today you check it's ready, put your own 2027 goal in it, and make it yours.">
+  <meta property="og:url" content="https://codebysophy.github.io/techmas-2026/day/25-launch-make-it-yours/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"LearningResource","name":"Day 25: Launch + make it yours","description":"You planned, built, tested and shipped a real AI app in 25 days. Today you check it's ready, put your own 2027 goal in it, and make it yours.","url":"https://codebysophy.github.io/techmas-2026/day/25-launch-make-it-yours/","inLanguage":"en","learningResourceType":"Lesson","isAccessibleForFree":true,"position":25,"author":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]},"isPartOf":{"@type":"Course","name":"Techmas 2026","url":"https://codebysophy.github.io/techmas-2026/","description":"A free 25-day build: plan, code and deploy a live 2027 goal tracker with Java, Spring Boot, AI and Oracle Cloud by Christmas.","provider":{"@type":"Person","name":"Sophy","alternateName":"@codebysophy","url":"https://www.tiktok.com/@codebysophy","sameAs":["https://www.youtube.com/@codebysophy","https://www.tiktok.com/@codebysophy","https://github.com/codebysophy"]}}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Techmas 2026","item":"https://codebysophy.github.io/techmas-2026/"},{"@type":"ListItem","position":2,"name":"Day 25: Launch + make it yours","item":"https://codebysophy.github.io/techmas-2026/day/25-launch-make-it-yours/"}]}]</script>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back" id="back" href="../../">← ALL DAYS</a>
+    <div class="dayhead"><span class="tag">DAY 25 / 25</span></div>
+    <div class="daybody" id="daybody">
+      <article id="intro"><h1>Launch + make it yours</h1>
+<blockquote>
+<p><strong>In one sentence:</strong> you planned, built, tested and shipped a real AI app in 25 days. Today you check it&#39;s ready, put your own 2027 goal in it, and make it yours.</p>
+</blockquote>
+</article>
+      
+      <article id="content"><h2>LOOK WHAT YOU BUILT</h2>
+<p>On Day 2 we wrote eight user stories. Every one of them now works, on your phone, from anywhere:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>User story</th>
+<th>Built on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Add a goal</strong>, so I can stop keeping it in my head</td>
+<td>Days 7–9</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>AI breaks my goal into milestones</strong>, so it feels less overwhelming</td>
+<td>Days 13–14</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Check in weekly</strong>, so I stay accountable</td>
+<td>Days 8–9</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>See my streak and progress</strong>, so I stay motivated</td>
+<td>Day 10</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>A weekly nudge from an AI coach</strong>, so I know what to do next</td>
+<td>Days 16–17</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Search my past check-ins</strong>, so I can spot patterns</td>
+<td>Day 15</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>My goals are private</strong>, so only I can see them</td>
+<td>Day 21</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Use it from any device</strong>, so I can check in anywhere</td>
+<td>Days 18–21</td>
+</tr>
+</tbody></table>
+<p>And the things no user story asked for, which are most of what makes it a real app rather than a demo:</p>
+<ul>
+<li><strong>Tests</strong> that run on every push (Days 11 and 22)</li>
+<li><strong>Guardrails around the AI</strong>: checking what goes in and what comes out, and a fallback when it fails (Days 16–17)</li>
+<li><strong>No secrets in the code</strong> (Days 9 and 19)</li>
+<li><strong>A container</strong> that runs the same everywhere (Day 19)</li>
+<li><strong>A server</strong> with no web ports open, and AI access with no key file (Day 20)</li>
+<li><strong>Deploys on every push</strong>, only when the tests pass (Day 22)</li>
+<li><strong>Logs, a health check and an alert</strong> (Day 23)</li>
+<li><strong>A plan for scale</strong>: what breaks first with a million users, and the fix for each (Day 24)</li>
+</ul>
+<hr>
+<h2>LAUNCH CHECKLIST</h2>
+<p>Go through these against your <strong>live</strong> app, not your laptop:</p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>The last push has a green ✅</strong> on GitHub, and the deploy job ran.</li>
+<li><input disabled="" type="checkbox"> <strong>It opens on your phone on mobile data</strong>, at your <code>https://goal-tracker....ts.net</code> address, and doesn&#39;t open on a device without Tailscale.</li>
+<li><input disabled="" type="checkbox"> <strong>No secrets in the repo.</strong> Run Day 19&#39;s <code>git log -S</code> check one more time.</li>
+<li><input disabled="" type="checkbox"> <strong>Your <code>goal-tracker-down</code> alarm says <code>OK</code></strong>, and your OCI budget alert is still on.</li>
+<li><input disabled="" type="checkbox"> <strong>A README</strong> that says what the app is, how to run it, and has a screenshot. Take one on your phone: it&#39;s what people look at first.</li>
+</ul>
+<h2>SET YOUR 2027 GOAL</h2>
+<p>This is what the whole month was for. Open the app on your phone, and:</p>
+<ol>
+<li><strong>Add your real 2027 goal</strong>, with a real &quot;why&quot;. The &quot;why&quot; is what the AI plans from, and what you&#39;ll read in March when it gets hard.</li>
+<li><strong>Plan my year.</strong> Read the 12 milestones. If one doesn&#39;t fit, that&#39;s fine: the plan is a starting point.</li>
+<li><strong>Do your first check-in.</strong> January 1st is a week away, but this week counts too.</li>
+</ol>
+<p>Then add it to your home screen, and come back every week. The streak is on Day 10&#39;s side.</p>
+<p>Want to share it? Screenshot your milestones. The app itself stays private.</p>
+<h2>MAKE IT YOURS</h2>
+<p>Some ideas, easiest first, with the days whose skills each one uses:</p>
+<table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>What you&#39;d change</th>
+<th>Days</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Give the coach a personality</strong>: a drill sergeant, a cheerleader, your favourite fictional mentor</td>
+<td>The rules in <code>NudgePrompt</code></td>
+<td>16–17</td>
+</tr>
+<tr>
+<td><strong>A dark mode</strong></td>
+<td><code>style.css</code>, with <code>prefers-color-scheme: dark</code></td>
+<td>18</td>
+</tr>
+<tr>
+<td><strong>A progress chart</strong>: on-track weeks per month</td>
+<td>A new section in <code>goal.html</code>, from data you already have</td>
+<td>10, 18</td>
+</tr>
+<tr>
+<td><strong>Mark milestones as done</strong> from the goal page</td>
+<td>A form, a <code>PageController</code> method, and the <code>done</code> column that&#39;s waiting in the table</td>
+<td>14, 18</td>
+</tr>
+<tr>
+<td><strong>The weekly nudge by email</strong>, every Monday</td>
+<td>A scheduled job (<code>@Scheduled</code>) and an email service</td>
+<td>16, 23</td>
+</tr>
+<tr>
+<td><strong>More than one user</strong>, each with their own goals</td>
+<td>A login, an owner on every goal, and every query asking for one owner&#39;s goals. A good moment to start Flyway migrations</td>
+<td>21, 24</td>
+</tr>
+</tbody></table>
+<h3>Swap &quot;goals&quot; for something else</h3>
+<p>On Day 1 we said the goal tracker is a <strong>skeleton</strong>: a database, an API, an AI connection, a server in the cloud, and a deploy pipeline. You can hang a different app on it. Say you want a <strong>workout tracker</strong> instead:</p>
+<ol>
+<li><strong>The data</strong> (Day 8): <code>Goal</code> becomes <code>Workout plan</code>, check-ins stay check-ins (&quot;did you train this week?&quot;), and milestones become monthly training blocks. Rename the classes and fields, and Hibernate makes the new tables, as it did on Day 8.</li>
+<li><strong>The AI</strong> (Days 14 and 16): change the rules in <code>MilestonePlanner</code> and <code>NudgePrompt</code>. &quot;Break this goal into 12 monthly milestones&quot; becomes &quot;plan 12 monthly training blocks for this person&quot;. The guardrails stay exactly as they are.</li>
+<li><strong>The pages</strong> (Day 18): change the words in the templates.</li>
+<li><strong>Everything else stays</strong>: the tests (with new names), Docker, the server, Tailscale, CI/CD, logs and alerts.</li>
+</ol>
+<p>Recipes, books, savings, a language you&#39;re learning: anything you&#39;d do a little of every week fits the same shape. The fastest way to start is your own user stories, from Day 2.</p>
+<h2>PUT IT ON YOUR CV</h2>
+<p>A one-line description, to adapt:</p>
+<blockquote>
+<p><strong>2027 Goal Tracker:</strong> a full-stack AI app that turns a yearly goal into monthly milestones and coaches you weekly. Java 27, Spring Boot, Oracle Autonomous Database, OCI Generative AI.</p>
+</blockquote>
+<p>And three bullet points, in the &quot;what you did, and what it achieved&quot; shape:</p>
+<ul>
+<li>Built a Spring Boot REST API and server-rendered web app with JPA and 44 automated tests, on Oracle Autonomous Database.</li>
+<li>Integrated OCI Generative AI with Spring AI for milestone planning, weekly coaching and semantic search over notes (embeddings and vector search), with input and output guardrails, timeouts, caching and a fallback.</li>
+<li>Deployed it with Docker to an OCI Ampere server, with CI/CD in GitHub Actions, no public web ports, key-free cloud access (instance principals), health checks and alerting.</li>
+</ul>
+<p>Link the repo. Someone reading your CV can open your code, read the tests, and see the green ✅, which says more than the bullet points.</p>
+<h2>✅ CHECKPOINT</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Everything on the launch checklist</li>
+<li><input disabled="" type="checkbox"> Your 2027 goal is in the app, with milestones and a first check-in</li>
+<li><input disabled="" type="checkbox"> You picked one thing to make it yours</li>
+</ul>
+<p><strong>Stuck?</strong> Compare yours with the code in <a href="https://github.com/codebysophy/goal-tracker" target="_blank" rel="noopener">the repo</a>.</p>
+<p><strong>Merry Techmas! 🎄</strong> You built a real app, in the open, in 25 days. Show people what you made: tag <a href="https://www.tiktok.com/@codebysophy" target="_blank" rel="noopener">@codebysophy</a> so I can see it. See you in 2027.</p>
+</article>
+    </div>
+    <nav class="pager"><a href="../24-what-changes-at-scale/">← DAY 24</a><span></span></nav>
+  </main>
+
+  <script src="../../assets/days.js"></script>
+  <script>
+    // Same reveal as the calendar: until this door opens on the visitor's own clock, show the lock.
+    const n = 25;
+    if (TECHMAS.preview) {
+      document.getElementById("back").href += "?preview=1";
+      document.querySelectorAll(".pager a").forEach(a => a.href += "?preview=1");
+    }
+    if (n < 25 && TECHMAS.isOpen(n + 1)) document.getElementById("next").hidden = false;
+    if (!TECHMAS.isOpen(n)) {
+      document.getElementById("daybody").innerHTML = `<article><div class="lockbox"><div class="n">${n}</div>
+        <p><b>This door opens December ${n}.</b></p>
+        <p>Come back then, or start from <a href="../${TECHMAS.slug(1).split("/")[1]}/">Day 1</a>.</p></div></article>`;
+    }
+  </script>
+</body>
+</html>

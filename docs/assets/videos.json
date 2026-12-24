@@ -88,5 +88,10 @@
     "v": "https://youtube.com/shorts/E7KEwtJxO6w",
     "title": "How to Use Docker to Deploy an App to the Cloud",
     "published": "2026-12-21T16:32:34+00:00"
+  },
+  "22": {
+    "v": "https://youtube.com/shorts/MFrOplk5qLo",
+    "title": "How to Set Up CI/CD So the Code You Deploy Is Always Tested",
+    "published": "2026-12-24T16:32:50+00:00"
   }
 }
